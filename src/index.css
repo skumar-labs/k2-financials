@@ -329,7 +329,8 @@ a {
     padding-right: 76px;
   }
 
-  #homepage main .services-container.mx-auto {
+  #homepage main .services-container.mx-auto,
+  #homepage main .why-trust-container.mx-auto {
     padding-right: 0;
   }
 
