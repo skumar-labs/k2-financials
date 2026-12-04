@@ -1,6 +1,6 @@
 export const siteConfig = {
   brand: {
-    name: 'K2 Ascenders',
+    name: 'K2 Financials',
     descriptor: 'Tax | Investments | Insurance',
     advisor: 'Sudhir Suru',
     phone: '437-374-7679',
@@ -35,7 +35,7 @@ export const siteConfig = {
   about: {
     eyebrow: 'About us',
     title: 'Helping Canadian families climb to financial freedom',
-    description: 'At K2 Ascenders, we believe financial progress should feel clear, personal and within reach. Sudhir Suru brings a thoughtful, relationship-first approach to every family, goal and next step.',
+    description: 'At K2 Financials, we believe financial progress should feel clear, personal and within reach. Sudhir Suru brings a thoughtful, relationship-first approach to every family, goal and next step.',
     quote: '“Your goals are the summit. Our role is to help you find the right path there.”',
   },
   services: [
@@ -57,7 +57,7 @@ export const siteConfig = {
     { question: 'Is the first consultation free?', answer: 'Yes. The first conversation is complimentary and gives us a chance to understand your goals before recommending next steps.' },
   ],
   testimonials: [
-    { quote: 'This space is reserved for a real client review. Replace this sample with an approved testimonial from a K2 Ascenders client.', role: 'Sample review · Replace with real client feedback' },
+    { quote: 'This space is reserved for a real client review. Replace this sample with an approved testimonial from a K2 Financials client.', role: 'Sample review · Replace with real client feedback' },
     { quote: 'A future client story could share how a clear plan helped their family feel more confident about the next chapter.', role: 'Sample review · Replace with real client feedback' },
     { quote: 'Use this card to highlight a specific outcome, such as simplifying taxes, protecting a family or starting an investment plan.', role: 'Sample review · Replace with real client feedback' },
   ],

@@ -17,7 +17,7 @@ export default function AdminDashboardPage() {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    document.title = 'Your articles — K2 Ascenders';
+    document.title = 'Your articles — K2 Financials';
     listAllPosts()
       .then(setPosts)
       .catch((cause: Error) => setError(cause.message));

@@ -12,7 +12,7 @@ export default function AdminLoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = 'Sign in — K2 Ascenders';
+    document.title = 'Sign in — K2 Financials';
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate('/admin/posts', { replace: true });
     });

@@ -16,7 +16,7 @@ export default function BlogIndexPage() {
   const [page, setPage] = useState(1);
 
   useEffect(() => {
-    document.title = 'Blog — K2 Ascenders';
+    document.title = 'Blog — K2 Financials';
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.setAttribute('content', 'Practical articles on tax, investments, insurance and retirement for families across the Greater Toronto Area.');
   }, []);

@@ -5,13 +5,13 @@ import { siteConfig } from '@/config/site';
 
 export function BlogLogo() {
   return (
-    <Link to="/" className="group inline-flex items-center gap-3" aria-label="K2 Ascenders home">
+    <Link to="/" className="group inline-flex items-center gap-3" aria-label="K2 Financials home">
       <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal text-white shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
         <Mountain size={25} strokeWidth={1.8} className="relative z-10 translate-y-0.5" />
         <ArrowUpRight size={18} strokeWidth={2.8} className="absolute right-1 top-1 text-accent" />
       </span>
       <span className="leading-none">
-        <span className="block font-display text-[17px] font-extrabold tracking-[-0.03em] text-current">K2 Ascenders</span>
+        <span className="block font-display text-[17px] font-extrabold tracking-[-0.03em] text-current">K2 Financials</span>
         <span className="mt-1 block text-[8px] font-semibold uppercase tracking-[0.2em] opacity-70">Tax · Investments · Insurance</span>
       </span>
     </Link>
@@ -72,7 +72,7 @@ function BlogFooter() {
           </div>
         </div>
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[10px] leading-5 text-white/35 md:flex-row">
-          <p>© 2026 K2 Ascenders. All rights reserved.</p>
+          <p>© 2026 K2 Financials. All rights reserved.</p>
           <p className="max-w-[620px] md:text-right">Articles are for general information only and are not financial, tax or legal advice. {siteConfig.legal.licenseLine}</p>
         </div>
       </div>

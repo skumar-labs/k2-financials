@@ -16,7 +16,7 @@ export function PostCard({ post, compact = false }: { post: BlogPost; compact?: 
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-teal font-display text-3xl font-extrabold tracking-[-0.05em] text-white/85">
-              K2 Ascenders
+              K2 Financials
             </div>
           )}
         </div>

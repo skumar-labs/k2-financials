@@ -132,7 +132,7 @@ export default function PostEditorPage() {
   useEffect(() => { editorRef.current = editor ?? null; }, [editor]);
 
   useEffect(() => {
-    document.title = isNew ? 'New post — K2 Ascenders' : 'Edit post — K2 Ascenders';
+    document.title = isNew ? 'New post — K2 Financials' : 'Edit post — K2 Financials';
     if (isNew) {
       initialRef.current = {};
       return;

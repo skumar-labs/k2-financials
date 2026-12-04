@@ -64,7 +64,7 @@ export default function BlogPostPage() {
         getRelatedPosts(data).then((items) => { if (active) setRelated(items); });
         const seoTitle = data.seo_title || data.title;
         const seoDescription = data.seo_description || data.excerpt || seoTitle;
-        document.title = `${seoTitle} — K2 Ascenders`;
+        document.title = `${seoTitle} — K2 Financials`;
         const setMeta = (attribute: 'name' | 'property', key: string, content: string) => {
           let tag = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
           if (!tag) {
