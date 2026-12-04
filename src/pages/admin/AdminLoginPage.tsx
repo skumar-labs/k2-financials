@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowUpRight, Loader2, Mail, Mountain } from 'lucide-react';
+import { ArrowLeft, Loader2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 export default function AdminLoginPage() {
@@ -53,9 +53,8 @@ export default function AdminLoginPage() {
       </div>
       <div className="flex flex-1 items-center justify-center px-5 pb-20">
         <div className="w-full max-w-[440px] rounded-[24px] border border-dark/10 bg-white p-8 shadow-[0_24px_70px_rgba(15,47,45,0.1)] sm:p-10">
-          <span className="relative flex h-12 w-12 items-center justify-center rounded-[14px] border border-gold/70 bg-teal text-white">
-            <Mountain size={24} strokeWidth={1.8} />
-            <ArrowUpRight size={14} strokeWidth={2.8} className="absolute right-1 top-1 text-accent" />
+          <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal">
+            <img src="/k2financials-icon.png" alt="K2 Financials logo" className="h-full w-full object-cover" />
           </span>
           <h1 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.04em]">Write your blog</h1>
           <p className="mt-2 text-sm leading-6 text-muted">Sign in with your admin email to write and publish articles.</p>

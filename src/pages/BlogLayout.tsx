@@ -1,14 +1,13 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Linkedin, Mail, Mountain, Phone } from 'lucide-react';
+import { ArrowUpRight, Instagram, Linkedin, Mail, Phone } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 export function BlogLogo() {
   return (
     <Link to="/" className="group inline-flex items-center gap-3" aria-label="K2 Financials home">
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal text-white shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
-        <Mountain size={25} strokeWidth={1.8} className="relative z-10 translate-y-0.5" />
-        <ArrowUpRight size={18} strokeWidth={2.8} className="absolute right-1 top-1 text-accent" />
+      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
+        <img src="/k2financials-icon.png" alt="K2 Financials logo" className="h-full w-full object-cover" />
       </span>
       <span className="leading-none">
         <span className="block font-display text-[17px] font-extrabold tracking-[-0.03em] text-current">K2 Financials</span>

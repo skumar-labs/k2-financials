@@ -58,9 +58,8 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <a href="#home" className="group inline-flex items-center gap-3" aria-label="K2 Financials home">
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal text-white shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
-        <Mountain size={25} strokeWidth={1.8} className="relative z-10 translate-y-0.5" />
-        <ArrowUpRight size={18} strokeWidth={2.8} className="absolute right-1 top-1 text-accent" />
+      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
+        <img src="/k2financials-icon.png" alt="K2 Financials logo" className="h-full w-full object-cover" />
       </span>
       {!compact && (
         <span className="leading-none">
