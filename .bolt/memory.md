@@ -14,7 +14,7 @@
 
 - **Homepage sections**: video hero, service grid, About Us, story banner, "Why families trust us" (4 cards), "Your next step, made simple" (4 step cards), FAQ, contact form.
 - **Fixed header**: top utility bar (phone link) + main nav (logo, menu, consultation CTA) as one pinned unit; hero spacing offsets to avoid layout shift.
-- **Logo**: uses user-supplied `k2financials-icon.png` image inside the rounded square frame (teal with gold border) across homepage header, footer, blog header, and admin sign-in — the drawn mountain icon was removed. Favicon links exist in the page head; a missing referenced web manifest was created so Android bookmark icons work.
+- **Logo**: user-supplied transparent `k2financials-icon.png` image sits inside a rounded square frame with **white background** and gold border (changed from teal at user request) — applied across homepage header, footer, blog header, and admin sign-in. Favicon links exist in the page head; a referenced web manifest was created so Android bookmark icons work.
 - **About Us**: exactly two images grouped left; content right (badge, quote, stats, button, animations).
 - **Story banner**: visible scroll-based parallax via oversized background translated across its travel range (not fixed).
 - **Contact section**: subtle background image with cream overlay for readability.
@@ -30,13 +30,12 @@
 - Parallax via oversized-background + scroll-translation after a fixed-background attempt failed.
 - Floating-button right strip was intrusive on mobile; resolved by uniform margins homepage-wide. Apply this pattern to new sections by default.
 - **Site renamed to "K2 Financials"** in all visitor-facing surfaces; a database setup record still holds the old name (not visitor-facing, left as-is).
-- **Brand icon**: replaced drawn logo artwork with `k2financials-icon.png` everywhere; frame kept around it (user may want it removed if the image has its own background).
+- **Brand icon**: drawn logo artwork replaced with `k2financials-icon.png` everywhere; frame kept, with square background set to **white** because the logo image is transparent (white ensures the logo reads clearly on dark and light surfaces).
 - Build/lint/type checks expected to pass after changes.
 
 ## Open questions & assumptions
 
 - Exact color palette, typography, and final brand assets beyond the icon not yet confirmed.
-- Whether the logo icon needs its teal/gold frame removed (if the image has a built-in dark/colored background) — user to confirm appearance.
 - Service offerings and FAQ content details not yet specified.
 - Contact form submission backend / email handler not yet discussed.
 - Final asset sources (hero video, contact/story background images) not confirmed.
