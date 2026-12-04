@@ -18,8 +18,9 @@
 - **About Us layout**: exactly two images grouped left; content right (badge, quote, stats, button, animations). No extra image on the right.
 - **Story banner**: visible scroll-based parallax via oversized background translated across its travel range (not fixed).
 - **Contact section**: subtle background image with cream overlay so form/details stay readable.
-- **Floating call buttons spacing rule (76px right strip)**: applies homepage-only to keep content clear of floating call/WhatsApp buttons; blog and admin pages use full screen width.
-- **Sections exempt from the right strip so far** (full-width on phones/tablets): services cards, "Why families trust us" section + cards, and the "Your next step, made simple" section + step cards; on phones, services cards are full-screen-width carousel cards (no peek), two per view on tablets, three on desktop.
+- **Floating call buttons spacing rule (76px right strip)**: applies homepage-only; blog and admin pages use full screen width.
+- **Sections exempt from the right strip so far**: services cards, "Why families trust us" section + cards, "Your next step, made simple" section + step cards. On phones, services cards are full-screen-width carousel cards (no peek), two per view on tablets, three on desktop.
+- **Symmetric side margins (latest)**: exempted sections now use the same small margin on **both** left and right sides on phones/tablets — no right-edge-touching with normal left space. Standing offer made to extend this symmetric treatment to remaining sections (FAQ, "Have questions?" band, client stories, contact) or the whole homepage.
 - **Other mobile fixes**: utility bar sentence truncates gracefully on narrow screens; blog header collapses to a compact "Call" button on phones (full number on tablet/desktop); admin editor small-screen layout reviewed.
 - Responsive across desktop and mobile; mobile menu expected.
 - Tech defaults: JSX + Tailwind CSS, React hooks, Lucide React icons; `@/` path alias for `src/` imports; no extra UI/theme/icon packages unless requested (see `.bolt/prompt`).
@@ -30,7 +31,7 @@
 - Fixed header keeps phone/nav/CTA visible while scrolling; implemented as a single fixed unit with hero offset.
 - About Us layout matches a user-provided reference image.
 - Parallax implemented after the background initially appeared fixed; oversized-background + scroll-translation keeps edges covered.
-- The right-side floating-button strip is intrusive on mobile; user has been requesting removal section by section (services → trust cards → next-step cards). A standing offer was made to remove the strip from the entire homepage at once — awaiting user's decision. If further sections are flagged, exempt them the same way.
+- The right-side floating-button strip was intrusive on mobile; user has been requesting its removal section by section, and now wants **symmetric left/right margins** in exempted sections rather than full-right bleed — applied to services, trust cards, and next-step sections. Extend the same pattern if more sections are flagged.
 - Mobile responsiveness addressed after user reported the site wasn't mobile friendly; homepage-only scoping of the floating-button spacing rule was the key fix.
 - Build/lint/type checks expected to pass after changes.
 
@@ -39,5 +40,5 @@
 - Exact color palette, typography, and final brand assets not yet confirmed.
 - Service offerings and FAQ content details not yet specified.
 - Contact form submission backend / email handler not yet discussed.
-- Pending decision: remove the floating-button right strip homepage-wide vs. per-section exemptions (remaining sections with the strip: FAQ, "Have questions?" band, client stories, contact form).
+- Pending decision: apply symmetric-margin treatment to remaining homepage sections (FAQ, "Have questions?" band, client stories, contact) vs. section by section; also the older question of removing the strip homepage-wide.
 - Final asset sources (hero video, contact/story background images) not confirmed.
