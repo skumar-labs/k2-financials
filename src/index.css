@@ -330,7 +330,8 @@ a {
   }
 
   #homepage main .services-container.mx-auto,
-  #homepage main .why-trust-container.mx-auto {
+  #homepage main .why-trust-container.mx-auto,
+  #homepage main .how-it-works-container.mx-auto {
     padding-right: 0;
   }
 
