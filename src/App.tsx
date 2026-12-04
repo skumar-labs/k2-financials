@@ -267,7 +267,7 @@ function App() {
               <Swiper
                 className="services-swiper !overflow-visible"
                 modules={[Autoplay]}
-                slidesPerView={1.2}
+                slidesPerView={1}
                 spaceBetween={24}
                 loop
                 grabCursor
