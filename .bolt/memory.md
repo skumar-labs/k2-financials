@@ -18,7 +18,8 @@
 - **About Us layout**: exactly two images grouped left; content right (badge, quote, stats, button, animations). No extra image on the right.
 - **Story banner**: visible scroll-based parallax via oversized background translated across its travel range (not fixed).
 - **Contact section**: subtle background image with cream overlay so form/details stay readable.
-- **Mobile friendliness (recent fixes)**:
+- **Services grid on mobile**: cards render in a carousel where each card takes **full screen width** on phones (no peek of the next); two cards on tablets, three on desktop.
+- **Mobile friendliness (other fixes)**:
   - Global right-side spacing rule that reserved a strip for the homepage's floating call buttons was scoped to **homepage only** — blog and admin pages now use full screen width.
   - Top utility bar's long sentence truncates gracefully on narrow screens.
   - Blog header collapses to a compact "Call" button on phones; full phone number shows on tablet/desktop.
@@ -32,6 +33,7 @@
 - Fixed header per user request to keep phone/nav/CTA visible while scrolling; implemented as a single fixed unit with hero offset.
 - About Us layout matches a user-provided reference image.
 - Parallax implemented after the background initially appeared fixed; oversized-background + scroll-translation keeps edges covered.
+- Services carousel breakpoint behavior set per user request: full-width cards on phones for readability, multi-card rows preserved on larger screens.
 - Mobile responsiveness addressed after user reported the site wasn't mobile friendly; homepage-only scoping of the floating-button spacing rule was the key fix.
 - Build/lint/type checks expected to pass after changes.
 
