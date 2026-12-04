@@ -1,4 +1,4 @@
-name: Build and Deploy Vite to Hostinger
+name: Build and Deploy Vite to Hostinger.
 
 on:
   push:
