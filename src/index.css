@@ -325,7 +325,7 @@ a {
 }
 
 @media (max-width: 1199px) {
-  main .mx-auto {
+  #homepage main .mx-auto {
     padding-right: 76px;
   }
 

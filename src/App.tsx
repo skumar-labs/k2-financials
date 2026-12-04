@@ -177,10 +177,10 @@ function App() {
   };
 
   return (
-    <div className="overflow-hidden bg-cream text-dark">
+    <div id="homepage" className="overflow-hidden bg-cream text-dark">
       <div className="fixed left-0 top-0 z-[60] w-full bg-dark text-white/75">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-2.5 text-[10px] font-semibold tracking-[0.04em] lg:px-10">
-          <a href={siteConfig.brand.phoneHref} className="transition-colors hover:text-accent">Your trusted partner for tax, investments & insurance <span className="mx-2 hidden text-accent sm:inline">/</span><span className="hidden sm:inline">Call now {siteConfig.brand.phone}</span></a>
+          <a href={siteConfig.brand.phoneHref} className="min-w-0 truncate transition-colors hover:text-accent">Your trusted partner for tax, investments & insurance <span className="mx-2 hidden text-accent sm:inline">/</span><span className="hidden sm:inline">Call now {siteConfig.brand.phone}</span></a>
           <div className="hidden items-center gap-5 md:flex"><a href="#contact" className="hover:text-white">Contact</a><span className="h-3 w-px bg-white/20" /><a href="#" aria-label="Instagram" className="hover:text-accent"><Instagram size={13} /></a><a href="#" aria-label="LinkedIn" className="hover:text-accent"><Linkedin size={13} /></a></div>
         </div>
       </div>

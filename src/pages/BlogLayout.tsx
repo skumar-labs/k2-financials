@@ -23,16 +23,18 @@ function BlogHeader() {
     <header className="sticky top-0 z-50 w-full border-b border-dark/10 bg-cream/90 text-dark backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-4 lg:px-8">
         <BlogLogo />
-        <nav className="flex items-center gap-7 text-[11px] font-bold uppercase tracking-[0.16em]">
-          <Link to="/" className="transition-colors hover:text-teal">Home</Link>
+        <nav className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-[0.16em] sm:gap-7">
+          <Link to="/" className="hidden transition-colors hover:text-teal sm:inline">Home</Link>
           <Link to="/blog" className="transition-colors hover:text-teal">Blog</Link>
           <a href="/#contact" className="hidden transition-colors hover:text-teal sm:inline">Contact</a>
           <a
             href={siteConfig.brand.phoneHref}
-            className="group inline-flex items-center gap-2 rounded-full bg-teal px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.13em] text-white transition-all hover:-translate-y-0.5 hover:bg-dark"
+            className="group inline-flex items-center gap-2 rounded-full bg-teal px-3.5 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.13em] text-white transition-all hover:-translate-y-0.5 hover:bg-dark sm:px-4"
           >
-            {siteConfig.brand.phone}
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent text-dark transition-transform duration-300 group-hover:rotate-[-45deg]">
+            <Phone size={13} className="sm:hidden" />
+            <span className="hidden sm:inline">{siteConfig.brand.phone}</span>
+            <span className="sm:hidden">Call</span>
+            <span className="hidden h-5 w-5 items-center justify-center rounded-full bg-accent text-dark transition-transform duration-300 group-hover:rotate-[-45deg] sm:flex">
               <ArrowUpRight size={12} strokeWidth={2.4} />
             </span>
           </a>
