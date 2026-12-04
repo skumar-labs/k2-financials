@@ -325,17 +325,6 @@ a {
 }
 
 @media (max-width: 1199px) {
-  #homepage main .mx-auto {
-    padding-right: 76px;
-  }
-
-  #homepage main .services-container.mx-auto,
-  #homepage main .why-trust-container.mx-auto,
-  #homepage main .how-it-works-container.mx-auto {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
   .footer-bottom-safe {
     padding-right: 76px;
   }
