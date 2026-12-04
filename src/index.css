@@ -329,6 +329,10 @@ a {
     padding-right: 76px;
   }
 
+  #homepage main .services-container.mx-auto {
+    padding-right: 0;
+  }
+
   .footer-bottom-safe {
     padding-right: 76px;
   }

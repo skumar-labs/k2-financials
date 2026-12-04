@@ -256,7 +256,7 @@ function App() {
         </section>
 
         <section id="services" className="section-padding bg-[#F6F5F2]">
-          <div className="mx-auto max-w-[1400px] px-5 lg:px-10">
+          <div className="services-container mx-auto max-w-[1400px] px-5 lg:px-10">
             <Reveal>
               <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-[620px]"><span className="inline-flex items-center gap-2 rounded-full bg-light-teal px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.17em] text-teal"><Mountain size={13} strokeWidth={2.2} />Our services</span><h2 className="section-title mt-5">Complete financial solutions under one roof</h2></div>
