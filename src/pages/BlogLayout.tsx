@@ -6,7 +6,7 @@ import { siteConfig } from '@/config/site';
 export function BlogLogo() {
   return (
     <Link to="/" className="group inline-flex items-center gap-3" aria-label="K2 Financials home">
-      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-teal shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
+      <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-white shadow-[0_8px_30px_rgba(15,47,45,0.18)]">
         <img src="/k2financials-icon.png" alt="K2 Financials logo" className="h-full w-full object-cover" />
       </span>
       <span className="leading-none">
