@@ -1,4 +1,4 @@
-name: Build and Deploy Vite to Hostinger.
+name: Build and Deploy Vite to Hostinger
 
 on:
   push:
@@ -24,6 +24,9 @@ jobs:
         run: npm ci
 
       - name: Build Vite project
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Deploy dist folder via FTPS
