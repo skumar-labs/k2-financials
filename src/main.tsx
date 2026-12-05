@@ -4,6 +4,8 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.tsx';
 import BlogIndexPage from '@/pages/BlogIndexPage.tsx';
 import BlogPostPage from '@/pages/BlogPostPage.tsx';
+import PrivacyPage from '@/pages/PrivacyPage.tsx';
+import NotFoundPage from '@/pages/NotFoundPage.tsx';
 import AdminLoginPage from '@/pages/admin/AdminLoginPage.tsx';
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage.tsx';
 import PostEditorPage from '@/pages/admin/PostEditorPage.tsx';
@@ -18,6 +20,7 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/" element={<App />} />
         <Route path="/blog" element={<BlogIndexPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/admin" element={<AdminLoginPage />} />
         <Route
           path="/admin/posts"
@@ -43,6 +46,7 @@ createRoot(document.getElementById('root')!).render(
             </RequireAdmin>
           }
         />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   </StrictMode>
