@@ -31,6 +31,12 @@ function corsResponse(request: Request, body: unknown, status = 200): Response {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Accepts "user@x.com" or "Name <user@x.com>" and returns just the address, or null.
+function extractEmail(raw: string): string | null {
+  const match = raw.match(/[\w.+-]+@[\w-]+[\w.-]*\.[a-zA-Z]{2,}/);
+  return match ? match[0] : null;
+}
+
 function fieldTooLong(value: string, max: number): boolean {
   return value.length > max;
 }
@@ -196,7 +202,8 @@ Deno.serve(async (request) => {
 
     const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
     const sender = { name: Deno.env.get('SENDER_NAME') ?? 'K2 Financials', email: Deno.env.get('SENDER_EMAIL') ?? '' };
-    const notifyTo = Deno.env.get('NOTIFY_TO_EMAIL') ?? '';
+    const notifyRaw = Deno.env.get('NOTIFY_TO_EMAIL') ?? '';
+    const notifyTo = extractEmail(notifyRaw);
 
     let emailError: string | null = null;
     let notifySent = false;
@@ -235,7 +242,7 @@ Deno.serve(async (request) => {
       autoreplySent = autoreply.ok;
       if (!autoreply.ok) emailError = emailError ? `${emailError}; ${autoreply.error}` : autoreply.error;
     } else {
-      emailError = 'Brevo not configured (missing BREVO_API_KEY, SENDER_EMAIL or NOTIFY_TO_EMAIL)';
+      emailError = notifyRaw && !notifyTo ? `NOTIFY_TO_EMAIL is not a valid email address (got "${notifyRaw.slice(0, 80)}")` : 'Brevo not configured (missing BREVO_API_KEY, SENDER_EMAIL or NOTIFY_TO_EMAIL)';
     }
 
     await supabase
