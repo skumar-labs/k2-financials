@@ -9,11 +9,21 @@ const corsHeaders = {
 
 function clientOrigin(request: Request): string | null {
   const origin = request.headers.get('origin');
+  // No Origin header (same-origin/curl) — allow; CORS doesn't apply to these.
   if (!origin) return null;
   const allowed = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
     .split(',')
     .map((value) => value.trim())
     .filter(Boolean);
+  // Development/preview hosts (localhost, *.bolt.run preview URLs, 127.0.0.1) are always permitted.
+  try {
+    const hostname = new URL(origin).hostname;
+    if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.bolt.run') || hostname.endsWith('.boltdns.net')) {
+      return origin;
+    }
+  } catch {
+    return null;
+  }
   return allowed.includes(origin) ? origin : null;
 }
 
