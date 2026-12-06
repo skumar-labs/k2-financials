@@ -1,0 +1,289 @@
+// Deno edge function: stores contact/newsletter submissions and sends email via Brevo.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Info, Apikey',
+};
+
+function clientOrigin(request: Request): string | null {
+  const origin = request.headers.get('origin');
+  if (!origin) return null;
+  const allowed = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return allowed.includes(origin) ? origin : null;
+}
+
+function corsResponse(request: Request, body: unknown, status = 200): Response {
+  const origin = clientOrigin(request);
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
+      'Content-Type': 'application/json',
+    },
+  });
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function fieldTooLong(value: string, max: number): boolean {
+  return value.length > max;
+}
+
+async function hashIp(ip: string, salt: string): Promise<string> {
+  const data = new TextEncoder().encode(`${salt}:${ip}`);
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function requestIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for') ?? '';
+  return forwarded.split(',')[0].trim() || 'unknown';
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+async function sendBrevoEmail(
+  apiKey: string,
+  payload: Record<string, unknown>,
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const detail = await response.text();
+      return { ok: false, error: `Brevo ${response.status}: ${detail.slice(0, 300)}` };
+    }
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : 'Brevo request failed' };
+  }
+}
+
+function contactNotificationHtml(fields: {
+  name: string;
+  email: string;
+  phone: string;
+  service: string;
+  message: string;
+  sourcePage: string;
+  userAgent: string;
+  receivedAt: string;
+}): string {
+  const rows: Array<[string, string]> = [
+    ['Name', fields.name],
+    ['Email', fields.email],
+    ['Phone', fields.phone || '—'],
+    ['Service', fields.service || '—'],
+    ['Page', fields.sourcePage || '—'],
+    ['Received', fields.receivedAt],
+  ];
+  const tableRows = rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:8px 14px;font-weight:600;color:#0F2F2D;border-bottom:1px solid #e5e2da;white-space:nowrap;vertical-align:top;">${escapeHtml(label)}</td>` +
+        `<td style="padding:8px 14px;color:#1c1c1c;border-bottom:1px solid #e5e2da;">${escapeHtml(value)}</td></tr>`,
+    )
+    .join('');
+  return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 6px;">New website enquiry</h2>
+  <p style="color:#6b6b6b;margin:0 0 18px;font-size:13px;">Sent from the K2 Financials website contact form.</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;">${tableRows}</table>
+  <h3 style="color:#0F2F2D;margin:22px 0 6px;">Message</h3>
+  <p style="white-space:pre-wrap;color:#1c1c1c;font-size:14px;line-height:1.6;margin:0;">${escapeHtml(fields.message)}</p>
+  <p style="color:#9a9a9a;font-size:11px;margin-top:22px;">Browser: ${escapeHtml(fields.userAgent)}</p>
+</div>`;
+}
+
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response(null, { status: 200, headers: corsHeaders });
+  if (request.method !== 'POST') return corsResponse(request, { ok: false, error: 'Method not allowed' }, 405);
+
+  const origin = clientOrigin(request);
+  if (!origin) return corsResponse(request, { ok: false, error: 'Not allowed' }, 403);
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return corsResponse(request, { ok: false, error: 'Invalid request' }, 400);
+  }
+
+  const type = typeof body.type === 'string' ? body.type : '';
+  if (type !== 'contact' && type !== 'newsletter') {
+    return corsResponse(request, { ok: false, error: 'Invalid request type' }, 400);
+  }
+
+  // Honeypot: bots fill hidden fields. Pretend success, do nothing.
+  if (typeof body.company === 'string' && body.company.trim() !== '') {
+    return corsResponse(request, { ok: true });
+  }
+
+  const supabase = createClient(
+    Deno.env.get('SUPABASE_URL') ?? '',
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
+  );
+
+  // Rate limit: max 5 submissions per hashed IP per rolling 10 minutes.
+  const ipHash = await hashIp(requestIp(request), Deno.env.get('IP_SALT') ?? '');
+  const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 300);
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+  const table = type === 'contact' ? 'contact_submissions' : 'newsletter_subscribers';
+  const { count, error: countError } = await supabase
+    .from(table)
+    .select('id', { count: 'exact', head: true })
+    .eq('ip_hash', ipHash)
+    .gte('created_at', tenMinutesAgo);
+  if (countError) {
+    console.error('rate limit lookup failed', countError);
+  } else if ((count ?? 0) >= 5) {
+    return corsResponse(request, { ok: false, error: 'Too many requests. Please try again later.' }, 429);
+  }
+
+  const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.trim().slice(0, 200) : '';
+
+  if (type === 'contact') {
+    const name = typeof body.name === 'string' ? body.name.trim() : '';
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) : '';
+    const service = typeof body.service === 'string' ? body.service.trim().slice(0, 80) : '';
+    const message = typeof body.message === 'string' ? body.message.trim() : '';
+
+    if (!name || !email || !message) {
+      return corsResponse(request, { ok: false, error: 'Please fill in your name, email and message.' }, 400);
+    }
+    if (!EMAIL_RE.test(email)) {
+      return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
+    }
+    if (fieldTooLong(name, 120) || fieldTooLong(email, 254) || fieldTooLong(message, 5000)) {
+      return corsResponse(request, { ok: false, error: 'One of your fields is too long. Please shorten your message.' }, 400);
+    }
+
+    const { data: inserted, error: insertError } = await supabase
+      .from('contact_submissions')
+      .insert({
+        name: name.slice(0, 120),
+        email: email.slice(0, 254),
+        phone: phone || null,
+        service: service || null,
+        message: message.slice(0, 5000),
+        source_page: sourcePage || null,
+        ip_hash: ipHash,
+        user_agent: userAgent || null,
+      })
+      .select('id')
+      .single();
+    if (insertError || !inserted) {
+      console.error('contact insert failed', insertError);
+      return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+    }
+    const submissionId = inserted.id as string;
+
+    const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
+    const sender = { name: Deno.env.get('SENDER_NAME') ?? 'K2 Financials', email: Deno.env.get('SENDER_EMAIL') ?? '' };
+    const notifyTo = Deno.env.get('NOTIFY_TO_EMAIL') ?? '';
+
+    let emailError: string | null = null;
+    let notifySent = false;
+    let autoreplySent = false;
+
+    if (apiKey && notifyTo && sender.email) {
+      const notify = await sendBrevoEmail(apiKey, {
+        sender,
+        to: [{ email: notifyTo }],
+        replyTo: { email, name },
+        subject: `New enquiry: ${service || 'General'} – ${name}`,
+        htmlContent: contactNotificationHtml({
+          name,
+          email,
+          phone,
+          service,
+          message,
+          sourcePage,
+          userAgent,
+          receivedAt: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC',
+        }),
+      });
+      notifySent = notify.ok;
+      if (!notify.ok) emailError = notify.error ?? 'notify failed';
+
+      const autoreply = await sendBrevoEmail(apiKey, {
+        sender,
+        to: [{ email, name }],
+        subject: 'Thanks for contacting K2 Financials',
+        htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 12px;">Thanks ${escapeHtml(name)}, Sudhir will get back to you within 1 business day.</h2>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">In the meantime, you can reach us at <a href="tel:+14373747679" style="color:#0F2F2D;">437-374-7679</a> if it's urgent.</p>
+  <p style="color:#6b6b6b;font-size:12px;margin:0;">This is general information, not financial advice.</p>
+</div>`,
+      });
+      autoreplySent = autoreply.ok;
+      if (!autoreply.ok) emailError = emailError ? `${emailError}; ${autoreply.error}` : autoreply.error;
+    } else {
+      emailError = 'Brevo not configured (missing BREVO_API_KEY, SENDER_EMAIL or NOTIFY_TO_EMAIL)';
+    }
+
+    await supabase
+      .from('contact_submissions')
+      .update({ notify_sent: notifySent, autoreply_sent: autoreplySent, email_error: emailError })
+      .eq('id', submissionId);
+
+    // Submission is saved either way; the visitor always gets a success response.
+    return corsResponse(request, { ok: true });
+  }
+
+  // newsletter
+  const email = typeof body.email === 'string' ? body.email.trim().slice(0, 254) : '';
+  if (!EMAIL_RE.test(email)) {
+    return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
+  }
+
+  const consentText = 'I agree to receive occasional emails from K2 Financials. I can unsubscribe anytime.';
+  const { error: upsertError } = await supabase
+    .from('newsletter_subscribers')
+    .upsert(
+      { email, consent_text: consentText, source_page: sourcePage || null, ip_hash: ipHash },
+      { onConflict: 'email' },
+    );
+  if (upsertError) {
+    console.error('newsletter upsert failed', upsertError);
+    return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+  }
+
+  const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
+  const listId = Number(Deno.env.get('BREVO_LIST_ID') ?? '');
+  let brevoSynced = false;
+  if (apiKey && Number.isFinite(listId) && listId > 0) {
+    try {
+      const response = await fetch('https://api.brevo.com/v3/contacts', {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, listIds: [listId], updateEnabled: true }),
+      });
+      brevoSynced = response.ok;
+      if (!response.ok) console.error('brevo contact sync failed', response.status, await response.text());
+    } catch (error) {
+      console.error('brevo contact sync error', error);
+    }
+  } else {
+    console.error('Brevo not configured for newsletter (missing BREVO_API_KEY or BREVO_LIST_ID)');
+  }
+  await supabase.from('newsletter_subscribers').update({ brevo_synced: brevoSynced }).eq('email', email);
+
+  return corsResponse(request, { ok: true });
+});

@@ -1,0 +1,4 @@
+project_id = "k2-financials"
+
+[functions.contact]
+verify_jwt = false

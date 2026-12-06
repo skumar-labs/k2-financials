@@ -8,10 +8,7 @@ export const siteConfig = {
     emails: ['sudhirkumarsuru@gmail.com', 'K2TaxAndFin@gmail.com'],
     location: 'Greater Toronto Area, Ontario',
   },
-  forms: {
-    contactEndpoint: 'https://formspree.io/f/FORMSPREE_ID',
-    newsletterEndpoint: 'https://formspree.io/f/FORMSPREE_ID',
-  },
+  consentText: 'I agree to receive occasional emails from K2 Financials. I can unsubscribe anytime.',
   legal: {
     disclosures: [
       'Insurance products are offered by Sudhir Kumar Suru, Life and Accident & Sickness Insurance Agent licensed in Ontario by the Financial Services Regulatory Authority of Ontario (FSRA Licence #23213822), through World Financial Group Insurance Agency of Canada Inc., operating as K2 Ascenders Financial Services.',
