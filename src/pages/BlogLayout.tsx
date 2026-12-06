@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Linkedin, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Instagram, Mail, Phone } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 export function BlogLogo() {
@@ -65,14 +65,13 @@ function BlogFooter() {
             <a href={siteConfig.brand.phoneHref} className="inline-flex items-center gap-2 transition-colors hover:text-accent"><Phone size={14} />{siteConfig.brand.phone}</a>
             <a href={`mailto:${siteConfig.brand.emails[0]}`} className="inline-flex items-center gap-2 transition-colors hover:text-accent"><Mail size={14} />{siteConfig.brand.emails[0]}</a>
             <div className="mt-1 flex gap-2">
-              <a href="#" aria-label="Instagram" className="footer-social"><Instagram size={15} /></a>
-              <a href="#" aria-label="LinkedIn" className="footer-social"><Linkedin size={15} /></a>
+              <a href="https://www.instagram.com/dreambuilder_k2" target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="footer-social"><Instagram size={15} /></a>
             </div>
           </div>
         </div>
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-white/10 pt-6 text-[10px] leading-5 text-white/35 md:flex-row">
           <p>© 2026 K2 Financials. All rights reserved.</p>
-          <p className="max-w-[620px] md:text-right">Articles are for general information only and are not financial, tax or legal advice. {siteConfig.legal.licenseLine}</p>
+          <p className="max-w-[620px] md:text-right">{siteConfig.legal.disclosures.map((line) => <span key={line.slice(0, 24)} className="block">{line}</span>)}</p>
         </div>
       </div>
     </footer>

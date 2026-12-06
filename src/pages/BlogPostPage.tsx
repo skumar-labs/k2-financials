@@ -143,7 +143,7 @@ export default function BlogPostPage() {
               <img src={siteConfig.media.advisorPhoto} alt={siteConfig.brand.advisor} className="h-full w-full object-cover" />
             </span>
             <div className="flex-1">
-              <p className="font-display text-xl font-extrabold tracking-[-0.03em]">{siteConfig.brand.advisor}</p>
+              <p className="font-display text-xl font-extrabold tracking-[-0.03em]">{siteConfig.brand.advisor}, Licensed Insurance Advisor (LLQP)</p>
               <p className="mt-1 text-[10px] font-extrabold uppercase tracking-[0.15em] text-teal">Tax · Investments · Insurance — Greater Toronto Area</p>
               <p className="mt-3 text-sm leading-6 text-muted">Helping families and small business owners make confident financial decisions, one conversation at a time.</p>
             </div>
