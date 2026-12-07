@@ -40,7 +40,7 @@ export const siteConfig = {
     quote: '“Your goals are the summit. Our role is to help you find the right path there.”',
   },
   services: [
-    { title: 'Investments', description: 'Grow your savings with tax-advantaged accounts built around your goals.', icon: 'chart', image: 'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1200&q=85' } as Service,
+    { title: 'Investments', description: 'Grow your savings with tax-advantaged accounts built around your goals.', icon: 'chart', image: 'https://images.unsplash.com/photo-1651341050677-24dba59ce0fd?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D' } as Service,
     { title: 'Protection Plans', description: 'Life, critical illness and disability coverage that keeps your family secure.', icon: 'shield', image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=85' } as Service,
     { title: 'Wealth Creation', description: 'Long-term strategies to build and preserve your wealth.', icon: 'growth', image: 'https://images.unsplash.com/photo-1579621970795-87facc2f976d?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D' } as Service,
     { title: 'Travel Insurance', description: 'Coverage for trips and Super Visa or visiting parents.', icon: 'plane', image: 'https://images.unsplash.com/photo-1650821414031-cf7291ce938c?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D' } as Service,
