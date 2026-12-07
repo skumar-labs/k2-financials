@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import LoginBackdrop from '@/pages/admin/LoginBackdrop';
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -45,19 +46,21 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream text-dark">
-      <div className="flex justify-start p-5 lg:p-8">
-        <Link to="/" className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-teal hover:text-dark">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-dark text-dark">
+      <LoginBackdrop />
+      <div className="relative z-10 flex justify-start p-5 lg:p-8">
+        <Link to="/" className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[11px] font-extrabold uppercase tracking-[0.14em] text-white/80 backdrop-blur transition-colors hover:border-accent hover:text-accent">
           <ArrowLeft size={14} /> Back to website
         </Link>
       </div>
-      <div className="flex flex-1 items-center justify-center px-5 pb-20">
-        <div className="w-full max-w-[440px] rounded-[24px] border border-dark/10 bg-white p-8 shadow-[0_24px_70px_rgba(15,47,45,0.1)] sm:p-10">
-          <span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-[14px] border border-gold/70 bg-white">
-            <img src="/k2financials-icon.png" alt="K2 Financials logo" className="h-full w-full object-cover" />
-          </span>
-          <h1 className="mt-6 font-display text-3xl font-extrabold tracking-[-0.04em]">Write your blog</h1>
-          <p className="mt-2 text-sm leading-6 text-muted">Sign in with your admin email to write and publish articles.</p>
+      <div className="relative z-10 flex flex-1 items-center justify-center px-5 pb-24">
+        <div className="w-full max-w-[420px] rounded-[28px] border border-white/40 bg-white/95 p-8 shadow-[0_30px_90px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-10">
+          <div className="flex justify-center">
+            <span className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-[18px] border border-gold/70 bg-white shadow-[0_10px_30px_rgba(15,47,45,0.15)]">
+              <img src="/k2financials-icon.png" alt="K2 Financials" className="h-full w-full object-cover" />
+            </span>
+          </div>
+          <h1 className="sr-only">K2 Financials admin sign in</h1>
 
           <form onSubmit={signIn} className="mt-8 space-y-5">
             {error && <p className="rounded-xl bg-[#fce8e6] px-4 py-3 text-sm font-semibold text-[#9d342c]">{error}</p>}
