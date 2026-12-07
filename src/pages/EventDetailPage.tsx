@@ -21,8 +21,17 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 async function invokeRsvp(body: Record<string, unknown>): Promise<{ ok: boolean; error?: string; message?: string }> {
   const { data, error } = await supabase.functions.invoke('contact', { body });
   if (error) {
-    const message = typeof (error as { message?: unknown }).message === 'string' ? error.message : '';
-    return { ok: false, error: message || 'Something went wrong' };
+    // For non-2xx replies the function's JSON ({ ok:false, error }) is on error.context (a Response).
+    const context = (error as { context?: unknown }).context;
+    if (context instanceof Response) {
+      try {
+        const parsed = (await context.json()) as { error?: unknown };
+        if (typeof parsed.error === 'string' && parsed.error) return { ok: false, error: parsed.error };
+      } catch {
+        // fall through to the generic message
+      }
+    }
+    return { ok: false, error: 'Something went wrong' };
   }
   return (data ?? { ok: true }) as { ok: boolean; error?: string };
 }
@@ -47,7 +56,17 @@ function useDocumentMeta(title: string, imageUrl: string | null) {
   }, [title, imageUrl]);
 }
 
-function RsvpForm({ event }: { event: K2Event }) {
+// Server messages that are safe and useful to show the visitor as-is.
+const FRIENDLY_ERRORS = [
+  'This event is full',
+  'Only ',
+  'This event has already started.',
+  'Registration is not open for this event.',
+  'Please enter a valid email address.',
+  'Too many requests. Please try again later.',
+];
+
+function RsvpForm({ event, onRegistered }: { event: K2Event; onRegistered: () => void }) {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success'>('idle');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -81,10 +100,13 @@ function RsvpForm({ event }: { event: K2Event }) {
         sourcePage: window.location.pathname,
       });
       if (!result.ok) {
-        setError(result.error === 'This event is full' ? 'This event is full' : 'Something went wrong. Please call 437-374-7679 or try again.');
+        const serverError = result.error ?? '';
+        const friendly = FRIENDLY_ERRORS.some((prefix) => serverError.startsWith(prefix));
+        setError(friendly ? serverError : 'Something went wrong. Please call 437-374-7679 or try again.');
         setStatus('idle');
         return;
       }
+      onRegistered();
       setStatus('success');
       setMessage(result.message ?? "You're registered! Check your inbox for a confirmation email with a calendar invite.");
       form.reset();
@@ -125,6 +147,25 @@ export default function EventDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const [event, setEvent] = useState<K2Event | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [spotsTaken, setSpotsTaken] = useState<number | null>(null);
+  const [spotsVersion, setSpotsVersion] = useState(0);
+
+  useEffect(() => {
+    if (!event || event.capacity == null) return;
+    let active = true;
+    supabase.rpc('event_spots_taken', { p_event_id: event.id }).then(({ data, error }) => {
+      if (!active) return;
+      if (error) {
+        console.error('spots lookup failed', error);
+        setSpotsTaken(0); // fail open: show the form; the server still enforces capacity
+        return;
+      }
+      setSpotsTaken(typeof data === 'number' ? data : 0);
+    });
+    return () => {
+      active = false;
+    };
+  }, [event, spotsVersion]);
 
   useEffect(() => {
     let active = true;
@@ -166,9 +207,10 @@ export default function EventDetailPage() {
 
   const cancelled = event.status === 'cancelled';
   const directionsUrl = eventDirectionsUrl(event);
-  const spotsLeft = event.capacity != null
-    ? Math.max(0, event.capacity - (event as K2Event & { _registrations?: number })._registrations)
+  const spotsLeft = event.capacity != null && spotsTaken != null
+    ? Math.max(0, event.capacity - spotsTaken)
     : null;
+  const spotsLoading = event.capacity != null && spotsTaken == null;
   const googleCal = eventGoogleCalendarUrl(event);
 
   const jsonLd = {
@@ -238,13 +280,19 @@ export default function EventDetailPage() {
             </div>
           )}
 
-          {upcoming && !cancelled && (
+          {upcoming && !cancelled && (event.rsvp_enabled || event.external_registration_url) && (
             <div className="mt-12 rounded-[20px] border border-dark/10 bg-white p-7 shadow-[0_14px_40px_rgba(15,47,45,0.07)]">
               <h2 className="font-display text-xl font-extrabold tracking-[-0.03em] text-dark">Reserve your spot</h2>
-              {event.capacity != null && spotsLeft != null && spotsLeft > 0 && <p className="mt-2 text-sm font-semibold text-teal">{spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left</p>}
-              {event.capacity != null && spotsLeft != null && spotsLeft <= 0 && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-3 text-sm font-bold text-[#9d342c]">This event is full</p>}
-              {event.rsvp_enabled && (event.capacity == null || (spotsLeft ?? 0) > 0) && <div className="mt-6"><RsvpForm event={event} /></div>}
-              {!event.rsvp_enabled && event.external_registration_url && (
+              {event.rsvp_enabled ? (
+                <>
+                  {spotsLoading && <p className="mt-4 text-sm font-semibold text-muted"><Loader2 size={14} className="mr-2 inline animate-spin" />Checking availability…</p>}
+                  {spotsLeft != null && spotsLeft > 0 && <p className="mt-2 text-sm font-semibold text-teal">{spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left</p>}
+                  {spotsLeft != null && spotsLeft <= 0 && <p className="mt-3 rounded-xl bg-[#fce8e6] px-4 py-3 text-sm font-bold text-[#9d342c]">This event is full. Call 437-374-7679 to join the waitlist.</p>}
+                  {(event.capacity == null || (spotsLeft != null && spotsLeft > 0)) && (
+                    <div className="mt-6"><RsvpForm event={event} onRegistered={() => setSpotsVersion((value) => value + 1)} /></div>
+                  )}
+                </>
+              ) : (
                 <a href={event.external_registration_url} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center gap-3 rounded-full bg-teal px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-white transition-all duration-300 hover:-translate-y-1 hover:bg-dark">Register <ArrowUpRight size={16} /></a>
               )}
             </div>

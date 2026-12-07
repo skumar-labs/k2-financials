@@ -9,6 +9,7 @@ import {
   formatEventMonth,
   formatEventShortDate,
   formatEventTime,
+  formatEventTimeRange,
   isUpcoming,
   todayTorontoKey,
   torontoDateKey,
@@ -34,7 +35,7 @@ function EventCard({ event }: { event: K2Event }) {
       <div className="relative h-48 overflow-hidden">
         <EventCover event={event} className="transition-transform duration-700 group-hover:scale-105" />
         <span className="absolute left-4 top-4 rounded-2xl bg-white/95 px-3 py-1.5 text-center shadow-md">
-          <span className={`block font-display text-lg font-extrabold leading-none tracking-[-0.03em] ${cancelled ? 'text-[#9d342c] line-through' : 'text-dark'}`}>{formatEventShortDate(event.start_at)}</span>
+          <span className={`block font-display text-lg font-extrabold leading-none tracking-[-0.03em] ${cancelled ? 'text-[#9d342c] line-through' : 'text-dark'}`}>{new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', day: 'numeric' }).format(new Date(event.start_at))}</span>
           <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] text-muted">{new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'short' }).format(new Date(event.start_at))}</span>
         </span>
         {cancelled && <span className="absolute right-4 top-4 rounded-full bg-[#9d342c] px-3 py-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white">Cancelled</span>}
@@ -43,7 +44,7 @@ function EventCard({ event }: { event: K2Event }) {
         <h3 className="font-display text-lg font-extrabold leading-snug tracking-[-0.03em] text-dark">{event.title}</h3>
         {event.summary ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted">{event.summary}</p> : null}
         <div className="mt-4 space-y-1.5 text-[13px] text-muted">
-          <p className="flex items-center gap-2"><Clock size={14} className="shrink-0 text-teal" />{formatEventTime(event.start_at)}</p>
+          <p className="flex items-center gap-2"><Clock size={14} className="shrink-0 text-teal" />{formatEventTimeRange(event.start_at, event.end_at)}</p>
           <p className="flex items-center gap-2">{event.location_type === 'online' ? <Video size={14} className="shrink-0 text-teal" /> : <MapPin size={14} className="shrink-0 text-teal" />}<span className="truncate">{eventLocationLabel(event)}</span></p>
         </div>
         <Link to={`/events/${event.slug}`} className="mt-5 inline-flex items-center gap-2 self-start rounded-full bg-teal px-5 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.13em] text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-dark">Details <ArrowUpRight size={14} /></Link>
@@ -109,7 +110,7 @@ function CalendarView({ events }: { events: K2Event[] }) {
           })}
         </div>
       </div>
-      <p className="mt-4 text-sm text-muted sm:hidden">Tap a day with events to see details below.</p>
+      
       <AnimatePresence>
         {selected && selectedEvents.length > 0 && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} className="mt-6 rounded-[20px] border border-dark/10 bg-white p-6">

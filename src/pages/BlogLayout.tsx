@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Mail, Phone, CalendarDays } from 'lucide-react';
+import { ArrowUpRight, Instagram, Mail, Phone } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 export function BlogLogo() {
