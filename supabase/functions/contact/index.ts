@@ -159,8 +159,6 @@ async function handleRsvp(
   supabase: ReturnType<typeof createClient>,
   body: Record<string, unknown>,
   ipHash: string,
-  userAgent: string,
-  sourcePage: string,
 ): Promise<Response> {
   const eventId = typeof body.eventId === 'string' ? body.eventId : '';
   const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
@@ -205,8 +203,17 @@ async function handleRsvp(
       console.error('rsvp capacity lookup failed', sumError);
       return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
     }
-    if (taken.reduce((sum, row) => sum + (row.guests ?? 1), 0) >= eventRow.capacity) {
-      return corsResponse(request, { ok: false, error: 'This event is full' }, 400);
+    const alreadyTaken = (taken ?? []).reduce((sum, row) => sum + (row.guests ?? 1), 0);
+    const remaining = eventRow.capacity - alreadyTaken;
+    if (remaining <= 0) {
+      return corsResponse(request, { ok: false, error: 'This event is full' }, 409);
+    }
+    if (guests > remaining) {
+      return corsResponse(
+        request,
+        { ok: false, error: `Only ${remaining} ${remaining === 1 ? 'spot is' : 'spots are'} left. Please reduce the number of guests.` },
+        409,
+      );
     }
   }
 
@@ -252,10 +259,13 @@ async function handleRsvp(
     hour: 'numeric',
     minute: '2-digit',
   });
+  const physicalPlace = [eventRow.venue_name, eventRow.address].filter(Boolean).join(', ');
   const place =
     eventRow.location_type === 'online'
-      ? 'Online (link will be shared before the event)'
-      : [eventRow.venue_name, eventRow.address].filter(Boolean).join(', ') || 'To be announced';
+      ? 'Online'
+      : physicalPlace || 'To be announced';
+  const joinLink = eventRow.location_type !== 'in_person' && eventRow.online_url ? String(eventRow.online_url) : '';
+  const calendarLink = googleCalendarUrl(eventRow);
 
   if (apiKey && sender.email) {
     const attachment = {
@@ -272,8 +282,10 @@ async function handleRsvp(
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;"><strong>${escapeHtml(eventRow.title)}</strong></p>
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">${escapeHtml(startToronto)} (Toronto time)</p>
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">${escapeHtml(place)}</p>
+  ${joinLink ? `<p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">Join online: <a href="${escapeHtml(joinLink)}" style="color:#0F2F2D;">${escapeHtml(joinLink)}</a></p>` : eventRow.location_type === 'online' ? '<p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">We\'ll email you the join link before the event.</p>' : ''}
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 16px;">Guests registered: ${guests}</p>
-  <p style="color:#6b6b6b;font-size:13px;margin:0 0 6px;">A calendar invite (.ics) is attached — add it to your calendar so you don't miss it.</p>
+  <p style="margin:0 0 16px;"><a href="${escapeHtml(calendarLink)}" style="display:inline-block;background:#0F2F2D;color:#ffffff;text-decoration:none;font-size:13px;font-weight:bold;padding:10px 18px;border-radius:999px;">Add to Google Calendar</a></p>
+  <p style="color:#6b6b6b;font-size:13px;margin:0 0 6px;">A calendar invite (.ics) is also attached for Outlook and Apple Calendar.</p>
   <p style="color:#6b6b6b;font-size:12px;margin:0;">Questions? Call <a href="tel:+14373747679" style="color:#0F2F2D;">437-374-7679</a> or visit <a href="${eventUrl}" style="color:#0F2F2D;">the event page</a>.</p>
 </div>`,
     });
@@ -403,7 +415,7 @@ Deno.serve(async (request) => {
   const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.trim().slice(0, 200) : '';
 
   if (type === 'rsvp') {
-    return handleRsvp(request, supabase, body, ipHash, userAgent, sourcePage);
+    return handleRsvp(request, supabase, body, ipHash);
   }
 
   if (type === 'contact') {

@@ -38,6 +38,21 @@ export default function AdminEventsPage() {
       });
   }, []);
 
+  // Guests registered per event, for the "RSVPs — 12/40" counts on every row.
+  const [guestCounts, setGuestCounts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    supabase
+      .from('event_registrations')
+      .select('event_id, guests')
+      .then(({ data }) => {
+        const counts: Record<string, number> = {};
+        for (const row of (data ?? []) as Array<{ event_id: string; guests: number }>) {
+          counts[row.event_id] = (counts[row.event_id] ?? 0) + (row.guests ?? 1);
+        }
+        setGuestCounts(counts);
+      });
+  }, [registrations]);
+
   useEffect(() => {
     if (!rsvpEvent) {
       setRegistrations(null);
@@ -135,8 +150,6 @@ export default function AdminEventsPage() {
     navigate('/admin', { replace: true });
   };
 
-  const totalGuests = (event: K2Event, regs: EventRegistration[] | null) =>
-    regs ? regs.filter((reg) => reg.event_id === event.id).reduce((sum, reg) => sum + reg.guests, 0) : null;
 
   return (
     <div className="min-h-screen bg-cream text-dark">
@@ -210,7 +223,7 @@ export default function AdminEventsPage() {
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
                   <button type="button" onClick={() => { setRsvpEvent(event); }} className="inline-flex items-center gap-2 rounded-full border border-dark/15 px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-dark transition-colors hover:border-teal hover:text-teal">
-                    RSVPs {event.capacity != null ? `— ${totalGuests(event, registrations) ?? '…'}/${event.capacity}` : ''}
+                    RSVPs — {guestCounts[event.id] ?? 0}{event.capacity != null ? `/${event.capacity}` : ''}
                   </button>
                   <button type="button" onClick={() => duplicateEvent(event)} aria-label={`Duplicate ${event.title}`} className="flex h-10 w-10 items-center justify-center rounded-full border border-dark/15 text-dark transition-colors hover:border-teal hover:text-teal"><Copy size={15} /></button>
                   <button type="button" onClick={() => navigate(`/admin/events/${event.id}`)} className="inline-flex items-center gap-2 rounded-full bg-teal px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white transition-colors hover:bg-dark">
@@ -238,7 +251,7 @@ export default function AdminEventsPage() {
                 <button type="button" onClick={downloadCsv} disabled={!registrations || registrations.length === 0} className="inline-flex items-center gap-2 rounded-full bg-teal px-4 py-2.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white transition-colors hover:bg-dark disabled:opacity-50">
                   <Download size={13} /> CSV
                 </button>
-                <button type="button" onClick={() => setRsvpEvent(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full border border-dark/15 transition-colors hover:bg-cream"><Trash2 size={0} /><span className="text-lg leading-none">×</span></button>
+                <button type="button" onClick={() => setRsvpEvent(null)} aria-label="Close" className="flex h-10 w-10 items-center justify-center rounded-full border border-dark/15 transition-colors hover:bg-cream"><span className="text-lg leading-none">×</span></button>
               </div>
             </div>
             {registrations === null && <p className="py-10 text-center text-sm font-semibold text-muted"><Loader2 size={16} className="mr-2 inline animate-spin" />Loading…</p>}

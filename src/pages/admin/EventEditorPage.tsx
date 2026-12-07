@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ImagePlus, Loader2, Trash2, X } from 'lucide-react';
 import { BlogLogo } from '@/pages/BlogLayout';
 import { supabase } from '@/lib/supabase';
@@ -18,7 +18,7 @@ export default function EventEditorPage() {
   const urlId = window.location.pathname.split('/').pop() ?? '';
   const isNew = urlId === 'new';
   const navigate = useNavigate();
-  const [eventId] = useState<string | null>(isNew ? null : urlId);
+  const [eventId, setEventId] = useState<string | null>(isNew ? null : urlId);
 
   const [loaded, setLoaded] = useState(isNew);
   const [title, setTitle] = useState('');
@@ -109,6 +109,10 @@ export default function EventEditorPage() {
       setActionError('Pick a start date and time.');
       return null;
     }
+    if (endInput && fromTorontoInputValue(endInput) <= fromTorontoInputValue(startInput)) {
+      setActionError('The end time must be after the start time.');
+      return null;
+    }
     const capacityNumber = capacity.trim() ? Number.parseInt(capacity, 10) : null;
     if (capacityNumber != null && (!Number.isFinite(capacityNumber) || capacityNumber < 1)) {
       setActionError('Capacity must be a positive number, or empty for unlimited.');
@@ -150,7 +154,9 @@ export default function EventEditorPage() {
       } else {
         const { data, error } = await supabase.from('events').insert(payload).select('id').single();
         if (error) throw error;
-        window.history.replaceState(null, '', `/admin/events/${(data as { id: string }).id}`);
+        const newId = (data as { id: string }).id;
+        setEventId(newId);
+        window.history.replaceState(null, '', `/admin/events/${newId}`);
       }
       if (nextStatus) setStatus(nextStatus);
       setSaveState('saved');
@@ -273,7 +279,7 @@ export default function EventEditorPage() {
               <textarea value={recap} onChange={(event) => setRecap(event.target.value)} rows={6} className="mt-4 w-full rounded-xl border border-dark/10 bg-cream px-4 py-3 font-mono text-sm outline-none transition-colors focus:border-teal" placeholder="Recap in markdown — what happened, key takeaways, thank-yous…" />
               <div className="mt-4">
                 <span className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-muted">Gallery photos</span>
-                <input ref={galleryInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => handleGalleryFiles(event.target.files)} />
+                <input ref={galleryInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(event) => { handleGalleryFiles(event.target.files ?? undefined); event.target.value = ''; }} />
                 <button type="button" onClick={() => galleryInputRef.current?.click()} disabled={galleryUploading} className="mt-2 inline-flex items-center gap-2 rounded-full border border-dark/15 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.12em] transition-colors hover:border-teal hover:text-teal disabled:opacity-60">
                   {galleryUploading ? <Loader2 size={13} className="animate-spin" /> : <ImagePlus size={13} />} Add photos
                 </button>
