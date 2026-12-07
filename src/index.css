@@ -236,6 +236,27 @@ a {
     animation: story-marquee 30s linear infinite;
   }
 
+  .prose-k2 h2 {
+    @apply mt-8 font-display text-2xl font-extrabold tracking-[-0.04em] text-dark;
+  }
+
+  .prose-k2 h3 {
+    @apply mt-6 font-display text-xl font-extrabold tracking-[-0.03em] text-dark;
+  }
+
+  .prose-k2 p,
+  .prose-k2 ul {
+    @apply mt-4 text-[15px] leading-7 text-muted;
+  }
+
+  .prose-k2 ul {
+    @apply list-disc space-y-2 pl-5;
+  }
+
+  .prose-k2 a {
+    @apply font-semibold text-teal underline underline-offset-2 hover:text-dark;
+  }
+
   .story-banner:hover .story-marquee-track {
     animation-play-state: paused;
   }

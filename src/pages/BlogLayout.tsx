@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Instagram, Mail, Phone } from 'lucide-react';
+import { ArrowUpRight, Instagram, Mail, Phone, CalendarDays } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 export function BlogLogo() {
@@ -25,6 +25,7 @@ function BlogHeader() {
         <nav className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-[0.16em] sm:gap-7">
           <Link to="/" className="hidden transition-colors hover:text-teal sm:inline">Home</Link>
           <Link to="/blog" className="transition-colors hover:text-teal">Blog</Link>
+          <Link to="/events" className="transition-colors hover:text-teal">Events</Link>
           <a href="/#contact" className="hidden transition-colors hover:text-teal sm:inline">Contact</a>
           <a
             href={siteConfig.brand.phoneHref}
@@ -58,6 +59,7 @@ function BlogFooter() {
             <span className="footer-heading mb-1">Explore</span>
             <Link to="/" className="transition-colors hover:text-accent">Home</Link>
             <Link to="/blog" className="transition-colors hover:text-accent">All articles</Link>
+            <Link to="/events" className="transition-colors hover:text-accent">Events</Link>
             <a href="/#contact" className="transition-colors hover:text-accent">Book a consultation</a>
           </div>
           <div className="flex flex-col gap-3 text-sm text-white/55">

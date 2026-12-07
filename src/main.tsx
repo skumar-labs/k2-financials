@@ -6,9 +6,13 @@ import BlogIndexPage from '@/pages/BlogIndexPage.tsx';
 import BlogPostPage from '@/pages/BlogPostPage.tsx';
 import PrivacyPage from '@/pages/PrivacyPage.tsx';
 import NotFoundPage from '@/pages/NotFoundPage.tsx';
+import EventsPage from '@/pages/EventsPage.tsx';
+import EventDetailPage from '@/pages/EventDetailPage.tsx';
 import AdminLoginPage from '@/pages/admin/AdminLoginPage.tsx';
 import AdminDashboardPage from '@/pages/admin/AdminDashboardPage.tsx';
 import PostEditorPage from '@/pages/admin/PostEditorPage.tsx';
+import AdminEventsPage from '@/pages/admin/AdminEventsPage.tsx';
+import EventEditorPage from '@/pages/admin/EventEditorPage.tsx';
 import RequireAdmin from '@/pages/admin/RequireAdmin.tsx';
 import { Routes, Route } from 'react-router-dom';
 import './index.css';
@@ -21,6 +25,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/blog" element={<BlogIndexPage />} />
         <Route path="/blog/:slug" element={<BlogPostPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/events/:slug" element={<EventDetailPage />} />
         <Route path="/admin" element={<AdminLoginPage />} />
         <Route
           path="/admin/posts"
@@ -43,6 +49,30 @@ createRoot(document.getElementById('root')!).render(
           element={
             <RequireAdmin>
               <PostEditorPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/events"
+          element={
+            <RequireAdmin>
+              <AdminEventsPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/events/new"
+          element={
+            <RequireAdmin>
+              <EventEditorPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/events/:id"
+          element={
+            <RequireAdmin>
+              <EventEditorPage />
             </RequireAdmin>
           }
         />

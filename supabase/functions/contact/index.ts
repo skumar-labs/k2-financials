@@ -71,6 +71,235 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;');
 }
 
+function escapeIcsText(value: string): string {
+  return value
+    .replaceAll('\\', '\\\\')
+    .replaceAll(';', '\\;')
+    .replaceAll(',', '\\,')
+    .replaceAll('\n', '\\n');
+}
+
+function icsUid(eventId: string): string {
+  return `${eventId}@k2financials.com`;
+}
+
+function icsEscapeFold(line: string, lines: string[]): void {
+  if (line.length <= 74) {
+    lines.push(line);
+    return;
+  }
+  lines.push(line.slice(0, 74));
+  for (let i = 74; i < line.length; i += 73) {
+    lines.push(` ${line.slice(i, i + 73)}`);
+  }
+}
+
+function buildIcs(event: {
+  id: string;
+  title: string;
+  summary: string;
+  start_at: string;
+  end_at: string | null;
+  location_type: string;
+  venue_name: string | null;
+  address: string | null;
+  online_url: string | null;
+}, siteUrl: string): string {
+  const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const dtValue = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const lines: string[] = [];
+  icsEscapeFold('BEGIN:VCALENDAR', lines);
+  icsEscapeFold('VERSION:2.0', lines);
+  icsEscapeFold('PRODID:-//K2 Financials//Events//EN', lines);
+  icsEscapeFold('CALSCALE:GREGORIAN', lines);
+  icsEscapeFold('METHOD:PUBLISH', lines);
+  icsEscapeFold('BEGIN:VEVENT', lines);
+  icsEscapeFold(`UID:${icsUid(event.id)}`, lines);
+  icsEscapeFold(`DTSTAMP:${dtStamp}`, lines);
+  icsEscapeFold(`DTSTART:${dtValue(event.start_at)}`, lines);
+  icsEscapeFold(`DTEND:${dtValue(event.end_at ?? event.start_at)}`, lines);
+  icsEscapeFold(`SUMMARY:${escapeIcsText(event.title)}`, lines);
+  if (event.summary) icsEscapeFold(`DESCRIPTION:${escapeIcsText(event.summary)}`, lines);
+  icsEscapeFold(`URL:${siteUrl}`, lines);
+  if (event.location_type === 'online' && event.online_url) {
+    icsEscapeFold(`LOCATION:${escapeIcsText('Online')}`, lines);
+  } else {
+    const place = [event.venue_name, event.address].filter(Boolean).join(', ');
+    if (place) icsEscapeFold(`LOCATION:${escapeIcsText(place)}`, lines);
+  }
+  icsEscapeFold('END:VEVENT', lines);
+  icsEscapeFold('END:VCALENDAR', lines);
+  return lines.join('\r\n');
+}
+
+function googleCalendarUrl(event: {
+  title: string;
+  summary: string;
+  start_at: string;
+  end_at: string | null;
+  location_type: string;
+  venue_name: string | null;
+  address: string | null;
+}): string {
+  const fmt = (iso: string) => new Date(iso).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: event.title,
+    dates: `${fmt(event.start_at)}/${fmt(event.end_at ?? event.start_at)}`,
+    ctz: 'America/Toronto',
+  });
+  if (event.summary) params.set('details', event.summary);
+  const place = event.location_type === 'online' ? 'Online' : [event.venue_name, event.address].filter(Boolean).join(', ');
+  if (place) params.set('location', place);
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+async function handleRsvp(
+  request: Request,
+  supabase: ReturnType<typeof createClient>,
+  body: Record<string, unknown>,
+  ipHash: string,
+  userAgent: string,
+  sourcePage: string,
+): Promise<Response> {
+  const eventId = typeof body.eventId === 'string' ? body.eventId : '';
+  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
+  const email = typeof body.email === 'string' ? body.email.trim().slice(0, 254).toLowerCase() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim().slice(0, 40) : '';
+  const guestsRaw = body.guests;
+  const guests = typeof guestsRaw === 'number' ? Math.floor(guestsRaw) : Number.parseInt(String(guestsRaw ?? '1'), 10) || 1;
+
+  if (!eventId || !name || !email) {
+    return corsResponse(request, { ok: false, error: 'Please fill in your name and email.' }, 400);
+  }
+  if (!EMAIL_RE.test(email)) {
+    return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
+  }
+  if (!Number.isFinite(guests) || guests < 1 || guests > 10) {
+    return corsResponse(request, { ok: false, error: 'Guests must be between 1 and 10.' }, 400);
+  }
+
+  const { data: eventRow, error: eventError } = await supabase
+    .from('events')
+    .select('id, title, slug, summary, start_at, end_at, location_type, venue_name, address, online_url, capacity, status')
+    .eq('id', eventId)
+    .maybeSingle();
+  if (eventError || !eventRow) {
+    console.error('rsvp event lookup failed', eventError);
+    return corsResponse(request, { ok: false, error: 'Event not found.' }, 404);
+  }
+  if (eventRow.status !== 'published') {
+    return corsResponse(request, { ok: false, error: 'Registration is not open for this event.' }, 400);
+  }
+  if (new Date(eventRow.start_at).getTime() <= Date.now()) {
+    return corsResponse(request, { ok: false, error: 'This event has already started.' }, 400);
+  }
+
+  // Capacity check: total guests reserved so far must stay under capacity.
+  if (eventRow.capacity != null) {
+    const { data: taken, error: sumError } = await supabase
+      .from('event_registrations')
+      .select('guests')
+      .eq('event_id', eventRow.id);
+    if (sumError) {
+      console.error('rsvp capacity lookup failed', sumError);
+      return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+    }
+    if (taken.reduce((sum, row) => sum + (row.guests ?? 1), 0) >= eventRow.capacity) {
+      return corsResponse(request, { ok: false, error: 'This event is full' }, 400);
+    }
+  }
+
+  const { data: existing, error: existingError } = await supabase
+    .from('event_registrations')
+    .select('id')
+    .eq('event_id', eventRow.id)
+    .eq('email', email)
+    .maybeSingle();
+  if (existingError) {
+    console.error('rsvp duplicate lookup failed', existingError);
+    return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+  }
+  if (existing) {
+    return corsResponse(request, { ok: true, message: "You're already registered" });
+  }
+
+  const { error: insertError } = await supabase.from('event_registrations').insert({
+    event_id: eventRow.id,
+    name,
+    email,
+    phone: phone || null,
+    guests,
+    ip_hash: ipHash,
+  });
+  if (insertError) {
+    console.error('rsvp insert failed', insertError);
+    return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+  }
+
+  // Emails: best effort — the registration is saved either way.
+  const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
+  const sender = { name: Deno.env.get('SENDER_NAME') ?? 'K2 Financials', email: Deno.env.get('SENDER_EMAIL') ?? '' };
+  const notifyTo = extractEmail(Deno.env.get('NOTIFY_TO_EMAIL') ?? '');
+  const siteUrl = (Deno.env.get('SITE_URL') ?? 'https://k2financials.com').replace(/\/$/, '');
+  const eventUrl = `${siteUrl}/events/${eventRow.slug}`;
+  const startToronto = new Date(eventRow.start_at).toLocaleString('en-CA', {
+    timeZone: 'America/Toronto',
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const place =
+    eventRow.location_type === 'online'
+      ? 'Online (link will be shared before the event)'
+      : [eventRow.venue_name, eventRow.address].filter(Boolean).join(', ') || 'To be announced';
+
+  if (apiKey && sender.email) {
+    const attachment = {
+      name: 'calendar.ics',
+      content: btoa(buildIcs(eventRow, eventUrl)),
+    };
+    const confirmation = await sendBrevoEmail(apiKey, {
+      sender,
+      to: [{ email, name }],
+      subject: `You're registered: ${eventRow.title}`,
+      attachment: [attachment],
+      htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 12px;">You're registered, ${escapeHtml(name)}!</h2>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;"><strong>${escapeHtml(eventRow.title)}</strong></p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">${escapeHtml(startToronto)} (Toronto time)</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">${escapeHtml(place)}</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 16px;">Guests registered: ${guests}</p>
+  <p style="color:#6b6b6b;font-size:13px;margin:0 0 6px;">A calendar invite (.ics) is attached — add it to your calendar so you don't miss it.</p>
+  <p style="color:#6b6b6b;font-size:12px;margin:0;">Questions? Call <a href="tel:+14373747679" style="color:#0F2F2D;">437-374-7679</a> or visit <a href="${eventUrl}" style="color:#0F2F2D;">the event page</a>.</p>
+</div>`,
+    });
+    if (!confirmation.ok) console.error('rsvp confirmation email failed', confirmation.error);
+
+    if (notifyTo) {
+      const notification = await sendBrevoEmail(apiKey, {
+        sender,
+        to: [{ email: notifyTo }],
+        replyTo: { email, name },
+        subject: `New RSVP: ${eventRow.title} – ${name} (${guests})`,
+        htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 12px;">New RSVP</h2>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 8px;"><strong>${escapeHtml(name)}</strong> &lt;${escapeHtml(email)}&gt;</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 8px;">Event: ${escapeHtml(eventRow.title)}</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 8px;">Guests: ${guests}${phone ? ` · Phone: ${escapeHtml(phone)}` : ''}</p>
+  <p style="color:#6b6b6b;font-size:12px;margin:0;">Manage registrations in the admin panel at ${siteUrl}/admin/events.</p>
+</div>`,
+      });
+      if (!notification.ok) console.error('rsvp notification email failed', notification.error);
+    }
+  }
+
+  return corsResponse(request, { ok: true });
+}
+
 async function sendBrevoEmail(
   apiKey: string,
   payload: Record<string, unknown>,
@@ -141,7 +370,7 @@ Deno.serve(async (request) => {
   }
 
   const type = typeof body.type === 'string' ? body.type : '';
-  if (type !== 'contact' && type !== 'newsletter') {
+  if (type !== 'contact' && type !== 'newsletter' && type !== 'rsvp') {
     return corsResponse(request, { ok: false, error: 'Invalid request type' }, 400);
   }
 
@@ -159,7 +388,7 @@ Deno.serve(async (request) => {
   const ipHash = await hashIp(requestIp(request), Deno.env.get('IP_SALT') ?? '');
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 300);
   const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const table = type === 'contact' ? 'contact_submissions' : 'newsletter_subscribers';
+  const table = type === 'contact' ? 'contact_submissions' : type === 'rsvp' ? 'event_registrations' : 'newsletter_subscribers';
   const { count, error: countError } = await supabase
     .from(table)
     .select('id', { count: 'exact', head: true })
@@ -172,6 +401,10 @@ Deno.serve(async (request) => {
   }
 
   const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.trim().slice(0, 200) : '';
+
+  if (type === 'rsvp') {
+    return handleRsvp(request, supabase, body, ipHash, userAgent, sourcePage);
+  }
 
   if (type === 'contact') {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
