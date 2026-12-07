@@ -81,7 +81,7 @@ function PillButton({ href, children, variant = 'primary', onClick }: { href?: s
         : 'border border-white/30 text-white hover:border-accent hover:bg-accent hover:text-dark'
   }`;
   const content = <><span>{children}</span><span className="flex h-8 w-8 items-center justify-center rounded-full bg-dark/10 transition-transform duration-300 group-hover:rotate-[-45deg]"><ArrowUpRight size={16} strokeWidth={2.2} /></span></>;
-  return href ? <a href={href} className={className}>{content}</a> : <button type="button" onClick={onClick} className={className}>{content}</button>;
+  return href ? <a href={href} className={className} onClick={onClick}>{content}</a> : <button type="button" onClick={onClick} className={className}>{content}</button>;
 }
 
 function AnimatedNumber({ target, suffix = '' }: { target: number; suffix?: string }) {
@@ -120,6 +120,7 @@ function App() {
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [contactError, setContactError] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const [activeServiceModal, setActiveServiceModal] = useState<number | null>(null);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -139,6 +140,20 @@ function App() {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [storyModalOpen]);
+
+  useEffect(() => {
+    if (activeServiceModal === null) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setActiveServiceModal(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activeServiceModal]);
 
   const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -290,7 +305,7 @@ function App() {
               <Reveal><span className="inline-flex items-center gap-2 rounded-full border border-dark/10 bg-white px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.17em] text-dark shadow-sm"><Mountain size={13} strokeWidth={2.2} className="text-teal" />{siteConfig.about.eyebrow}</span><h2 className="section-title !text-[clamp(2.5rem,4vw,4rem)] mt-5">{siteConfig.about.title}</h2><p className="body-copy mt-6">{siteConfig.about.description}</p></Reveal>
               <Reveal delay={0.1}><div className="mt-8 border-l-4 border-teal bg-[#f7f5f0] px-6 py-5"><p className="font-display text-lg font-bold italic leading-7 tracking-[-0.02em] text-dark">{siteConfig.about.quote}</p></div></Reveal>
               <Reveal delay={0.15}><div className="mt-8 border-b border-dark/10 pb-8"><div className="flex items-start gap-6 sm:gap-10"><div className="pr-5 sm:pr-10"><div className="font-display text-4xl font-extrabold tracking-[-0.06em] text-dark"><AnimatedNumber target={300} suffix="+" /></div><p className="mt-2 max-w-[130px] text-[11px] font-bold uppercase leading-5 tracking-[0.08em] text-muted">Tax returns filed</p></div><div className="h-20 w-px bg-dark/15" /><div><div className="font-display text-4xl font-extrabold tracking-[-0.06em] text-dark"><AnimatedNumber target={100} suffix="+" /></div><p className="mt-2 max-w-[130px] text-[11px] font-bold uppercase leading-5 tracking-[0.08em] text-muted">Families served</p></div></div></div></Reveal>
-              <Reveal delay={0.2}><div className="mt-7 flex items-center"><PillButton href="#contact" variant="light">More about us</PillButton></div></Reveal>
+              <Reveal delay={0.2}><div className="mt-7 flex items-center"><PillButton href="#about" variant="light">More about us</PillButton></div></Reveal>
             </div>
           </div>
         </section>
@@ -316,10 +331,10 @@ function App() {
                 onSwiper={(instance) => { serviceSwiperRef.current = instance; }}
                 onSlideChange={(instance) => setActiveService(instance.realIndex)}
               >
-                {siteConfig.services.map((service) => <SwiperSlide key={service.title}><article className="service-image-card group"><img src={service.image} alt={`${service.title} placeholder`} className="service-image-card__image" /><div className="service-image-card__panel"><h3 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.04em] text-[#14142B]">{service.title}</h3><p className="mt-3 text-[15px] leading-6 text-muted">{service.description}</p>{service.caption ? <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-teal">{service.caption}</p> : null}<a href="#contact" className="service-image-card__link">Learn more <ArrowRight size={15} /></a></div></article></SwiperSlide>)}
+                {siteConfig.services.map((service, index) => <SwiperSlide key={service.title}><article className="service-image-card group"><img src={service.image} alt={service.alt} className="service-image-card__image" /><div className="service-image-card__panel"><h3 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.04em] text-[#14142B]">{service.title}</h3><p className="mt-3 text-[15px] leading-6 text-muted">{service.description}</p>{service.caption ? <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.1em] text-teal">{service.caption}</p> : null}<button type="button" onClick={() => setActiveServiceModal(index)} className="service-image-card__link">Learn more <ArrowRight size={15} /></button></div></article></SwiperSlide>)}
               </Swiper>
               <div className="mt-8 flex items-center justify-center gap-2" role="tablist" aria-label="Services carousel pagination">{siteConfig.services.map((service, index) => <button type="button" key={service.title} role="tab" aria-label={`Show ${service.title}`} aria-selected={index === activeService} onClick={() => { setActiveService(index); serviceSwiperRef.current?.slideToLoop(index); }} className={`service-dot ${index === activeService ? 'service-dot--active' : ''}`} />)}</div>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-center text-sm text-muted"><span className="relative z-10 h-10 w-10 overflow-hidden rounded-full border-2 border-[#F6F5F2] bg-teal shadow-sm"><img src={siteConfig.media.advisorPhoto} alt="Sudhir Suru placeholder" className="h-full w-full object-cover" /></span><span className="-ml-5 flex h-10 w-10 items-center justify-center rounded-full bg-dark text-white"><Phone size={15} /></span><span>Expert financial guidance for every stage of life. – <a href="#contact" className="font-bold text-teal underline decoration-accent decoration-2 underline-offset-4">View all services</a></span></div>
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3 text-center text-sm text-muted"><span className="relative z-10 h-10 w-10 overflow-hidden rounded-full border-2 border-[#F6F5F2] bg-teal shadow-sm"><img src={siteConfig.media.advisorPhoto} alt="Sudhir Suru, licensed insurance advisor" className="h-full w-full object-cover" /></span><span className="-ml-5 flex h-10 w-10 items-center justify-center rounded-full bg-dark text-white"><Phone size={15} /></span><span>Expert financial guidance for every stage of life. – <a href="#contact" className="font-bold text-teal underline decoration-accent decoration-2 underline-offset-4">View all services</a></span></div>
             </Reveal>
           </div>
         </section>
@@ -334,6 +349,10 @@ function App() {
 
         <AnimatePresence>
           {storyModalOpen && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] flex items-center justify-center bg-dark/90 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Watch the K2 Financials story" onClick={() => setStoryModalOpen(false)}><button type="button" aria-label="Close video" onClick={() => setStoryModalOpen(false)} className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-accent hover:text-dark"><X size={20} /></button><motion.div initial={{ scale: 0.94, y: 15 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.94, y: 15 }} className="relative aspect-video w-full max-w-5xl overflow-hidden rounded-2xl bg-black shadow-2xl" onClick={(event) => event.stopPropagation()}><iframe title="K2 Financials story video" src={`${siteConfig.media.storyVideo}?autoplay=1`} className="h-full w-full border-0" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /></motion.div></motion.div>}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {activeServiceModal !== null && (() => { const service = siteConfig.services[activeServiceModal]; return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[80] flex items-center justify-center bg-dark/80 p-5 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={`${service.title} details`} onClick={() => setActiveServiceModal(null)}><button type="button" aria-label="Close" onClick={() => setActiveServiceModal(null)} className="absolute right-5 top-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:bg-accent hover:text-dark"><X size={20} /></button><motion.div initial={{ scale: 0.94, y: 18 }} animate={{ scale: 1, y: 0 }} exit={{ scale: 0.94, y: 18 }} className="relative w-full max-w-xl overflow-hidden rounded-[24px] bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}><div className="h-44 w-full overflow-hidden"><img src={service.image} alt={service.alt} className="h-full w-full object-cover" /></div><div className="p-7 sm:p-9"><h3 className="font-display text-2xl font-extrabold tracking-[-0.04em] text-dark">{service.title}</h3><p className="mt-4 text-[15px] leading-7 text-muted">{service.modalText}</p><div className="mt-7"><PillButton href="#contact" variant="primary" onClick={() => setActiveServiceModal(null)}>Book a free consultation</PillButton></div></div></motion.div></motion.div>; })()}
         </AnimatePresence>
 
         <section className="section-padding bg-cream pb-16 sm:pb-20 lg:pb-24"><div className="mx-auto max-w-[1400px] px-5 lg:px-10"><div className="grid items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-24"><div><Reveal><span className="section-eyebrow">Why choose us</span><h2 className="section-title mt-5">Why families trust K2 Financials</h2><p className="body-copy mt-6 max-w-[530px]">Good financial advice should leave you feeling more informed, not more overwhelmed. Our approach is personal, practical and built to keep pace with real life.</p></Reveal><Reveal delay={0.1}><div className="mt-10 grid grid-cols-2 gap-4">{[{ value: '300+', label: 'Tax returns filed' }, { value: '$1.6M+', label: 'Assets under advisement' }, { value: '25+', label: 'Families protected' }, { value: '30+', label: 'Businesses supported' }].map((stat) => <div key={stat.label} className="rounded-2xl border border-dark/10 bg-white p-5"><p className="font-display text-3xl font-extrabold tracking-[-0.05em] text-teal">{stat.value}</p><p className="mt-2 text-[11px] font-bold uppercase leading-5 tracking-[0.08em] text-muted">{stat.label}</p></div>)}</div></Reveal></div><Reveal className="relative"><div className="aspect-[1.05] overflow-hidden rounded-[28px] bg-teal"><img src={siteConfig.media.familyPhoto} alt="Family planning their future together" className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" /></div><div className="absolute -bottom-6 -left-4 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/40 bg-white/80 p-1 shadow-lg backdrop-blur-sm sm:-left-8"><div className="bg-dark px-5 py-4 text-white"><p className="font-display text-2xl font-extrabold">100+</p><p className="mt-1 text-[9px] uppercase tracking-widest text-white/60">Families</p></div><div className="bg-teal px-5 py-4 text-white"><p className="font-display text-2xl font-extrabold">GTA</p><p className="mt-1 text-[9px] uppercase tracking-widest text-white/60">Rooted here</p></div></div></Reveal></div><motion.div variants={stagger} initial="hidden" whileInView="visible" viewport={{ once: true }} className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[{ icon: HeartHandshake, title: 'Personalized advice', text: 'Your plan starts with your real life, not a template.' }, { icon: Check, title: 'Transparent guidance', text: 'Clear language, considered options and no pressure.' }, { icon: Users, title: 'Multilingual support', text: 'A welcoming experience for the diverse GTA community.' }, { icon: CircleHelp, title: 'Year-round tax help', text: 'Support that stays useful long after tax season.' }].map(({ icon: Icon, title, text }) => <motion.div variants={fadeUp} key={title} className="rounded-2xl border border-dark/10 bg-white p-6 transition-all duration-300 hover:-translate-y-2 hover:border-gold/50 hover:shadow-lg"><Icon size={22} className="text-teal" /><h3 className="mt-8 font-display text-lg font-extrabold tracking-[-0.03em]">{title}</h3><p className="mt-2 text-sm leading-6 text-muted">{text}</p></motion.div>)}</motion.div></div></section>
