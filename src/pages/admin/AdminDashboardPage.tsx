@@ -71,6 +71,7 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex gap-2">
             <Link to="/admin/events" className="inline-flex items-center gap-2 rounded-full border border-dark/15 px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-dark transition-colors hover:border-teal hover:text-teal">Events</Link>
+            <Link to="/admin/leads" className="inline-flex items-center gap-2 rounded-full border border-dark/15 px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-dark transition-colors hover:border-teal hover:text-teal">Leads</Link>
             <Link to="/admin/posts/new" className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-[11px] font-extrabold uppercase tracking-[0.13em] text-dark shadow-[0_12px_30px_rgba(61,220,132,0.25)] transition-all hover:-translate-y-0.5 hover:bg-teal hover:text-white">
             <Plus size={16} strokeWidth={2.6} /> New post
           </Link>

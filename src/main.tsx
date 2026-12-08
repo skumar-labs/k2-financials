@@ -17,6 +17,7 @@ import RequireAdmin from '@/pages/admin/RequireAdmin.tsx';
 import CanonicalTag from '@/pages/CanonicalTag.tsx';
 import ToolsIndexPage from '@/pages/ToolsIndexPage';
 import ToolPage from '@/pages/ToolPage';
+import AdminLeadsPage from '@/pages/admin/AdminLeadsPage';
 import { Routes, Route } from 'react-router-dom';
 import './index.css';
 
@@ -79,6 +80,14 @@ createRoot(document.getElementById('root')!).render(
           element={
             <RequireAdmin>
               <EventEditorPage />
+            </RequireAdmin>
+          }
+        />
+        <Route
+          path="/admin/leads"
+          element={
+            <RequireAdmin>
+              <AdminLeadsPage />
             </RequireAdmin>
           }
         />

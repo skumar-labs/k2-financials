@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CalendarDays, Copy, Download, Loader2, LogOut, PenLine, Plus, Trash2 } from 'lucide-react';
 import { BlogLogo } from '@/pages/BlogLayout';
+import AdminNav from '@/pages/admin/AdminNav';
 import { supabase } from '@/lib/supabase';
 import {
   formatEventDate,
@@ -154,8 +155,9 @@ export default function AdminEventsPage() {
   return (
     <div className="min-h-screen bg-cream text-dark">
       <header className="border-b border-dark/10 bg-white">
-        <div className="mx-auto flex max-w-[1100px] items-center justify-between px-5 py-4 lg:px-8">
+        <div className="mx-auto flex max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-4 lg:px-8">
           <BlogLogo />
+          <AdminNav active="events" />
           <button type="button" onClick={signOut} className="inline-flex items-center gap-2 rounded-full border border-dark/15 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.13em] text-dark transition-colors hover:border-teal hover:text-teal">
             <LogOut size={14} /> Sign out
           </button>
