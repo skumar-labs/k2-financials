@@ -14,12 +14,14 @@ import PostEditorPage from '@/pages/admin/PostEditorPage.tsx';
 import AdminEventsPage from '@/pages/admin/AdminEventsPage.tsx';
 import EventEditorPage from '@/pages/admin/EventEditorPage.tsx';
 import RequireAdmin from '@/pages/admin/RequireAdmin.tsx';
+import CanonicalTag from '@/pages/CanonicalTag.tsx';
 import { Routes, Route } from 'react-router-dom';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
+      <CanonicalTag />
       <Routes>
         <Route path="/" element={<App />} />
         <Route path="/blog" element={<BlogIndexPage />} />
