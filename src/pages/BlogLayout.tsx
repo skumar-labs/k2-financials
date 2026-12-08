@@ -22,10 +22,11 @@ function BlogHeader() {
     <header className="sticky top-0 z-50 w-full border-b border-dark/10 bg-cream/90 text-dark backdrop-blur-xl">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 py-4 lg:px-8">
         <BlogLogo />
-        <nav className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-[0.16em] sm:gap-7">
+        <nav className="flex items-center gap-3.5 text-[11px] font-bold uppercase tracking-[0.14em] sm:gap-7 sm:tracking-[0.16em]">
           <Link to="/" className="hidden transition-colors hover:text-teal sm:inline">Home</Link>
           <Link to="/blog" className="transition-colors hover:text-teal">Blog</Link>
           <Link to="/events" className="transition-colors hover:text-teal">Events</Link>
+          <Link to="/tools" className="transition-colors hover:text-teal">Tools</Link>
           <a href="/#contact" className="hidden transition-colors hover:text-teal sm:inline">Contact</a>
           <a
             href={siteConfig.brand.phoneHref}
@@ -33,7 +34,7 @@ function BlogHeader() {
           >
             <Phone size={13} className="sm:hidden" />
             <span className="hidden sm:inline">{siteConfig.brand.phone}</span>
-            <span className="sm:hidden">Call</span>
+            <span className="sr-only sm:hidden">Call</span>
             <span className="hidden h-5 w-5 items-center justify-center rounded-full bg-accent text-dark transition-transform duration-300 group-hover:rotate-[-45deg] sm:flex">
               <ArrowUpRight size={12} strokeWidth={2.4} />
             </span>
@@ -60,6 +61,7 @@ function BlogFooter() {
             <Link to="/" className="transition-colors hover:text-accent">Home</Link>
             <Link to="/blog" className="transition-colors hover:text-accent">All articles</Link>
             <Link to="/events" className="transition-colors hover:text-accent">Events</Link>
+            <Link to="/tools" className="transition-colors hover:text-accent">Calculators</Link>
             <a href="/#contact" className="transition-colors hover:text-accent">Book a consultation</a>
           </div>
           <div className="flex flex-col gap-3 text-sm text-white/55">

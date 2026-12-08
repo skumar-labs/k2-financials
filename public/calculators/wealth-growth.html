@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K2 Financials | Wealth Growth Estimator — Lump Sum &amp; Step-Up Recurring Deposits</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESPONSIVE ARCHITECTURE
+       ========================================================================== */
+    :root {
+      --navy-950: #060b16;
+      --navy-900: #0b1324;
+      --navy-850: #111d35;
+      --navy-800: #182744;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --amber-800: #92400e;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-50: #fff1f2;
+
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-850) 100%);
+      color: var(--white);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #4f46e5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--slate-400);
+      margin: 0.1rem 0 0 0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    /* Segmented Toggle (Nominal vs Real Dollars) */
+    .segmented-toggle {
+      display: inline-flex;
+      background: var(--navy-850);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-300);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.38rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald-600);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--slate-100);
+      padding: 0.44rem 0.8rem;
+      border-radius: 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Preset Bar */
+    .preset-bar {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 0.85rem 1.15rem;
+      margin-top: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .preset-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      padding: 0.42rem 0.82rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--slate-200);
+      color: var(--slate-900);
+    }
+
+    .preset-btn.accent {
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+      color: var(--emerald-700);
+    }
+
+    .preset-btn.accent:hover {
+      background: var(--emerald-100);
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1.25rem;
+      margin-bottom: 2.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1060px) {
+      .main-grid {
+        grid-template-columns: 430px 1fr;
+      }
+    }
+
+    .left-stack, .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.95rem 1.25rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--slate-50);
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-800);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-body {
+      padding: 1.15rem 1.25rem;
+    }
+
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.95rem;
+    }
+
+    .field-group {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 0.75rem 0.9rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-group:focus-within {
+      background: var(--white);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.42rem;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .field-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .field-pill.emerald {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .field-pill.indigo {
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+    }
+
+    .field-pill.amber {
+      background: var(--amber-100);
+      color: var(--amber-800);
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 0.72rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      font-weight: 700;
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 0.72rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      font-weight: 700;
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 0.5rem 0.72rem 0.5rem 1.6rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-900);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .num-input.has-suffix {
+      padding-left: 0.72rem;
+      padding-right: 2.1rem;
+    }
+
+    .select-input {
+      width: 100%;
+      padding: 0.52rem 0.72rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-900);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .two-col-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .timing-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--slate-200);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .timing-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.42rem 0.4rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .timing-btn.active {
+      background: var(--white);
+      color: var(--slate-900);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .range-slider {
+      width: 100%;
+      margin-top: 0.55rem;
+      accent-color: var(--emerald-600);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .range-slider.indigo {
+      accent-color: var(--indigo-600);
+    }
+
+    .field-hint {
+      font-size: 0.71rem;
+      color: var(--slate-500);
+      margin-top: 0.34rem;
+      line-height: 1.4;
+    }
+
+    .warning-banner {
+      background: var(--amber-50);
+      border: 1px solid #fcd34d;
+      color: var(--amber-800);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: none;
+      margin-top: 0.5rem;
+    }
+
+    .warning-banner.show {
+      display: block;
+    }
+
+    /* Top 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 620px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1260px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.hero-card {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 55%);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .kpi-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.52rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.45rem 0 0.28rem 0;
+      color: var(--slate-900);
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--slate-600);
+      line-height: 1.35;
+    }
+
+    /* Step-Up & Coast Phase Insight Strip */
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 740px) {
+      .insight-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .insight-tile {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 0.85rem 1rem;
+    }
+
+    .insight-tile.highlight {
+      background: var(--indigo-50);
+      border-color: #c7d2fe;
+    }
+
+    .insight-title {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .insight-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin: 0.22rem 0;
+    }
+
+    .insight-desc {
+      font-size: 0.72rem;
+      color: var(--slate-500);
+    }
+
+    /* Interactive Chart Area */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .legend-dash {
+      width: 16px;
+      height: 0;
+      border-top: 2.5px dashed #f59e0b;
+    }
+
+    .svg-container {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--navy-900);
+      color: var(--white);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 11px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.75rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.28);
+      z-index: 20;
+      display: none;
+      min-width: 215px;
+    }
+
+    /* Corpus Composition Breakdown (Donut + Bars) */
+    .composition-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (min-width: 680px) {
+      .composition-layout {
+        grid-template-columns: 200px 1fr;
+      }
+    }
+
+    .comp-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .comp-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.79rem;
+      font-weight: 700;
+      margin-bottom: 0.28rem;
+    }
+
+    .comp-track {
+      width: 100%;
+      height: 9px;
+      background: var(--slate-100);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .comp-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Schedule Table */
+    .table-scroll {
+      max-height: 440px;
+      overflow: auto;
+    }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .schedule-table th {
+      position: sticky;
+      top: 0;
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.68rem 0.85rem;
+      text-align: right;
+      border-bottom: 1px solid var(--slate-200);
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    .schedule-table th:first-child,
+    .schedule-table td:first-child,
+    .schedule-table th:nth-child(2),
+    .schedule-table td:nth-child(2) {
+      text-align: left;
+    }
+
+    .schedule-table td {
+      padding: 0.58rem 0.85rem;
+      text-align: right;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    .schedule-table tr:hover td {
+      background: var(--slate-50);
+    }
+
+    .schedule-table tr.coast-row td {
+      background: #f8fafc;
+    }
+
+    .phase-badge {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .phase-contrib {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .phase-coast {
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+    }
+
+    .text-emerald { color: var(--emerald-700); }
+    .text-indigo { color: var(--indigo-700); }
+    .text-sky { color: var(--sky-700); }
+    .text-rose { color: var(--rose-600); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--navy-900);
+      color: var(--white);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 0.72rem 1.05rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+  </style>
+  <link rel="stylesheet" href="/calculators/k2-theme.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Wealth Growth Estimator</h1>
+            <p class="brand-sub">Lump Sum + Annual Step-Up Recurring Deposits • Coast Phase Modeling • Nominal vs. Real Purchasing Power</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Nominal vs Real Dollars Toggle -->
+          <div class="segmented-toggle" role="group" aria-label="Display Currency Mode">
+            <button type="button" id="modeNominalBtn" class="seg-btn active">Nominal Dollars</button>
+            <button type="button" id="modeRealBtn" class="seg-btn">Inflation-Adjusted (Real)</button>
+          </div>
+
+          <button type="button" id="exportCsvBtn" class="btn-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         QUICK PRESET SCENARIOS BAR
+         ====================================================================== -->
+    <section class="preset-bar" aria-label="Quick Wealth Scenarios">
+      <div class="preset-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        Quick Scenarios:
+      </div>
+      <div class="preset-buttons">
+        <button type="button" class="preset-btn accent" data-preset="balanced">Balanced Step-Up Wealth Builder</button>
+        <button type="button" class="preset-btn" data-preset="coastFire">Coast FIRE Early Sprint (10-Yr Save + 20-Yr Coast)</button>
+        <button type="button" class="preset-btn" data-preset="conservative">Conservative Income Portfolio</button>
+        <button type="button" class="preset-btn" data-preset="lumpSumOnly">Lump Sum Only ($150k Compounding)</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ====================================================================== -->
+    <div class="main-grid">
+
+      <!-- LEFT COLUMN: INPUT CONTROLS -->
+      <div class="left-stack">
+
+        <!-- Card 1: Corpus & Recurring Deposits -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--emerald-500);"></span>
+              1. Corpus &amp; Recurring Deposits
+            </h2>
+            <span class="field-pill emerald">Step-Up Enabled</span>
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <!-- Starting Corpus (Lump Sum) -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="corpusInput">Starting Corpus (Lump Sum)</label>
+                  <span class="field-pill">Day 1 Principal</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="corpusInput" class="num-input" type="number" min="0" max="2000000" step="1000" value="25000" />
+                  </div>
+                </div>
+                <input id="corpusSlider" class="range-slider" type="range" min="0" max="500000" step="1000" value="25000" aria-label="Starting Corpus Slider" />
+              </div>
+
+              <!-- Recurring Deposit Amount -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="depositInput">Recurring Deposit Amount</label>
+                  <span id="year1AnnualBadge" class="field-pill emerald mono">$12,000 / yr</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="depositInput" class="num-input" type="number" min="0" max="25000" step="50" value="1000" />
+                  </div>
+                </div>
+                <input id="depositSlider" class="range-slider" type="range" min="0" max="10000" step="50" value="1000" aria-label="Recurring Deposit Slider" />
+              </div>
+
+              <!-- Frequency & Timing -->
+              <div class="two-col-mini">
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <label class="field-label" for="frequencySelect" style="display:block; margin-bottom:0.35rem;">Frequency</label>
+                  <select id="frequencySelect" class="select-input">
+                    <option value="52">Weekly (52/yr)</option>
+                    <option value="26">Bi-Weekly (26/yr)</option>
+                    <option value="24">Semi-Monthly (24/yr)</option>
+                    <option value="12" selected>Monthly (12/yr)</option>
+                    <option value="4">Quarterly (4/yr)</option>
+                    <option value="1">Annual (1/yr)</option>
+                  </select>
+                </div>
+
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <span class="field-label" style="display:block; margin-bottom:0.35rem;">Deposit Timing</span>
+                  <div class="timing-toggle" role="group" aria-label="Contribution Timing">
+                    <button type="button" id="timingBeginBtn" class="timing-btn active">Beginning</button>
+                    <button type="button" id="timingEndBtn" class="timing-btn">End</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Annual Contribution Step-Up (%) -->
+              <div class="field-group" style="border-color: #a7f3d0;">
+                <div class="field-top">
+                  <label class="field-label" for="stepUpInput">Annual Contribution Step-Up (%)</label>
+                  <span id="finalStepRateBadge" class="field-pill emerald mono">Yr 15: $1,980/mo</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input id="stepUpInput" class="num-input has-suffix" type="number" min="0" max="25" step="0.5" value="5" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+                <input id="stepUpSlider" class="range-slider" type="range" min="0" max="25" step="0.5" value="5" aria-label="Annual Contribution Step-Up Slider" />
+                <div class="field-hint">Automatically increases your recurring deposit by this percentage at the start of each subsequent contribution year.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Timeline & Horizon -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--indigo-600);"></span>
+              2. Contribution Period &amp; Horizon
+            </h2>
+            <span id="horizonSummaryPill" class="field-pill indigo mono">25 Yrs Total</span>
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <div class="two-col-mini">
+                <!-- Start Year -->
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <label class="field-label" for="startYearSelect" style="display:block; margin-bottom:0.35rem;">Start Year</label>
+                  <select id="startYearSelect" class="select-input mono">
+                    <!-- Populated 2020..2035 by JS -->
+                  </select>
+                </div>
+
+                <!-- Projection End Year -->
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <label class="field-label" for="endYearSelect" style="display:block; margin-bottom:0.35rem;">Projection End Year</label>
+                  <select id="endYearSelect" class="select-input mono">
+                    <!-- Populated StartYear+1..StartYear+60 by JS -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Contribution Period (Years) -->
+              <div class="field-group" style="border-color: #c7d2fe;">
+                <div class="field-top">
+                  <label class="field-label" for="contribYearsInput">Contribution Period (Years)</label>
+                  <span id="coastYearsBadge" class="field-pill indigo mono">10 Yrs Coasting</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input id="contribYearsInput" class="num-input has-suffix" type="number" min="0" max="50" step="1" value="15" />
+                    <span class="input-suffix">yrs</span>
+                  </div>
+                </div>
+                <input id="contribYearsSlider" class="range-slider indigo" type="range" min="0" max="50" step="1" value="15" aria-label="Contribution Period Slider" />
+                <div class="field-hint">
+                  Deposits run from <strong id="contribSpanText">2026 to 2040</strong>. After that, your corpus continues compounding with $0 new deposits until <strong id="endYearSpanText">2051</strong>.
+                </div>
+                <div id="contribCapWarning" class="warning-banner">
+                  Contribution period exceeds projection end year — contributions are capped at the projection horizon.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Return, Fee Drag & Inflation -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--amber-600);"></span>
+              3. Return, Fees &amp; Inflation
+            </h2>
+            <span id="netReturnPill" class="field-pill amber mono">Net: 7.25%</span>
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <!-- Expected Annual Gross Return (%) -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="grossReturnInput">Expected Annual Gross Return (%)</label>
+                  <span class="field-pill">Pre-Fee</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input id="grossReturnInput" class="num-input has-suffix" type="number" min="0" max="18" step="0.1" value="7.5" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+                <input id="grossReturnSlider" class="range-slider" type="range" min="0" max="18" step="0.1" value="7.5" aria-label="Gross Return Slider" />
+              </div>
+
+              <!-- Annual Fund MER / Fee Drag (%) -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="feeInput">Annual Fund MER / Fee Drag (%)</label>
+                  <span id="totalFeeImpactPill" class="field-pill amber mono">-$38,400 drag</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input id="feeInput" class="num-input has-suffix" type="number" min="0" max="3.0" step="0.05" value="0.25" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+                <input id="feeSlider" class="range-slider" type="range" min="0" max="3.0" step="0.05" value="0.25" aria-label="Fee Drag Slider" />
+              </div>
+
+              <!-- Expected Inflation Rate (%) -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="inflationInput">Expected Inflation Rate (%)</label>
+                  <span id="purchasingPowerPill" class="field-pill mono">61% Real Factor</span>
+                </div>
+                <div class="input-row">
+                  <div class="input-wrap">
+                    <input id="inflationInput" class="num-input has-suffix" type="number" min="0" max="8" step="0.1" value="2.0" />
+                    <span class="input-suffix">%</span>
+                  </div>
+                </div>
+                <input id="inflationSlider" class="range-slider" type="range" min="0" max="8" step="0.1" value="2.0" aria-label="Inflation Rate Slider" />
+                <div class="field-hint">Used to discount future balances into today's purchasing power when "Inflation-Adjusted (Real)" mode is active.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: KPI CARDS, INTERACTIVE CHARTS & YEAR-BY-YEAR SCHEDULE -->
+      <div class="right-stack">
+
+        <!-- 1. TOP 4 SUMMARY KPI CARDS -->
+        <section class="kpi-grid" aria-label="Projected Wealth Summary">
+          <!-- KPI 1: Projected Final Corpus -->
+          <div class="kpi-card hero-card">
+            <div class="kpi-top">
+              <span id="kpiCorpusLabel" class="kpi-label">Projected Final Corpus (2051)</span>
+              <span class="kpi-icon" style="background: var(--emerald-100); color: var(--emerald-700);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiFinalCorpus" class="kpi-value mono text-emerald">$1,042,890</div>
+            <div id="kpiFinalCorpusSub" class="kpi-sub">Real (Today's $): <strong>$635,670</strong> at 2.0% inflation</div>
+          </div>
+
+          <!-- KPI 2: Total Principal Invested -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Principal Invested</span>
+              <span class="kpi-icon" style="background: var(--sky-50); color: var(--sky-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                  <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiTotalPrincipal" class="kpi-value mono">$283,943</div>
+            <div id="kpiTotalPrincipalSub" class="kpi-sub">$25,000 lump sum + $258,943 deposits</div>
+          </div>
+
+          <!-- KPI 3: Total Compound Growth Earned -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Compound Growth Earned</span>
+              <span class="kpi-icon" style="background: var(--indigo-50); color: var(--indigo-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                  <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiCompoundGrowth" class="kpi-value mono text-indigo">$758,947</div>
+            <div id="kpiCompoundGrowthSub" class="kpi-sub">Wealth Multiplier: <strong>3.67x</strong> invested capital</div>
+          </div>
+
+          <!-- KPI 4: Final Year Annual Contribution Rate -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span id="kpiFinalContribLabel" class="kpi-label">Final Contribution Rate (Yr 15)</span>
+              <span class="kpi-icon" style="background: var(--amber-50); color: var(--amber-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 11 12 6 7 11"></polyline>
+                  <polyline points="17 18 12 13 7 18"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiFinalContrib" class="kpi-value mono">$23,759 / yr</div>
+            <div id="kpiFinalContribSub" class="kpi-sub">$1,980 / mo (+98.0% vs. Year 1)</div>
+          </div>
+        </section>
+
+        <!-- 2. STEP-UP & COAST PHASE INSIGHT STRIP -->
+        <section class="card" aria-label="Step-Up and Coasting Insights">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--indigo-600);"></span>
+              Step-Up Boost &amp; Coasting Phase Breakdown
+            </h3>
+            <span id="displayModeTag" class="field-pill emerald">Showing Nominal Dollars</span>
+          </div>
+          <div class="card-body">
+            <div class="insight-grid">
+              <div class="insight-tile highlight">
+                <div class="insight-title">Extra Wealth from Annual Step-Up</div>
+                <div id="insightStepUpBoost" class="insight-val mono text-indigo">+$314,520</div>
+                <div id="insightStepUpDesc" class="insight-desc">vs. keeping contributions flat at 0% annual increase</div>
+              </div>
+
+              <div class="insight-tile">
+                <div class="insight-title">Corpus at End of Contributions (<span id="insightContribEndYr">2040</span>)</div>
+                <div id="insightAtContribEnd" class="insight-val mono">$517,410</div>
+                <div id="insightCoastGain" class="insight-desc">Grows by <strong>+$525,480</strong> during 10-yr Coast phase</div>
+              </div>
+
+              <div class="insight-tile">
+                <div class="insight-title">Cumulative Fund Fee Drag (<span id="insightFeePct">0.25%</span> MER)</div>
+                <div id="insightFeeDrag" class="insight-val mono text-rose">-$38,412</div>
+                <div id="insightFeeNote" class="insight-desc">Net annualized compounding yield: <strong>7.25%</strong></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTIVE STACKED AREA / LINE GROWTH CHART -->
+        <section class="card" aria-label="Interactive Wealth Trajectory Chart">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--emerald-600);"></span>
+              Compound Trajectory: Principal, Step-Up Deposits &amp; Growth
+            </h3>
+            <span style="font-size: 0.73rem; color: var(--slate-500); font-weight: 600;">Move cursor across chart to inspect any year</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #334155;"></span>Starting Corpus (Principal)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #0284c7;"></span>Cumulative Recurring Deposits</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>Compound Growth Earned</span>
+              <span class="legend-item"><span class="legend-dash"></span>0% Step-Up Baseline (Flat Deposits)</span>
+            </div>
+            <div class="svg-container" id="growthChartContainer">
+              <svg id="growthSvg" viewBox="0 0 820 315" width="100%" height="315" role="img" aria-label="Interactive stacked area wealth growth chart"></svg>
+              <div id="chartTooltip" class="chart-tooltip"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. CORPUS COMPOSITION BREAKDOWN -->
+        <section class="card" aria-label="Final Corpus Composition">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--sky-600);"></span>
+              Final Corpus Composition Breakdown
+            </h3>
+            <span id="compEndYearBadge" class="field-pill mono">At Year 2051</span>
+          </div>
+          <div class="card-body">
+            <div class="composition-layout">
+              <!-- Donut SVG -->
+              <div style="display:flex; justify-content:center;">
+                <svg id="donutSvg" width="176" height="176" viewBox="0 0 176 176" role="img" aria-label="Corpus composition donut chart"></svg>
+              </div>
+
+              <!-- Horizontal Percentage Bars -->
+              <div class="comp-bars">
+                <div>
+                  <div class="comp-row-top">
+                    <span style="color: var(--slate-800);">1. Starting Corpus (Lump Sum)</span>
+                    <span id="compLumpText" class="mono">$25,000 (2.4%)</span>
+                  </div>
+                  <div class="comp-track">
+                    <div id="compLumpBar" class="comp-fill" style="width: 2.4%; background: #334155;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="comp-row-top">
+                    <span class="text-sky">2. Cumulative Recurring Deposits</span>
+                    <span id="compContribText" class="mono text-sky">$258,943 (24.8%)</span>
+                  </div>
+                  <div class="comp-track">
+                    <div id="compContribBar" class="comp-fill" style="width: 24.8%; background: #0284c7;"></div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="comp-row-top">
+                    <span class="text-emerald">3. Compound Investment Growth</span>
+                    <span id="compGrowthText" class="mono text-emerald">$758,947 (72.8%)</span>
+                  </div>
+                  <div class="comp-track">
+                    <div id="compGrowthBar" class="comp-fill" style="width: 72.8%; background: #10b981;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. YEAR-BY-YEAR GROWTH SCHEDULE TABLE -->
+        <section class="card" aria-label="Year-by-Year Growth Schedule">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--slate-800);"></span>
+              Year-by-Year Compounding Schedule
+            </h3>
+            <span id="scheduleSpanBadge" class="field-pill mono">2026 – 2051</span>
+          </div>
+          <div class="table-scroll">
+            <table class="schedule-table">
+              <thead>
+                <tr>
+                  <th>Year</th>
+                  <th>Phase</th>
+                  <th>Annual Deposit</th>
+                  <th>Cumulative Principal</th>
+                  <th>Annual Growth</th>
+                  <th>Fee Drag</th>
+                  <th>Ending Balance (Nominal)</th>
+                  <th>Ending Balance (Real)</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTableBody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399;"></span>
+    <span id="toastText">Exported CSV schedule</span>
+  </div>
+
+  <!-- ==========================================================================
+       COMPOUNDING ENGINE & INTERACTIVE SVG VISUALIZATION SCRIPT
+       ========================================================================== -->
+  <script>
+    const FREQ_LABELS = {
+      52: 'wk',
+      26: 'bi-wk',
+      24: 'semi-mo',
+      12: 'mo',
+      4: 'qtr',
+      1: 'yr'
+    };
+
+    const state = {
+      startingCorpus: 25000,
+      recurringDeposit: 1000,
+      frequency: 12,
+      timing: 'begin', // 'begin' (Annuity Due) or 'end' (Ordinary Annuity)
+      stepUpPct: 5.0,
+      startYear: 2026,
+      contributionYears: 15,
+      endYear: 2051,
+      grossReturnPct: 7.5,
+      feePct: 0.25,
+      inflationPct: 2.0,
+      displayMode: 'nominal' // 'nominal' or 'real'
+    };
+
+    const fmtCAD = (val, showSign = false) => {
+      const rounded = Math.round(val);
+      const absStr = '$' + Math.abs(rounded).toLocaleString('en-CA');
+      if (rounded < 0) return '-' + absStr;
+      if (showSign && rounded > 0) return '+' + absStr;
+      return absStr;
+    };
+
+    const fmtCompact = (val) => {
+      const abs = Math.abs(val);
+      const sign = val < 0 ? '-' : '';
+      if (abs >= 1e9) return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+      if (abs >= 1e6) return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e3) return sign + '$' + Math.round(abs / 1e3) + 'k';
+      return sign + '$' + Math.round(abs);
+    };
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    /**
+     * Core Compounding Simulation Engine (Period-by-Period Accurate)
+     * Runs both with the user's Step-Up % and a 0% Step-Up baseline for comparison.
+     */
+    function runProjection(params, overrideStepUpPct = null) {
+      const stepUp = overrideStepUpPct !== null ? overrideStepUpPct : params.stepUpPct;
+      const totalYears = Math.max(1, params.endYear - params.startYear);
+      const effectiveContribYears = Math.min(Math.max(0, params.contributionYears), totalYears);
+
+      const n = params.frequency;
+      const grossAnnual = Math.max(0, params.grossReturnPct) / 100;
+      const feeAnnual = Math.max(0, params.feePct) / 100;
+      const netAnnual = Math.max(-0.99, grossAnnual - feeAnnual);
+      const inflAnnual = Math.max(0, params.inflationPct) / 100;
+
+      // Effective per-period compounding rates
+      const netPeriodRate = Math.pow(1 + netAnnual, 1 / n) - 1;
+      const grossPeriodRate = Math.pow(1 + grossAnnual, 1 / n) - 1;
+
+      let balance = Math.max(0, params.startingCorpus);
+      let grossBalanceNoFee = Math.max(0, params.startingCorpus);
+      let cumPrincipal = Math.max(0, params.startingCorpus);
+      let cumRecurring = 0;
+
+      const schedule = [];
+      let year1AnnualDeposit = 0;
+      let finalActiveYearAnnualDeposit = 0;
+      let finalActivePeriodDeposit = 0;
+      let balanceAtContribEndNominal = balance;
+      let balanceAtContribEndReal = balance;
+
+      for (let yrIdx = 1; yrIdx <= totalYears; yrIdx++) {
+        const calendarYear = params.startYear + yrIdx - 1;
+        const isContribActive = yrIdx <= effectiveContribYears;
+        const stepMultiplier = isContribActive ? Math.pow(1 + stepUp / 100, yrIdx - 1) : 0;
+        const periodDeposit = isContribActive ? Math.max(0, params.recurringDeposit) * stepMultiplier : 0;
+
+        let annualDeposit = 0;
+        let annualNetGrowth = 0;
+        let annualGrossGrowthNoFee = 0;
+
+        for (let p = 0; p < n; p++) {
+          if (params.timing === 'begin' && periodDeposit > 0) {
+            balance += periodDeposit;
+            grossBalanceNoFee += periodDeposit;
+            annualDeposit += periodDeposit;
+          }
+
+          const periodNetGain = balance * netPeriodRate;
+          const periodGrossGain = grossBalanceNoFee * grossPeriodRate;
+
+          balance += periodNetGain;
+          grossBalanceNoFee += periodGrossGain;
+
+          annualNetGrowth += periodNetGain;
+          annualGrossGrowthNoFee += periodGrossGain;
+
+          if (params.timing === 'end' && periodDeposit > 0) {
+            balance += periodDeposit;
+            grossBalanceNoFee += periodDeposit;
+            annualDeposit += periodDeposit;
+          }
+        }
+
+        if (yrIdx === 1) {
+          year1AnnualDeposit = annualDeposit;
+        }
+        if (isContribActive) {
+          finalActiveYearAnnualDeposit = annualDeposit;
+          finalActivePeriodDeposit = periodDeposit;
+        }
+
+        cumPrincipal += annualDeposit;
+        cumRecurring += annualDeposit;
+
+        const inflationFactor = Math.pow(1 + inflAnnual, yrIdx);
+        const endingReal = balance / inflationFactor;
+        const realPrincipal = cumPrincipal / inflationFactor;
+        const realStartingCorpus = params.startingCorpus / inflationFactor;
+        const realRecurring = cumRecurring / inflationFactor;
+        const totalNominalGrowth = balance - cumPrincipal;
+        const totalRealGrowth = Math.max(0, endingReal - realPrincipal);
+
+        // Cumulative & annual fee drag vs fee-free trajectory
+        const cumulativeFeeDragNominal = Math.max(0, grossBalanceNoFee - balance);
+        const annualFeeDragNominal = Math.max(0, annualGrossGrowthNoFee - annualNetGrowth);
+
+        if (yrIdx === effectiveContribYears) {
+          balanceAtContribEndNominal = balance;
+          balanceAtContribEndReal = endingReal;
+        }
+
+        schedule.push({
+          yrIdx,
+          calendarYear,
+          isContribActive,
+          periodDeposit,
+          annualDeposit,
+          cumPrincipal,
+          cumRecurring,
+          annualNetGrowth,
+          annualFeeDragNominal,
+          cumulativeFeeDragNominal,
+          endingNominal: balance,
+          endingReal,
+          realStartingCorpus,
+          realRecurring,
+          totalNominalGrowth,
+          totalRealGrowth,
+          inflationFactor
+        });
+      }
+
+      if (effectiveContribYears === 0) {
+        balanceAtContribEndNominal = params.startingCorpus;
+        balanceAtContribEndReal = params.startingCorpus;
+      }
+
+      const lastRow = schedule[schedule.length - 1];
+      return {
+        totalYears,
+        effectiveContribYears,
+        coastYears: Math.max(0, totalYears - effectiveContribYears),
+        netAnnualPct: (netAnnual * 100),
+        year1AnnualDeposit,
+        finalActiveYearAnnualDeposit,
+        finalActivePeriodDeposit,
+        balanceAtContribEndNominal,
+        balanceAtContribEndReal,
+        lastRow,
+        schedule
+      };
+    }
+
+    /**
+     * Render Interactive Stacked Area + Flat Step-Up Baseline SVG Chart
+     */
+    let latestChartData = null;
+
+    function renderGrowthChart(proj, flatProj, isReal) {
+      const svg = document.getElementById('growthSvg');
+      const rows = proj.schedule;
+      const flatRows = flatProj.schedule;
+
+      // Include Year 0 starting point
+      const points = [
+        {
+          label: `${state.startYear - 1} (Start)`,
+          yrNum: 0,
+          isContribActive: proj.effectiveContribYears > 0,
+          lump: state.startingCorpus,
+          recurring: 0,
+          growth: 0,
+          total: state.startingCorpus,
+          flatTotal: state.startingCorpus
+        },
+        ...rows.map((r, i) => ({
+          label: `${r.calendarYear}`,
+          yrNum: r.yrIdx,
+          isContribActive: r.isContribActive,
+          lump: isReal ? r.realStartingCorpus : state.startingCorpus,
+          recurring: isReal ? r.realRecurring : r.cumRecurring,
+          growth: isReal ? r.totalRealGrowth : Math.max(0, r.totalNominalGrowth),
+          total: isReal ? r.endingReal : r.endingNominal,
+          flatTotal: isReal ? flatRows[i].endingReal : flatRows[i].endingNominal
+        }))
+      ];
+
+      latestChartData = points;
+
+      const maxVal = Math.max(10000, ...points.map(p => Math.max(p.total, p.flatTotal))) * 1.12;
+      const width = 820;
+      const height = 315;
+      const padL = 70;
+      const padR = 24;
+      const padT = 24;
+      const padB = 42;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      const xScale = (idx) => padL + (idx / Math.max(1, points.length - 1)) * plotW;
+      const yScale = (val) => padT + plotH - (Math.max(0, val) / maxVal) * plotH;
+
+      // Grid lines (5 ticks)
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const val = frac * maxVal;
+        const y = yScale(val);
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '4 3'}" />
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">${fmtCompact(val)}</text>
+        `;
+      }
+
+      // Build Stacked Polygon Paths:
+      // Layer 1: Starting Corpus (0 -> lump)
+      // Layer 2: Cumulative Recurring (lump -> lump + recurring)
+      // Layer 3: Compound Growth (lump + recurring -> total)
+      const baseLineY = yScale(0);
+
+      const lumpTopPts = points.map((p, i) => `${xScale(i).toFixed(1)},${yScale(p.lump).toFixed(1)}`);
+      const recTopPts = points.map((p, i) => `${xScale(i).toFixed(1)},${yScale(p.lump + p.recurring).toFixed(1)}`);
+      const totTopPts = points.map((p, i) => `${xScale(i).toFixed(1)},${yScale(p.total).toFixed(1)}`);
+      const flatPts = points.map((p, i) => `${xScale(i).toFixed(1)},${yScale(p.flatTotal).toFixed(1)}`);
+
+      const lumpRevPts = [...lumpTopPts].reverse();
+      const recRevPts = [...recTopPts].reverse();
+
+      const lumpAreaPath = `M ${xScale(0).toFixed(1)},${baseLineY} L ${lumpTopPts.join(' L ')} L ${xScale(points.length - 1).toFixed(1)},${baseLineY} Z`;
+      const recAreaPath = `M ${lumpTopPts[0]} L ${recTopPts.join(' L ')} L ${recRevPts.join(' L ')} Z`;
+      const growthAreaPath = `M ${recTopPts[0]} L ${totTopPts.join(' L ')} L ${recRevPts.join(' L ')} Z`;
+
+      // Coast Phase Marker (vertical line where contributions stop)
+      let coastMarkerHtml = '';
+      if (proj.effectiveContribYears > 0 && proj.effectiveContribYears < proj.totalYears) {
+        const cx = xScale(proj.effectiveContribYears);
+        const endContribCalendar = state.startYear + proj.effectiveContribYears - 1;
+        coastMarkerHtml = `
+          <line x1="${cx}" y1="${padT}" x2="${cx}" y2="${padT + plotH}" stroke="#4f46e5" stroke-width="1.8" stroke-dasharray="5 4" />
+          <rect x="${Math.min(width - padR - 125, cx + 6)}" y="${padT + 4}" width="122" height="22" rx="6" fill="#eef2ff" stroke="#c7d2fe" />
+          <text x="${Math.min(width - padR - 64, cx + 67)}" y="${padT + 18}" text-anchor="middle" fill="#4338ca" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">
+            Coast Starts (${endContribCalendar + 1})
+          </text>
+        `;
+      }
+
+      // X-axis labels (up to 7 evenly spaced labels)
+      let xLabelsHtml = '';
+      const step = Math.max(1, Math.ceil((points.length - 1) / 6));
+      for (let i = 0; i < points.length; i += step) {
+        const x = xScale(i);
+        const lbl = i === 0 ? `${state.startYear}` : points[i].label;
+        xLabelsHtml += `
+          <text x="${x}" y="${padT + plotH + 22}" text-anchor="middle" fill="#475569" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">${lbl}</text>
+        `;
+      }
+      // Ensure final year label is always visible
+      if ((points.length - 1) % step !== 0) {
+        const lastX = xScale(points.length - 1);
+        xLabelsHtml += `
+          <text x="${lastX}" y="${padT + plotH + 22}" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${points[points.length - 1].label}</text>
+        `;
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.52" />
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0.14" />
+          </linearGradient>
+          <linearGradient id="recGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0284c7" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.16" />
+          </linearGradient>
+        </defs>
+        ${gridHtml}
+        <path d="${lumpAreaPath}" fill="rgba(51, 65, 85, 0.25)" />
+        <path d="${recAreaPath}" fill="url(#recGrad)" />
+        <path d="${growthAreaPath}" fill="url(#growthGrad)" />
+
+        <!-- Top Total Corpus Curve -->
+        <polyline fill="none" stroke="#059669" stroke-width="2.8" points="${totTopPts.join(' ')}" />
+
+        <!-- 0% Step-Up Comparison Dashed Curve -->
+        <polyline fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="6 4" points="${flatPts.join(' ')}" />
+
+        ${coastMarkerHtml}
+        ${xLabelsHtml}
+
+        <!-- Interactive Hover Guide Line & Dot -->
+        <line id="hoverGuideLine" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#0f172a" stroke-width="1.3" stroke-dasharray="3 3" visibility="hidden" />
+        <circle id="hoverDotTotal" cx="0" cy="0" r="5" fill="#059669" stroke="#ffffff" stroke-width="2" visibility="hidden" />
+        <circle id="hoverDotFlat" cx="0" cy="0" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" visibility="hidden" />
+
+        <!-- Transparent Overlay for Mouse/Touch Tracking -->
+        <rect id="chartHitBox" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair;" />
+      `;
+
+      // Wire interactive tooltip
+      const hitBox = document.getElementById('chartHitBox');
+      const guideLine = document.getElementById('hoverGuideLine');
+      const dotTotal = document.getElementById('hoverDotTotal');
+      const dotFlat = document.getElementById('hoverDotFlat');
+      const tooltip = document.getElementById('chartTooltip');
+      const container = document.getElementById('growthChartContainer');
+
+      const handleMove = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * width;
+        const clampedX = Math.max(padL, Math.min(padL + plotW, svgX));
+        const ratio = (clampedX - padL) / plotW;
+        const idx = Math.round(ratio * (points.length - 1));
+        const pt = points[idx];
+        if (!pt) return;
+
+        const px = xScale(idx);
+        const pyTot = yScale(pt.total);
+        const pyFlat = yScale(pt.flatTotal);
+
+        guideLine.setAttribute('x1', px);
+        guideLine.setAttribute('x2', px);
+        guideLine.setAttribute('visibility', 'visible');
+
+        dotTotal.setAttribute('cx', px);
+        dotTotal.setAttribute('cy', pyTot);
+        dotTotal.setAttribute('visibility', 'visible');
+
+        dotFlat.setAttribute('cx', px);
+        dotFlat.setAttribute('cy', pyFlat);
+        dotFlat.setAttribute('visibility', 'visible');
+
+        const stepDiff = pt.total - pt.flatTotal;
+        tooltip.innerHTML = `
+          <div style="font-weight: 800; margin-bottom: 4px; color: #34d399; display:flex; justify-content:space-between;">
+            <span>${pt.yrNum === 0 ? 'Initial Corpus' : `Year ${pt.yrNum} (${pt.label})`}</span>
+            <span style="font-size:0.68rem; color:#94a3b8;">${pt.yrNum === 0 ? '' : (pt.isContribActive ? 'Contributing' : 'Coasting')}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:#cbd5e1;">Total Corpus:</span>
+            <strong class="mono">${fmtCAD(pt.total)}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:#94a3b8;">Starting Lump Sum:</span>
+            <span class="mono">${fmtCAD(pt.lump)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:#7dd3fc;">Cumulative Deposits:</span>
+            <span class="mono">${fmtCAD(pt.recurring)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:#6ee7b7;">Compound Growth:</span>
+            <span class="mono">${fmtCAD(pt.growth)}</span>
+          </div>
+          <div style="margin-top:4px; padding-top:4px; border-top:1px solid rgba(148,163,184,0.25); display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:#fcd34d;">Step-Up Advantage:</span>
+            <strong class="mono" style="color:#fcd34d;">${fmtCAD(stepDiff, true)}</strong>
+          </div>
+        `;
+
+        tooltip.style.display = 'block';
+        const containerRect = container.getBoundingClientRect();
+        const relX = clientX - containerRect.left;
+        const leftPos = relX > containerRect.width * 0.62 ? relX - 230 : relX + 14;
+        tooltip.style.left = `${Math.max(8, leftPos)}px`;
+        tooltip.style.top = `14px`;
+      };
+
+      hitBox.addEventListener('mousemove', (e) => handleMove(e.clientX));
+      hitBox.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+          handleMove(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      const hideTip = () => {
+        guideLine.setAttribute('visibility', 'hidden');
+        dotTotal.setAttribute('visibility', 'hidden');
+        dotFlat.setAttribute('visibility', 'hidden');
+        tooltip.style.display = 'none';
+      };
+
+      hitBox.addEventListener('mouseleave', hideTip);
+      hitBox.addEventListener('touchend', hideTip);
+    }
+
+    /**
+     * Render Donut SVG & Composition Bars
+     */
+    function renderComposition(lumpVal, recVal, growthVal) {
+      const total = Math.max(1, lumpVal + recVal + growthVal);
+      const pLump = (lumpVal / total) * 100;
+      const pRec = (recVal / total) * 100;
+      const pGrowth = (growthVal / total) * 100;
+
+      document.getElementById('compLumpText').textContent = `${fmtCAD(lumpVal)} (${pLump.toFixed(1)}%)`;
+      document.getElementById('compLumpBar').style.width = `${pLump}%`;
+
+      document.getElementById('compContribText').textContent = `${fmtCAD(recVal)} (${pRec.toFixed(1)}%)`;
+      document.getElementById('compContribBar').style.width = `${pRec}%`;
+
+      document.getElementById('compGrowthText').textContent = `${fmtCAD(growthVal)} (${pGrowth.toFixed(1)}%)`;
+      document.getElementById('compGrowthBar').style.width = `${pGrowth}%`;
+
+      // SVG Ring Segments (r = 66, circumference = 2 * pi * 66 = 414.69)
+      const r = 66;
+      const circ = 2 * Math.PI * r;
+      const dLump = (pLump / 100) * circ;
+      const dRec = (pRec / 100) * circ;
+      const dGrowth = (pGrowth / 100) * circ;
+
+      const donut = document.getElementById('donutSvg');
+      donut.innerHTML = `
+        <circle cx="88" cy="88" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="22" />
+        <circle cx="88" cy="88" r="${r}" fill="none" stroke="#334155" stroke-width="22"
+          stroke-dasharray="${dLump} ${circ}" stroke-dashoffset="0" transform="rotate(-90 88 88)" />
+        <circle cx="88" cy="88" r="${r}" fill="none" stroke="#0284c7" stroke-width="22"
+          stroke-dasharray="${dRec} ${circ}" stroke-dashoffset="${-dLump}" transform="rotate(-90 88 88)" />
+        <circle cx="88" cy="88" r="${r}" fill="none" stroke="#10b981" stroke-width="22"
+          stroke-dasharray="${dGrowth} ${circ}" stroke-dashoffset="${-(dLump + dRec)}" transform="rotate(-90 88 88)" />
+        <text x="88" y="83" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">GROWTH SHARE</text>
+        <text x="88" y="103" text-anchor="middle" fill="#047857" font-family="JetBrains Mono, monospace" font-size="17" font-weight="800">${pGrowth.toFixed(1)}%</text>
+      `;
+    }
+
+    /**
+     * Render Year-by-Year Schedule Table
+     */
+    function renderScheduleTable(proj) {
+      const tbody = document.getElementById('scheduleTableBody');
+      tbody.innerHTML = proj.schedule.map(row => {
+        const phaseHtml = row.isContribActive
+          ? `<span class="phase-badge phase-contrib">Yr ${row.yrIdx} • Contributing</span>`
+          : `<span class="phase-badge phase-coast">Yr ${row.yrIdx} • Coasting</span>`;
+
+        return `
+          <tr class="${row.isContribActive ? '' : 'coast-row'}">
+            <td class="mono" style="font-weight: 700; color: var(--slate-900);">${row.calendarYear}</td>
+            <td>${phaseHtml}</td>
+            <td class="mono">${row.annualDeposit > 0 ? fmtCAD(row.annualDeposit) : '—'}</td>
+            <td class="mono">${fmtCAD(row.cumPrincipal)}</td>
+            <td class="mono text-emerald">+${fmtCAD(row.annualNetGrowth)}</td>
+            <td class="mono text-rose">-${fmtCAD(row.annualFeeDragNominal)}</td>
+            <td class="mono" style="font-weight: 700; color: var(--slate-900);">${fmtCAD(row.endingNominal)}</td>
+            <td class="mono text-indigo" style="font-weight: 600;">${fmtCAD(row.endingReal)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Populate Projection End Year Dropdown Dynamically Based on Start Year
+     */
+    function rebuildEndYearOptions() {
+      const endSelect = document.getElementById('endYearSelect');
+      const minEnd = state.startYear + 1;
+      const maxEnd = state.startYear + 60;
+      if (state.endYear < minEnd) state.endYear = minEnd;
+      if (state.endYear > maxEnd) state.endYear = maxEnd;
+
+      let opts = '';
+      for (let y = minEnd; y <= maxEnd; y++) {
+        const yrs = y - state.startYear;
+        opts += `<option value="${y}" ${y === state.endYear ? 'selected' : ''}>${y} (${yrs} yr${yrs > 1 ? 's' : ''})</option>`;
+      }
+      endSelect.innerHTML = opts;
+    }
+
+    /**
+     * Master Dashboard Update
+     */
+    let latestProjection = null;
+
+    function updateDashboard() {
+      const proj = runProjection(state);
+      const flatProj = runProjection(state, 0);
+      latestProjection = proj;
+
+      const isReal = state.displayMode === 'real';
+      const last = proj.lastRow;
+      const flatLast = flatProj.lastRow;
+
+      // Left Card Badges & Warnings
+      const freqShort = FREQ_LABELS[state.frequency] || 'period';
+      document.getElementById('year1AnnualBadge').textContent = `${fmtCAD(proj.year1AnnualDeposit)} / yr`;
+
+      if (proj.effectiveContribYears > 0) {
+        document.getElementById('finalStepRateBadge').textContent =
+          `Yr ${proj.effectiveContribYears}: ${fmtCAD(proj.finalActivePeriodDeposit)}/${freqShort}`;
+      } else {
+        document.getElementById('finalStepRateBadge').textContent = 'No Deposits';
+      }
+
+      document.getElementById('horizonSummaryPill').textContent = `${proj.totalYears} Yr${proj.totalYears > 1 ? 's' : ''} Total`;
+      document.getElementById('coastYearsBadge').textContent = `${proj.coastYears} Yr${proj.coastYears !== 1 ? 's' : ''} Coasting`;
+
+      const contribEndCalendar = state.startYear + Math.max(0, proj.effectiveContribYears - 1);
+      document.getElementById('contribSpanText').textContent =
+        proj.effectiveContribYears > 0 ? `${state.startYear} to ${contribEndCalendar}` : 'None (0 yrs)';
+      document.getElementById('endYearSpanText').textContent = `${state.endYear}`;
+
+      const warnEl = document.getElementById('contribCapWarning');
+      warnEl.classList.toggle('show', state.contributionYears > proj.totalYears);
+
+      document.getElementById('netReturnPill').textContent = `Net: ${proj.netAnnualPct.toFixed(2)}%`;
+      document.getElementById('totalFeeImpactPill').textContent = `-${fmtCAD(last.cumulativeFeeDragNominal)} drag`;
+
+      const realFactorPct = Math.round((1 / last.inflationFactor) * 100);
+      document.getElementById('purchasingPowerPill').textContent = `${realFactorPct}% Real Factor`;
+
+      // Top 4 KPI Cards (Respecting Nominal vs Real Mode)
+      const displayCorpus = isReal ? last.endingReal : last.endingNominal;
+      const displayLump = isReal ? last.realStartingCorpus : state.startingCorpus;
+      const displayRec = isReal ? last.realRecurring : last.cumRecurring;
+      const displayPrincipal = displayLump + displayRec;
+      const displayGrowth = isReal ? last.totalRealGrowth : last.totalNominalGrowth;
+
+      document.getElementById('kpiCorpusLabel').textContent =
+        `Projected Final Corpus (${state.endYear})`;
+      document.getElementById('kpiFinalCorpus').textContent = fmtCAD(displayCorpus);
+      document.getElementById('kpiFinalCorpusSub').innerHTML = isReal
+        ? `Nominal (Future $): <strong>${fmtCAD(last.endingNominal)}</strong>`
+        : `Real (Today's $): <strong>${fmtCAD(last.endingReal)}</strong> at ${state.inflationPct.toFixed(1)}% inflation`;
+
+      document.getElementById('kpiTotalPrincipal').textContent = fmtCAD(displayPrincipal);
+      document.getElementById('kpiTotalPrincipalSub').textContent =
+        `${fmtCAD(displayLump)} lump sum + ${fmtCAD(displayRec)} deposits`;
+
+      document.getElementById('kpiCompoundGrowth').textContent = fmtCAD(displayGrowth);
+      const multiplier = displayPrincipal > 0 ? (displayCorpus / displayPrincipal) : 0;
+      document.getElementById('kpiCompoundGrowthSub').innerHTML =
+        `Wealth Multiplier: <strong>${multiplier.toFixed(2)}x</strong> invested capital`;
+
+      // Final Year Annual Contribution Rate KPI
+      if (proj.effectiveContribYears > 0) {
+        const finalYrRealFactor = Math.pow(1 + state.inflationPct / 100, proj.effectiveContribYears);
+        const finalAnnualVal = isReal
+          ? proj.finalActiveYearAnnualDeposit / finalYrRealFactor
+          : proj.finalActiveYearAnnualDeposit;
+        const finalPeriodVal = isReal
+          ? proj.finalActivePeriodDeposit / finalYrRealFactor
+          : proj.finalActivePeriodDeposit;
+
+        const pctIncrease = proj.year1AnnualDeposit > 0
+          ? ((proj.finalActiveYearAnnualDeposit / proj.year1AnnualDeposit) - 1) * 100
+          : 0;
+
+        document.getElementById('kpiFinalContribLabel').textContent =
+          `Final Contribution Rate (Yr ${proj.effectiveContribYears})`;
+        document.getElementById('kpiFinalContrib').textContent = `${fmtCAD(finalAnnualVal)} / yr`;
+        document.getElementById('kpiFinalContribSub').textContent =
+          `${fmtCAD(finalPeriodVal)} / ${freqShort} (+${pctIncrease.toFixed(1)}% nominal vs. Yr 1)`;
+      } else {
+        document.getElementById('kpiFinalContribLabel').textContent = 'Final Contribution Rate';
+        document.getElementById('kpiFinalContrib').textContent = '$0 / yr';
+        document.getElementById('kpiFinalContribSub').textContent = 'Lump sum only (0 contribution years)';
+      }
+
+      // Step-Up Boost & Coast Phase Insights
+      document.getElementById('displayModeTag').textContent =
+        isReal ? "Showing Inflation-Adjusted (Real Today's $)" : 'Showing Nominal Future Dollars';
+
+      const flatCorpusDisplay = isReal ? flatLast.endingReal : flatLast.endingNominal;
+      const stepUpBoost = displayCorpus - flatCorpusDisplay;
+      document.getElementById('insightStepUpBoost').textContent = fmtCAD(stepUpBoost, true);
+      document.getElementById('insightStepUpDesc').textContent = state.stepUpPct > 0
+        ? `vs. keeping deposits flat at 0% step-up (${fmtCAD(flatCorpusDisplay)})`
+        : 'Increase the annual step-up % slider to accelerate wealth';
+
+      const atContribEndDisplay = isReal ? proj.balanceAtContribEndReal : proj.balanceAtContribEndNominal;
+      const coastGainDisplay = displayCorpus - atContribEndDisplay;
+      document.getElementById('insightContribEndYr').textContent =
+        proj.effectiveContribYears > 0 ? contribEndCalendar : state.startYear;
+      document.getElementById('insightAtContribEnd').textContent = fmtCAD(atContribEndDisplay);
+      document.getElementById('insightCoastGain').innerHTML = proj.coastYears > 0
+        ? `Grows by <strong>+${fmtCAD(coastGainDisplay)}</strong> during ${proj.coastYears}-yr Coast phase`
+        : '0 coasting years (contributions run through end year)';
+
+      const feeDragDisplay = isReal
+        ? last.cumulativeFeeDragNominal / last.inflationFactor
+        : last.cumulativeFeeDragNominal;
+      document.getElementById('insightFeePct').textContent = `${state.feePct.toFixed(2)}%`;
+      document.getElementById('insightFeeDrag').textContent = `-${fmtCAD(feeDragDisplay)}`;
+      document.getElementById('insightFeeNote').innerHTML =
+        `Net annualized compounding yield: <strong>${proj.netAnnualPct.toFixed(2)}%</strong>`;
+
+      // Update Visualizations & Table
+      document.getElementById('compEndYearBadge').textContent = `At Year ${state.endYear}`;
+      document.getElementById('scheduleSpanBadge').textContent = `${state.startYear} – ${state.endYear}`;
+
+      renderGrowthChart(proj, flatProj, isReal);
+      renderComposition(displayLump, displayRec, Math.max(0, displayGrowth));
+      renderScheduleTable(proj);
+    }
+
+    /**
+     * Bind Inputs, Sliders, Dropdowns & Presets
+     */
+    function bindInputSliderPair(inputId, sliderId, key, parser = parseFloat) {
+      const inEl = document.getElementById(inputId);
+      const slEl = document.getElementById(sliderId);
+
+      inEl.addEventListener('input', () => {
+        const val = Math.max(0, parser(inEl.value) || 0);
+        state[key] = val;
+        slEl.value = Math.min(parseFloat(slEl.max), val);
+        updateDashboard();
+      });
+
+      slEl.addEventListener('input', () => {
+        const val = parser(slEl.value) || 0;
+        state[key] = val;
+        inEl.value = val;
+        updateDashboard();
+      });
+    }
+
+    function syncControlsFromState() {
+      const pairs = [
+        ['corpusInput', 'corpusSlider', 'startingCorpus'],
+        ['depositInput', 'depositSlider', 'recurringDeposit'],
+        ['stepUpInput', 'stepUpSlider', 'stepUpPct'],
+        ['contribYearsInput', 'contribYearsSlider', 'contributionYears'],
+        ['grossReturnInput', 'grossReturnSlider', 'grossReturnPct'],
+        ['feeInput', 'feeSlider', 'feePct'],
+        ['inflationInput', 'inflationSlider', 'inflationPct']
+      ];
+      pairs.forEach(([inId, slId, key]) => {
+        const inEl = document.getElementById(inId);
+        const slEl = document.getElementById(slId);
+        inEl.value = state[key];
+        slEl.value = Math.min(parseFloat(slEl.max), state[key]);
+      });
+
+      document.getElementById('frequencySelect').value = String(state.frequency);
+      document.getElementById('startYearSelect').value = String(state.startYear);
+      rebuildEndYearOptions();
+      document.getElementById('endYearSelect').value = String(state.endYear);
+
+      document.getElementById('timingBeginBtn').classList.toggle('active', state.timing === 'begin');
+      document.getElementById('timingEndBtn').classList.toggle('active', state.timing === 'end');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Populate Start Year dropdown (2020 - 2035)
+      const startSelect = document.getElementById('startYearSelect');
+      let startOpts = '';
+      for (let y = 2020; y <= 2035; y++) {
+        startOpts += `<option value="${y}" ${y === state.startYear ? 'selected' : ''}>${y}</option>`;
+      }
+      startSelect.innerHTML = startOpts;
+      rebuildEndYearOptions();
+
+      // Bind numeric + slider pairs
+      bindInputSliderPair('corpusInput', 'corpusSlider', 'startingCorpus', parseFloat);
+      bindInputSliderPair('depositInput', 'depositSlider', 'recurringDeposit', parseFloat);
+      bindInputSliderPair('stepUpInput', 'stepUpSlider', 'stepUpPct', parseFloat);
+      bindInputSliderPair('contribYearsInput', 'contribYearsSlider', 'contributionYears', (v) => parseInt(v, 10));
+      bindInputSliderPair('grossReturnInput', 'grossReturnSlider', 'grossReturnPct', parseFloat);
+      bindInputSliderPair('feeInput', 'feeSlider', 'feePct', parseFloat);
+      bindInputSliderPair('inflationInput', 'inflationSlider', 'inflationPct', parseFloat);
+
+      // Frequency & Timeline Dropdowns
+      document.getElementById('frequencySelect').addEventListener('change', (e) => {
+        state.frequency = parseInt(e.target.value, 10);
+        updateDashboard();
+      });
+
+      startSelect.addEventListener('change', (e) => {
+        const oldHorizon = state.endYear - state.startYear;
+        state.startYear = parseInt(e.target.value, 10);
+        state.endYear = state.startYear + oldHorizon;
+        rebuildEndYearOptions();
+        updateDashboard();
+      });
+
+      document.getElementById('endYearSelect').addEventListener('change', (e) => {
+        state.endYear = parseInt(e.target.value, 10);
+        updateDashboard();
+      });
+
+      // Contribution Timing Toggle
+      document.getElementById('timingBeginBtn').addEventListener('click', () => {
+        state.timing = 'begin';
+        document.getElementById('timingBeginBtn').classList.add('active');
+        document.getElementById('timingEndBtn').classList.remove('active');
+        updateDashboard();
+      });
+
+      document.getElementById('timingEndBtn').addEventListener('click', () => {
+        state.timing = 'end';
+        document.getElementById('timingEndBtn').classList.add('active');
+        document.getElementById('timingBeginBtn').classList.remove('active');
+        updateDashboard();
+      });
+
+      // Display Mode Toggle (Nominal vs Real)
+      document.getElementById('modeNominalBtn').addEventListener('click', () => {
+        state.displayMode = 'nominal';
+        document.getElementById('modeNominalBtn').classList.add('active');
+        document.getElementById('modeRealBtn').classList.remove('active');
+        updateDashboard();
+      });
+
+      document.getElementById('modeRealBtn').addEventListener('click', () => {
+        state.displayMode = 'real';
+        document.getElementById('modeRealBtn').classList.add('active');
+        document.getElementById('modeNominalBtn').classList.remove('active');
+        updateDashboard();
+      });
+
+      // Quick Presets
+      const PRESETS = {
+        balanced: {
+          startingCorpus: 25000, recurringDeposit: 1000, frequency: 12, timing: 'begin',
+          stepUpPct: 5.0, startYear: 2026, contributionYears: 15, endYear: 2051,
+          grossReturnPct: 7.5, feePct: 0.25, inflationPct: 2.0
+        },
+        coastFire: {
+          startingCorpus: 50000, recurringDeposit: 2500, frequency: 12, timing: 'begin',
+          stepUpPct: 4.0, startYear: 2026, contributionYears: 10, endYear: 2056,
+          grossReturnPct: 8.0, feePct: 0.20, inflationPct: 2.0
+        },
+        conservative: {
+          startingCorpus: 100000, recurringDeposit: 750, frequency: 12, timing: 'end',
+          stepUpPct: 2.5, startYear: 2026, contributionYears: 15, endYear: 2046,
+          grossReturnPct: 5.0, feePct: 0.35, inflationPct: 2.0
+        },
+        lumpSumOnly: {
+          startingCorpus: 150000, recurringDeposit: 0, frequency: 12, timing: 'begin',
+          stepUpPct: 0.0, startYear: 2026, contributionYears: 0, endYear: 2051,
+          grossReturnPct: 7.5, feePct: 0.20, inflationPct: 2.0
+        }
+      };
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          syncControlsFromState();
+          updateDashboard();
+          showToast(`Loaded "${btn.textContent}"`);
+        });
+      });
+
+      // CSV Export
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (!latestProjection) return;
+        const headers = [
+          'Year', 'Project_Year', 'Phase', 'Period_Deposit', 'Annual_Deposit',
+          'Cumulative_Principal', 'Annual_Net_Growth', 'Annual_Fee_Drag',
+          'Ending_Balance_Nominal', 'Ending_Balance_Real'
+        ];
+        const lines = [headers.join(',')];
+        latestProjection.schedule.forEach(r => {
+          lines.push([
+            r.calendarYear,
+            r.yrIdx,
+            r.isContribActive ? 'Contributing' : 'Coasting',
+            r.periodDeposit.toFixed(2),
+            r.annualDeposit.toFixed(2),
+            r.cumPrincipal.toFixed(2),
+            r.annualNetGrowth.toFixed(2),
+            r.annualFeeDragNominal.toFixed(2),
+            r.endingNominal.toFixed(2),
+            r.endingReal.toFixed(2)
+          ].join(','));
+        });
+
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `wealth_growth_projection_${state.startYear}_${state.endYear}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded year-by-year CSV schedule!');
+      });
+
+      // Initial render
+      updateDashboard();
+    });
+  </script>
+<script src="/calculators/k2-embed.js"></script>
+</body>
+</html>

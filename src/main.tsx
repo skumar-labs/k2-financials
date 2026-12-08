@@ -15,6 +15,8 @@ import AdminEventsPage from '@/pages/admin/AdminEventsPage.tsx';
 import EventEditorPage from '@/pages/admin/EventEditorPage.tsx';
 import RequireAdmin from '@/pages/admin/RequireAdmin.tsx';
 import CanonicalTag from '@/pages/CanonicalTag.tsx';
+import ToolsIndexPage from '@/pages/ToolsIndexPage';
+import ToolPage from '@/pages/ToolPage';
 import { Routes, Route } from 'react-router-dom';
 import './index.css';
 
@@ -29,6 +31,8 @@ createRoot(document.getElementById('root')!).render(
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/events" element={<EventsPage />} />
         <Route path="/events/:slug" element={<EventDetailPage />} />
+        <Route path="/tools" element={<ToolsIndexPage />} />
+        <Route path="/tools/:slug" element={<ToolPage />} />
         <Route path="/admin" element={<AdminLoginPage />} />
         <Route
           path="/admin/posts"

@@ -1,0 +1,3006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K2 Financials | First-Time Home Buyer FHSA &amp; RRSP Tax Optimizer for Couples</title>
+  <script src="/calculators/vendor/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESPONSIVE ARCHITECTURE
+       ========================================================================== */
+    :root {
+      --navy-950: #060b16;
+      --navy-900: #0b1324;
+      --navy-850: #111d35;
+      --navy-800: #182744;
+
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+
+      --indigo-700: #4338ca;
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --amber-800: #92400e;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-850) 100%);
+      color: var(--white);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.77rem;
+      color: var(--slate-400);
+      margin: 0.1rem 0 0 0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--navy-850);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px;
+      padding: 0.42rem 0.75rem;
+    }
+
+    .select-pill label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    .select-pill select {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-pill select option {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--slate-100);
+      padding: 0.44rem 0.8rem;
+      border-radius: 11px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      padding: 0.46rem 0.92rem;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-pdf:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 5px 14px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-pdf:active {
+      transform: translateY(1px);
+    }
+
+    /* Print fallback styling if jsPDF CDN is unavailable */
+    @media print {
+      .app-header, .control-strip, .left-stack, .toast, #manualPanel {
+        display: none !important;
+      }
+      .main-grid {
+        grid-template-columns: 1fr !important;
+        margin: 0 !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+
+    /* Top Control & Preset Strip */
+    .control-strip {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 0.9rem 1.2rem;
+      margin-top: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .segmented-pill {
+      display: inline-flex;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      border-radius: 11px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 0.42rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--emerald-600);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.3);
+    }
+
+    .seg-btn.active-sky {
+      background: var(--sky-600);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      padding: 0.4rem 0.75rem;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--slate-200);
+      color: var(--slate-900);
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1.25rem;
+      margin-bottom: 2.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 450px 1fr;
+      }
+    }
+
+    .left-stack, .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 0.95rem 1.25rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--slate-50);
+    }
+
+    .card-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-800);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-body {
+      padding: 1.15rem 1.25rem;
+    }
+
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .field-group {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 0.75rem 0.9rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-group:focus-within {
+      background: var(--white);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .field-label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .field-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.16rem 0.5rem;
+      border-radius: 6px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .field-pill.emerald {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .field-pill.sky {
+      background: var(--sky-100);
+      color: var(--sky-700);
+    }
+
+    .field-pill.amber {
+      background: var(--amber-100);
+      color: var(--amber-800);
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 0.72rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      font-weight: 700;
+      font-size: 0.88rem;
+      pointer-events: none;
+    }
+
+    .num-input {
+      width: 100%;
+      padding: 0.5rem 0.72rem 0.5rem 1.6rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-900);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .name-input {
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--slate-900);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 145px;
+      outline: none;
+    }
+
+    .name-input:focus {
+      border-color: var(--emerald-500);
+    }
+
+    .two-col-mini {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .range-slider {
+      width: 100%;
+      margin-top: 0.52rem;
+      accent-color: var(--emerald-600);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .range-slider.sky {
+      accent-color: var(--sky-600);
+    }
+
+    .field-hint {
+      font-size: 0.71rem;
+      color: var(--slate-500);
+      margin-top: 0.32rem;
+      line-height: 1.4;
+    }
+
+    .timeline-alert {
+      margin-top: 0.65rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+
+    .timeline-alert.eligible {
+      background: var(--emerald-50);
+      border: 1px solid #a7f3d0;
+      color: var(--emerald-800);
+    }
+
+    .timeline-alert.restricted {
+      background: var(--amber-50);
+      border: 1px solid #fcd34d;
+      color: var(--amber-800);
+    }
+
+    /* Top 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 620px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.hero-card {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 55%);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.45rem 0 0.28rem 0;
+      color: var(--slate-900);
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--slate-600);
+      line-height: 1.35;
+    }
+
+    /* Manual Allocation Drawer (Visible when Manual Mode is active) */
+    .manual-panel {
+      display: none;
+      background: var(--indigo-50);
+      border: 1px solid #c7d2fe;
+      border-radius: var(--radius-xl);
+      padding: 1.1rem 1.25rem;
+    }
+
+    .manual-panel.show {
+      display: block;
+    }
+
+    .manual-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    @media (min-width: 720px) {
+      .manual-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .manual-box {
+      background: var(--white);
+      border: 1px solid #c7d2fe;
+      border-radius: 11px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    /* Partner Comparison Cards */
+    .partner-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 760px) {
+      .partner-cards-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .partner-summary-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+
+    .partner-summary-box.pa {
+      border-top: 4px solid var(--emerald-600);
+    }
+
+    .partner-summary-box.pb {
+      border-top: 4px solid var(--sky-600);
+    }
+
+    .ps-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.65rem;
+    }
+
+    .ps-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .ps-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 0.32rem 0;
+      border-bottom: 1px dashed var(--slate-200);
+    }
+
+    .ps-row:last-child {
+      border-bottom: none;
+      padding-top: 0.5rem;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    /* SVG Chart Legend */
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .data-table th {
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 0.68rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+
+    .data-table th.num, .data-table td.num {
+      text-align: right;
+    }
+
+    .data-table td {
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .data-table tr:hover td {
+      background: var(--slate-50);
+    }
+
+    .step-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.14rem 0.48rem;
+      border-radius: 6px;
+    }
+
+    .step-fhsa {
+      background: var(--emerald-100);
+      color: var(--emerald-800);
+    }
+
+    .step-rrsp {
+      background: var(--sky-100);
+      color: var(--sky-700);
+    }
+
+    /* CRA Compliance Checklist */
+    .compliance-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+
+    @media (min-width: 760px) {
+      .compliance-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .rule-card {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.77rem;
+      line-height: 1.48;
+      color: var(--slate-600);
+    }
+
+    .rule-card strong {
+      color: var(--slate-900);
+      display: block;
+      margin-bottom: 0.25rem;
+      font-size: 0.81rem;
+    }
+
+    .text-emerald { color: var(--emerald-700); }
+    .text-sky { color: var(--sky-700); }
+    .text-indigo { color: var(--indigo-700); }
+    .text-amber { color: var(--amber-800); }
+    .text-rose { color: var(--rose-600); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--navy-900);
+      color: var(--white);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 0.72rem 1.05rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+  </style>
+  <link rel="stylesheet" href="/calculators/k2-theme.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER: TITLE, PROVINCE & TAX YEAR SELECTORS
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">
+              First-Time Home Buyer FHSA &amp; RRSP Tax Optimizer for Couples
+              <span class="brand-badge">CRA 2026 Rules</span>
+            </h1>
+            <p class="brand-sub">Gender-Neutral Dual-Income Marginal Bracket Solver • FHSA Priority + HBP $60k/Partner • Instant Down Payment Boost</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="select-pill">
+            <label for="provinceSelect">Province:</label>
+            <select id="provinceSelect">
+              <option value="AB">Alberta (AB)</option>
+              <option value="BC">British Columbia (BC)</option>
+              <option value="MB">Manitoba (MB)</option>
+              <option value="NB">New Brunswick (NB)</option>
+              <option value="NL">Newfoundland &amp; Labrador (NL)</option>
+              <option value="NT">Northwest Territories (NT)</option>
+              <option value="NS">Nova Scotia (NS)</option>
+              <option value="NU">Nunavut (NU)</option>
+              <option value="ON" selected>Ontario (ON)</option>
+              <option value="PE">Prince Edward Island (PE)</option>
+              <option value="QC">Quebec (QC)</option>
+              <option value="SK">Saskatchewan (SK)</option>
+              <option value="YT">Yukon (YT)</option>
+            </select>
+          </div>
+
+          <div class="select-pill">
+            <label for="yearSelect">Tax Year:</label>
+            <select id="yearSelect">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027 (Projected)</option>
+            </select>
+          </div>
+
+          <button type="button" id="copyPlanBtn" class="btn-header">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy Plan
+          </button>
+
+          <button type="button" id="downloadPdfBtn" class="btn-pdf">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 18 15 15"></polyline>
+            </svg>
+            Download PDF Report
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         OPTIMIZATION MODE & QUICK SCENARIO STRIP
+         ====================================================================== -->
+    <section class="control-strip" aria-label="Optimization Mode and Scenarios">
+      <div class="mode-group">
+        <div class="segmented-pill" role="group" aria-label="Allocation Mode">
+          <button type="button" id="modeAutoBtn" class="seg-btn active">Auto-Optimize for Maximum Tax Refund</button>
+          <button type="button" id="modeManualBtn" class="seg-btn">Manual Allocation Sliders</button>
+        </div>
+      </div>
+
+      <div class="preset-buttons">
+        <button type="button" class="preset-btn" data-preset="unequal">Unequal Incomes ($145k &amp; $62k)</button>
+        <button type="button" class="preset-btn" data-preset="dualHigh">Dual High Earners ($130k &amp; $115k)</button>
+        <button type="button" class="preset-btn" data-preset="urgentClose">Closing Within 90 Days</button>
+        <button type="button" class="preset-btn" data-preset="carryforward">Max FHSA Carryforward ($16k ea.)</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ====================================================================== -->
+    <div class="main-grid">
+
+      <!-- LEFT COLUMN: DOWN PAYMENT, TIMELINE & PARTNER A / PARTNER B INPUTS -->
+      <div class="left-stack">
+
+        <!-- Card 1: Down Payment Savings & Purchase Timeline -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--emerald-500);"></span>
+              1. Down Payment Cash &amp; Timeline
+            </h2>
+            <span class="field-pill emerald">Household Pool</span>
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <!-- Available Down Payment Savings -->
+              <div class="field-group" style="border-color: #a7f3d0;">
+                <div class="field-top">
+                  <label class="field-label" for="downPaymentInput">Available Down Payment Savings ($)</label>
+                  <span class="field-pill emerald">Liquid Cash</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input id="downPaymentInput" class="num-input" type="number" min="0" max="1000000" step="1000" value="65000" />
+                </div>
+                <input id="downPaymentSlider" class="range-slider" type="range" min="0" max="250000" step="1000" value="65000" aria-label="Available Down Payment Slider" />
+                <div class="field-hint">Total non-registered cash available today to contribute toward FHSA and/or RRSP accounts before closing.</div>
+              </div>
+
+              <!-- Home Purchase Timeline Toggle (90-Day CRA HBP Holding Rule) -->
+              <div class="field-group">
+                <div class="field-top">
+                  <span class="field-label">Home Purchase Timeline (CRA 90-Day Rule)</span>
+                </div>
+                <div class="segmented-pill" style="width: 100%; display: grid; grid-template-columns: 1fr 1fr;" role="group" aria-label="Home Purchase Timeline">
+                  <button type="button" id="timeline90PlusBtn" class="seg-btn active">Buying in 90+ Days (HBP Eligible)</button>
+                  <button type="button" id="timelineUnder90Btn" class="seg-btn">Buying within 90 Days (FHSA Only)</button>
+                </div>
+                <div id="timelineAlertBox" class="timeline-alert eligible">
+                  <strong>HBP + FHSA Eligible:</strong> New RRSP contributions have at least 90 days to season before withdrawal under the Home Buyers' Plan ($60,000/partner cap).
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Partner A Profile -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--emerald-600);"></span>
+              2. Partner A Profile
+            </h2>
+            <input id="partnerANameInput" class="name-input" type="text" value="Partner A" aria-label="Partner A Editable Name" placeholder="Partner A Name" />
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <!-- Partner A Annual Income -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="paIncomeInput"><span class="pa-name-lbl">Partner A</span> Annual Taxable Income</label>
+                  <span id="paMarginalBadge" class="field-pill emerald mono">Marginal: 43.41%</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input id="paIncomeInput" class="num-input" type="number" min="0" max="1500000" step="1000" value="135000" />
+                </div>
+                <input id="paIncomeSlider" class="range-slider" type="range" min="0" max="350000" step="1000" value="135000" aria-label="Partner A Annual Income Slider" />
+              </div>
+
+              <!-- Partner A Available FHSA Room & Available RRSP Room -->
+              <div class="two-col-mini">
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <div class="field-top" style="margin-bottom:0.3rem;">
+                    <label class="field-label" for="paFhsaRoomInput" style="font-size:0.74rem;">Available FHSA Room</label>
+                  </div>
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="paFhsaRoomInput" class="num-input" type="number" min="0" max="16000" step="500" value="8000" />
+                  </div>
+                  <input id="paFhsaRoomSlider" class="range-slider" type="range" min="0" max="16000" step="500" value="8000" aria-label="Partner A FHSA Room Slider" />
+                  <div class="field-hint" style="font-size:0.67rem;">$8k annual ($16k max w/ carryforward)</div>
+                </div>
+
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <div class="field-top" style="margin-bottom:0.3rem;">
+                    <label class="field-label" for="paRrspRoomInput" style="font-size:0.74rem;">Available RRSP Room</label>
+                  </div>
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="paRrspRoomInput" class="num-input" type="number" min="0" max="300000" step="500" value="32000" />
+                  </div>
+                  <input id="paRrspRoomSlider" class="range-slider" type="range" min="0" max="100000" step="500" value="32000" aria-label="Partner A RRSP Room Slider" />
+                  <div class="field-hint" style="font-size:0.67rem;">From latest CRA Notice of Assessment</div>
+                </div>
+              </div>
+
+              <!-- Partner A Existing RRSP Balance -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="paExistingRrspInput"><span class="pa-name-lbl">Partner A</span> Existing RRSP Balance</label>
+                  <span id="paHbpHeadroomBadge" class="field-pill mono">HBP Cap Left: $45,000</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input id="paExistingRrspInput" class="num-input" type="number" min="0" max="500000" step="1000" value="15000" />
+                </div>
+                <div class="field-hint">Used to cap new HBP-eligible RRSP contributions so total HBP withdrawal stays within $60,000.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 3: Partner B Profile -->
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <span class="dot" style="background: var(--sky-600);"></span>
+              3. Partner B Profile
+            </h2>
+            <input id="partnerBNameInput" class="name-input" type="text" value="Partner B" aria-label="Partner B Editable Name" placeholder="Partner B Name" />
+          </div>
+          <div class="card-body">
+            <div class="input-stack">
+              <!-- Partner B Annual Income -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="pbIncomeInput"><span class="pb-name-lbl">Partner B</span> Annual Taxable Income</label>
+                  <span id="pbMarginalBadge" class="field-pill sky mono">Marginal: 29.65%</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input id="pbIncomeInput" class="num-input" type="number" min="0" max="1500000" step="1000" value="72000" />
+                </div>
+                <input id="pbIncomeSlider" class="range-slider sky" type="range" min="0" max="350000" step="1000" value="72000" aria-label="Partner B Annual Income Slider" />
+              </div>
+
+              <!-- Partner B Available FHSA Room & Available RRSP Room -->
+              <div class="two-col-mini">
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <div class="field-top" style="margin-bottom:0.3rem;">
+                    <label class="field-label" for="pbFhsaRoomInput" style="font-size:0.74rem;">Available FHSA Room</label>
+                  </div>
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="pbFhsaRoomInput" class="num-input" type="number" min="0" max="16000" step="500" value="8000" />
+                  </div>
+                  <input id="pbFhsaRoomSlider" class="range-slider sky" type="range" min="0" max="16000" step="500" value="8000" aria-label="Partner B FHSA Room Slider" />
+                  <div class="field-hint" style="font-size:0.67rem;">$8k annual ($16k max w/ carryforward)</div>
+                </div>
+
+                <div class="field-group" style="padding: 0.65rem 0.75rem;">
+                  <div class="field-top" style="margin-bottom:0.3rem;">
+                    <label class="field-label" for="pbRrspRoomInput" style="font-size:0.74rem;">Available RRSP Room</label>
+                  </div>
+                  <div class="input-wrap">
+                    <span class="input-prefix">$</span>
+                    <input id="pbRrspRoomInput" class="num-input" type="number" min="0" max="300000" step="500" value="22000" />
+                  </div>
+                  <input id="pbRrspRoomSlider" class="range-slider sky" type="range" min="0" max="100000" step="500" value="22000" aria-label="Partner B RRSP Room Slider" />
+                  <div class="field-hint" style="font-size:0.67rem;">From latest CRA Notice of Assessment</div>
+                </div>
+              </div>
+
+              <!-- Partner B Existing RRSP Balance -->
+              <div class="field-group">
+                <div class="field-top">
+                  <label class="field-label" for="pbExistingRrspInput"><span class="pb-name-lbl">Partner B</span> Existing RRSP Balance</label>
+                  <span id="pbHbpHeadroomBadge" class="field-pill mono">HBP Cap Left: $52,000</span>
+                </div>
+                <div class="input-wrap">
+                  <span class="input-prefix">$</span>
+                  <input id="pbExistingRrspInput" class="num-input" type="number" min="0" max="500000" step="1000" value="8000" />
+                </div>
+                <div class="field-hint">Used to cap new HBP-eligible RRSP contributions so total HBP withdrawal stays within $60,000.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: KPIs, MANUAL SLIDERS, PARTNER CARDS, SVG CHART, WATERFALL & HBP SCHEDULE -->
+      <div class="right-stack">
+
+        <!-- 1. TOP 4 EXECUTIVE KPI CARDS -->
+        <section class="kpi-grid" aria-label="Optimization Results Summary">
+          <!-- KPI 1: Total Combined Tax Refund -->
+          <div class="kpi-card hero-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Combined Tax Refund</span>
+              <span class="kpi-icon" style="background: var(--emerald-100); color: var(--emerald-700);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiTotalRefund" class="kpi-value mono text-emerald">$23,418</div>
+            <div id="kpiRefundSub" class="kpi-sub"><strong>38.39%</strong> instant return on $61,000 contributed</div>
+          </div>
+
+          <!-- KPI 2: Total Home-Buying Power -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Home-Buying Power</span>
+              <span class="kpi-icon" style="background: var(--sky-50); color: var(--sky-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                  <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiBuyingPower" class="kpi-value mono text-sky">$111,418</div>
+            <div id="kpiBuyingPowerSub" class="kpi-sub">$65k cash + $23k existing RRSP + $23.4k refund</div>
+          </div>
+
+          <!-- KPI 3: Tax-Free FHSA Pool (No Repayment) -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Tax-Free FHSA Pool</span>
+              <span class="kpi-icon" style="background: var(--emerald-50); color: var(--emerald-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiFhsaTotal" class="kpi-value mono">$16,000</div>
+            <div id="kpiFhsaSub" class="kpi-sub">100% tax-free withdrawal • <strong>$0</strong> repayment</div>
+          </div>
+
+          <!-- KPI 4: HBP Withdrawal & Repayment -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">HBP Withdrawal &amp; Repay</span>
+              <span class="kpi-icon" style="background: var(--indigo-50); color: var(--indigo-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiHbpTotal" class="kpi-value mono text-indigo">$68,000</div>
+            <div id="kpiHbpSub" class="kpi-sub">Repay <strong>$4,533/yr</strong> over 15 yrs (starts 2031)</div>
+          </div>
+        </section>
+
+        <!-- 2. MANUAL ALLOCATION SLIDERS PANEL (Hidden in Auto-Optimize Mode) -->
+        <section id="manualPanel" class="manual-panel" aria-label="Manual Allocation Controls">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
+            <div>
+              <strong style="font-size:0.88rem; color: var(--indigo-700);">Manual Allocation Sliders Active</strong>
+              <span id="manualDeltaBadge" class="field-pill amber mono" style="margin-left:0.5rem;">Delta vs. Optimal: -$0</span>
+            </div>
+            <button type="button" id="snapToOptimalBtn" class="preset-btn" style="background: var(--indigo-600); color: #fff; border-color: var(--indigo-600);">
+              Snap to Optimal Split
+            </button>
+          </div>
+          <div class="manual-grid">
+            <div class="manual-box">
+              <div class="field-top">
+                <span class="field-label"><span class="pa-name-lbl">Partner A</span> FHSA Contribution</span>
+                <span id="manPaFhsaVal" class="mono text-emerald" style="font-weight:800; font-size:0.82rem;">$8,000</span>
+              </div>
+              <input id="manPaFhsaSlider" class="range-slider" type="range" min="0" max="16000" step="250" value="8000" />
+            </div>
+
+            <div class="manual-box">
+              <div class="field-top">
+                <span class="field-label"><span class="pb-name-lbl">Partner B</span> FHSA Contribution</span>
+                <span id="manPbFhsaVal" class="mono text-sky" style="font-weight:800; font-size:0.82rem;">$8,000</span>
+              </div>
+              <input id="manPbFhsaSlider" class="range-slider sky" type="range" min="0" max="16000" step="250" value="8000" />
+            </div>
+
+            <div class="manual-box">
+              <div class="field-top">
+                <span class="field-label"><span class="pa-name-lbl">Partner A</span> New RRSP Contribution</span>
+                <span id="manPaRrspVal" class="mono text-emerald" style="font-weight:800; font-size:0.82rem;">$32,000</span>
+              </div>
+              <input id="manPaRrspSlider" class="range-slider" type="range" min="0" max="100000" step="250" value="32000" />
+            </div>
+
+            <div class="manual-box">
+              <div class="field-top">
+                <span class="field-label"><span class="pb-name-lbl">Partner B</span> New RRSP Contribution</span>
+                <span id="manPbRrspVal" class="mono text-sky" style="font-weight:800; font-size:0.82rem;">$13,000</span>
+              </div>
+              <input id="manPbRrspSlider" class="range-slider sky" type="range" min="0" max="100000" step="250" value="13000" />
+            </div>
+          </div>
+          <div id="manualCashStatus" style="margin-top:0.65rem; font-size:0.75rem; font-weight:600; color: var(--slate-700);">
+            Total Allocated: $61,000 of $65,000 Available Down Payment Cash ($4,000 kept in liquid cash).
+          </div>
+        </section>
+
+        <!-- 3. SIDE-BY-SIDE PARTNER ALLOCATION & TAX REFUND BREAKDOWN -->
+        <section class="card" aria-label="Partner Allocation Breakdown">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--emerald-600);"></span>
+              Recommended Contribution &amp; Tax Refund Split
+            </h3>
+            <span id="unallocatedCashPill" class="field-pill mono">Unallocated Cash: $4,000</span>
+          </div>
+          <div class="card-body">
+            <div class="partner-cards-grid">
+              <!-- Partner A Summary -->
+              <div class="partner-summary-box pa">
+                <div class="ps-header">
+                  <span class="ps-name pa-name-lbl">Partner A</span>
+                  <span id="paEffectiveShieldBadge" class="field-pill emerald mono">41.8% Avg Tax Shield</span>
+                </div>
+                <div class="ps-row">
+                  <span>1. FHSA Contribution (Priority)</span>
+                  <span id="paAllocFhsa" class="mono text-emerald" style="font-weight:700;">$8,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>2. New RRSP Contribution</span>
+                  <span id="paAllocRrsp" class="mono text-sky" style="font-weight:700;">$32,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>Total New Contributions</span>
+                  <span id="paAllocTotal" class="mono" style="font-weight:700;">$40,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>Estimated Personal Tax Refund</span>
+                  <span id="paRefundVal" class="mono text-emerald" style="font-weight:800;">+$16,720</span>
+                </div>
+                <div class="ps-row">
+                  <span>Total HBP Withdrawal (Existing + New)</span>
+                  <span id="paTotalHbpVal" class="mono">$47,000 / $60,000</span>
+                </div>
+              </div>
+
+              <!-- Partner B Summary -->
+              <div class="partner-summary-box pb">
+                <div class="ps-header">
+                  <span class="ps-name pb-name-lbl">Partner B</span>
+                  <span id="pbEffectiveShieldBadge" class="field-pill sky mono">31.9% Avg Tax Shield</span>
+                </div>
+                <div class="ps-row">
+                  <span>1. FHSA Contribution (Priority)</span>
+                  <span id="pbAllocFhsa" class="mono text-emerald" style="font-weight:700;">$8,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>2. New RRSP Contribution</span>
+                  <span id="pbAllocRrsp" class="mono text-sky" style="font-weight:700;">$13,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>Total New Contributions</span>
+                  <span id="pbAllocTotal" class="mono" style="font-weight:700;">$21,000</span>
+                </div>
+                <div class="ps-row">
+                  <span>Estimated Personal Tax Refund</span>
+                  <span id="pbRefundVal" class="mono text-sky" style="font-weight:800;">+$6,698</span>
+                </div>
+                <div class="ps-row">
+                  <span>Total HBP Withdrawal (Existing + New)</span>
+                  <span id="pbTotalHbpVal" class="mono">$21,000 / $60,000</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. INTERACTIVE SVG COMPARISON BAR CHART -->
+        <section class="card" aria-label="Partner Comparison SVG Chart">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--indigo-600);"></span>
+              Visual Comparison: Allocations, Tax Refunds &amp; Total Home-Buying Power
+            </h3>
+            <span id="jurisdictionTag" class="field-pill mono">Ontario • 2026</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #10b981;"></span>FHSA Contribution</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #0284c7;"></span>New RRSP Contribution</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #64748b;"></span>Existing RRSP (HBP)</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #4f46e5;"></span>Tax Refund Generated</span>
+            </div>
+            <div class="table-scroll">
+              <svg id="comparisonSvg" viewBox="0 0 780 265" width="100%" height="265" role="img" aria-label="Stacked bar chart comparing Partner A, Partner B, and Combined Couple Down Payment Boost"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MARGINAL BRACKET STEP-DOWN WATERFALL TABLE -->
+        <section class="card" aria-label="Marginal Bracket Step-Down Waterfall">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--amber-600);"></span>
+              Marginal Bracket Step-Down Waterfall (Why Dollars Were Routed Here)
+            </h3>
+            <span class="field-pill amber">Dollar-by-Dollar Solver</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Priority Step</th>
+                  <th>Partner &amp; Account</th>
+                  <th class="num">Allocated ($)</th>
+                  <th class="num">Taxable Income Slice</th>
+                  <th class="num">Marginal Tax Rate</th>
+                  <th class="num">Tax Refund Earned</th>
+                </tr>
+              </thead>
+              <tbody id="waterfallTableBody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. HBP 15-YEAR REPAYMENT PREVIEW & CRA COMPLIANCE CHECKLIST -->
+        <section class="card" aria-label="HBP Repayment Schedule and CRA Rules">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--slate-800);"></span>
+              HBP 15-Year Repayment Preview &amp; CRA First-Time Buyer Checklist
+            </h3>
+            <span id="hbpRepayStartBadge" class="field-pill indigo mono">5-Yr Grace Period (Starts 2031)</span>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:1rem;">
+            <!-- HBP Repayment Summary Bar -->
+            <div style="background: var(--indigo-50); border: 1px solid #c7d2fe; border-radius: 12px; padding: 0.85rem 1rem; display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; align-items:center;">
+              <div>
+                <div style="font-size:0.76rem; font-weight:800; color: var(--indigo-700); text-transform:uppercase;">Combined Home Buyers' Plan (HBP) Repayment Obligation</div>
+                <div id="hbpRepaySummaryText" style="font-size:0.8rem; color: var(--slate-700); margin-top:0.2rem;">
+                  Total HBP Withdrawal: <strong>$68,000</strong> ($47,000 Partner A + $21,000 Partner B). Under temporary CRA relief for withdrawals between Jan 1, 2022 and Dec 31, 2025, repayments began in year 5; for 2026+ standard rules apply unless extended (check latest CRA HBP schedule).
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div id="hbpAnnualRepayHero" class="mono text-indigo" style="font-size:1.25rem; font-weight:800;">$4,533 / yr</div>
+                <div id="hbpMonthlyRepaySub" class="mono" style="font-size:0.73rem; color: var(--slate-600);">($378 / mo across 15 yrs)</div>
+              </div>
+            </div>
+
+            <!-- 4 CRA Compliance Cards -->
+            <div class="compliance-grid">
+              <div class="rule-card">
+                <strong>1. December 31 FHSA Contribution Deadline</strong>
+                Unlike RRSPs (which give you the first 60 days of the following year), FHSA contributions <strong>must be made by December 31</strong> to deduct on that year's tax return. Unused room carries forward only <em>after</em> you open your first FHSA (max $8,000 carryforward).
+              </div>
+              <div class="rule-card">
+                <strong>2. CRA 90-Day RRSP Holding Rule for HBP</strong>
+                Contributions made to an RRSP must remain in the account for at least <strong>90 days</strong> before being withdrawn under the Home Buyers' Plan ($60,000 limit per partner), or the tax deduction is disallowed. FHSA contributions have <strong>no</strong> 90-day holding rule.
+              </div>
+              <div class="rule-card">
+                <strong>3. Spousal FHSA vs. Spousal RRSP Attribution Rules</strong>
+                You cannot contribute directly to your partner's FHSA, <em>however</em>, CRA explicitly allows gifting cash to your partner to contribute to their own FHSA with <strong>no spousal attribution rules</strong>. By contrast, contributing to a Spousal RRSP triggers a 3-calendar-year attribution rule upon HBP/non-HBP withdrawal.
+              </div>
+              <div class="rule-card">
+                <strong>4. Qualifying First-Time Buyer &amp; Cohabitation Rule</strong>
+                Neither partner may have lived in a qualifying home owned by themselves or their current spouse/common-law partner in the current calendar year or the preceding <strong>4 calendar years</strong>. Both FHSA and HBP can be combined on the same qualifying home purchase!
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399;"></span>
+    <span id="toastText">Plan copied to clipboard</span>
+  </div>
+
+  <!-- ==========================================================================
+       2025-2027 CANADIAN TAX ENGINE & MARGINAL BRACKET OPTIMIZER
+       ========================================================================== -->
+  <script>
+    /**
+     * 1. FEDERAL TAX BRACKETS & BPA (2025, 2026, 2027)
+     */
+    const FED_PARAMS = {
+      2025: {
+        bpaMax: 16129, bpaMin: 14538,
+        brackets: [
+          { upTo: 57375, rate: 0.145 },
+          { upTo: 114750, rate: 0.205 },
+          { upTo: 177882, rate: 0.26 },
+          { upTo: 253414, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2026: {
+        bpaMax: 16452, bpaMin: 14829,
+        brackets: [
+          { upTo: 58523, rate: 0.14 },
+          { upTo: 117045, rate: 0.205 },
+          { upTo: 181440, rate: 0.26 },
+          { upTo: 258482, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2027: {
+        bpaMax: 16880, bpaMin: 15215,
+        brackets: [
+          { upTo: 60044, rate: 0.14 },
+          { upTo: 120088, rate: 0.205 },
+          { upTo: 186157, rate: 0.26 },
+          { upTo: 265203, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      }
+    };
+
+    /**
+     * 2. ALL 13 PROVINCES & TERRITORIES (2026 Base + Surtaxes & Quebec Abatement)
+     */
+    const PROVINCES = {
+      ON: {
+        name: 'Ontario',
+        bpa2026: 12989,
+        brackets2026: [
+          { upTo: 53891, rate: 0.0505 },
+          { upTo: 107785, rate: 0.0915 },
+          { upTo: 150000, rate: 0.1116 },
+          { upTo: 220000, rate: 0.1216 },
+          { upTo: Infinity, rate: 0.1316 }
+        ],
+        calcSurtax: (basicTax, scale) => {
+          const t1 = 5818 * scale;
+          const t2 = 7446 * scale;
+          let surtax = 0;
+          if (basicTax > t1) surtax += 0.20 * (basicTax - t1);
+          if (basicTax > t2) surtax += 0.36 * (basicTax - t2);
+          return surtax;
+        }
+      },
+      AB: {
+        name: 'Alberta',
+        bpa2026: 22323,
+        brackets2026: [
+          { upTo: 60000, rate: 0.08 },
+          { upTo: 151234, rate: 0.10 },
+          { upTo: 181481, rate: 0.12 },
+          { upTo: 241974, rate: 0.13 },
+          { upTo: 362961, rate: 0.14 },
+          { upTo: Infinity, rate: 0.15 }
+        ]
+      },
+      BC: {
+        name: 'British Columbia',
+        bpa2026: 13216,
+        brackets2026: [
+          { upTo: 49279, rate: 0.0506 },
+          { upTo: 98560, rate: 0.077 },
+          { upTo: 113158, rate: 0.105 },
+          { upTo: 137407, rate: 0.1229 },
+          { upTo: 186306, rate: 0.147 },
+          { upTo: 259829, rate: 0.168 },
+          { upTo: Infinity, rate: 0.205 }
+        ]
+      },
+      MB: {
+        name: 'Manitoba',
+        bpa2026: 16206,
+        brackets2026: [
+          { upTo: 47564, rate: 0.108 },
+          { upTo: 101200, rate: 0.1275 },
+          { upTo: Infinity, rate: 0.174 }
+        ]
+      },
+      NB: {
+        name: 'New Brunswick',
+        bpa2026: 13664,
+        brackets2026: [
+          { upTo: 51306, rate: 0.094 },
+          { upTo: 102614, rate: 0.14 },
+          { upTo: 190060, rate: 0.16 },
+          { upTo: Infinity, rate: 0.195 }
+        ]
+      },
+      NL: {
+        name: 'Newfoundland & Labrador',
+        bpa2026: 11188,
+        brackets2026: [
+          { upTo: 44192, rate: 0.087 },
+          { upTo: 88382, rate: 0.145 },
+          { upTo: 157792, rate: 0.158 },
+          { upTo: 220910, rate: 0.178 },
+          { upTo: 282214, rate: 0.198 },
+          { upTo: 564429, rate: 0.208 },
+          { upTo: 1128858, rate: 0.213 },
+          { upTo: Infinity, rate: 0.218 }
+        ]
+      },
+      NT: {
+        name: 'Northwest Territories',
+        bpa2026: 17842,
+        brackets2026: [
+          { upTo: 51964, rate: 0.059 },
+          { upTo: 103930, rate: 0.086 },
+          { upTo: 168967, rate: 0.122 },
+          { upTo: Infinity, rate: 0.1405 }
+        ]
+      },
+      NS: {
+        name: 'Nova Scotia',
+        bpa2026: 11932,
+        brackets2026: [
+          { upTo: 30995, rate: 0.0879 },
+          { upTo: 61991, rate: 0.1495 },
+          { upTo: 97417, rate: 0.1667 },
+          { upTo: 157124, rate: 0.175 },
+          { upTo: Infinity, rate: 0.21 }
+        ]
+      },
+      NU: {
+        name: 'Nunavut',
+        bpa2026: 19274,
+        brackets2026: [
+          { upTo: 54707, rate: 0.04 },
+          { upTo: 109413, rate: 0.07 },
+          { upTo: 177881, rate: 0.09 },
+          { upTo: Infinity, rate: 0.115 }
+        ]
+      },
+      PE: {
+        name: 'Prince Edward Island',
+        bpa2026: 14650,
+        brackets2026: [
+          { upTo: 33328, rate: 0.095 },
+          { upTo: 64656, rate: 0.1347 },
+          { upTo: 105000, rate: 0.166 },
+          { upTo: 140000, rate: 0.1762 },
+          { upTo: Infinity, rate: 0.19 }
+        ],
+        calcSurtax: (basicTax, scale) => {
+          const t = 12500 * scale;
+          return basicTax > t ? 0.10 * (basicTax - t) : 0;
+        }
+      },
+      QC: {
+        name: 'Quebec',
+        isQuebec: true,
+        bpa2026: 18952,
+        brackets2026: [
+          { upTo: 54345, rate: 0.14 },
+          { upTo: 108680, rate: 0.19 },
+          { upTo: 132245, rate: 0.24 },
+          { upTo: Infinity, rate: 0.2575 }
+        ]
+      },
+      SK: {
+        name: 'Saskatchewan',
+        bpa2026: 19491,
+        brackets2026: [
+          { upTo: 53463, rate: 0.105 },
+          { upTo: 152750, rate: 0.125 },
+          { upTo: Infinity, rate: 0.145 }
+        ]
+      },
+      YT: {
+        name: 'Yukon',
+        bpa2026: 16452,
+        brackets2026: [
+          { upTo: 58523, rate: 0.064 },
+          { upTo: 117045, rate: 0.09 },
+          { upTo: 181440, rate: 0.109 },
+          { upTo: 500000, rate: 0.128 },
+          { upTo: Infinity, rate: 0.15 }
+        ]
+      }
+    };
+
+    const HBP_PER_PERSON_LIMIT = 60000;
+
+    function applyBrackets(income, brackets) {
+      if (income <= 0) return 0;
+      let tax = 0;
+      let prev = 0;
+      for (const b of brackets) {
+        if (income > prev) {
+          tax += (Math.min(income, b.upTo) - prev) * b.rate;
+          prev = b.upTo;
+        } else {
+          break;
+        }
+      }
+      return tax;
+    }
+
+    /**
+     * Compute Combined Federal + Provincial Income Tax on Taxable Income
+     */
+    function computePersonalTax(taxableIncome, provCode, year) {
+      const inc = Math.max(0, taxableIncome);
+      const fed = FED_PARAMS[year];
+      const prov = PROVINCES[provCode];
+      const scale = Math.pow(1.022, year - 2026);
+
+      // Federal tax
+      const bpaStart = fed.brackets[2].upTo;
+      const bpaEnd = fed.brackets[3].upTo;
+      let fedBpa = fed.bpaMax;
+      if (inc >= bpaEnd) fedBpa = fed.bpaMin;
+      else if (inc > bpaStart) {
+        fedBpa = fed.bpaMax - ((inc - bpaStart) / (bpaEnd - bpaStart)) * (fed.bpaMax - fed.bpaMin);
+      }
+
+      const grossFed = applyBrackets(inc, fed.brackets);
+      const fedCredit = fedBpa * fed.brackets[0].rate;
+      let netFed = Math.max(0, grossFed - fedCredit);
+      if (prov.isQuebec) {
+        netFed *= (1 - 0.165); // 16.5% Quebec abatement
+      }
+
+      // Provincial tax
+      const provBrackets = prov.brackets2026.map(b => ({
+        upTo: b.upTo === Infinity ? Infinity : Math.round(b.upTo * scale),
+        rate: b.rate
+      }));
+      const provBpa = Math.round(prov.bpa2026 * scale);
+      const grossProv = applyBrackets(inc, provBrackets);
+      const provCredit = provBpa * provBrackets[0].rate;
+      const basicProv = Math.max(0, grossProv - provCredit);
+      const surtax = typeof prov.calcSurtax === 'function' ? prov.calcSurtax(basicProv, scale) : 0;
+      const netProv = basicProv + surtax;
+
+      return netFed + netProv;
+    }
+
+    /**
+     * Get Instantaneous Marginal Combined Tax Rate at a Given Taxable Income
+     */
+    function getMarginalRateAt(taxableIncome, provCode, year) {
+      if (taxableIncome <= 100) return 0;
+      const delta = Math.min(100, taxableIncome);
+      const tHigh = computePersonalTax(taxableIncome, provCode, year);
+      const tLow = computePersonalTax(taxableIncome - delta, provCode, year);
+      return (tHigh - tLow) / delta;
+    }
+
+    /**
+     * Get All Combined Federal + Provincial Bracket Thresholds (Sorted Descending)
+     */
+    function getCombinedThresholds(provCode, year) {
+      const fed = FED_PARAMS[year];
+      const prov = PROVINCES[provCode];
+      const scale = Math.pow(1.022, year - 2026);
+      const set = new Set([0]);
+      fed.brackets.forEach(b => { if (b.upTo !== Infinity) set.add(b.upTo); });
+      prov.brackets2026.forEach(b => { if (b.upTo !== Infinity) set.add(Math.round(b.upTo * scale)); });
+      if (provCode === 'ON') {
+        // Approximate taxable income thresholds where Ontario 20% and 36% surtaxes kick in
+        set.add(Math.round(92000 * scale));
+        set.add(Math.round(112000 * scale));
+      }
+      return Array.from(set).sort((a, b) => b - a);
+    }
+
+    /**
+     * Greedy Dollar-by-Dollar Marginal Bracket Step-Down Solver
+     * Allocates `cashPool` across Partner A and Partner B for a specific account tier
+     * ('FHSA' or 'RRSP'), always routing dollars to whichever partner currently sits
+     * in the higher combined marginal tax bracket until hitting a bracket threshold or cap.
+     */
+    function allocateTierGreedy({
+      cashAvailable,
+      paBaseTaxable,
+      pbBaseTaxable,
+      paCap,
+      pbCap,
+      provCode,
+      year,
+      accountType,
+      paName,
+      pbName
+    }) {
+      let remCash = Math.max(0, cashAvailable);
+      let paUsed = 0;
+      let pbUsed = 0;
+      const thresholds = getCombinedThresholds(provCode, year);
+      const steps = [];
+
+      const nextThresholdBelow = (inc) => {
+        for (const t of thresholds) {
+          if (t < inc - 1) return t;
+        }
+        return 0;
+      };
+
+      let guard = 0;
+      while (remCash > 0.5 && (paUsed < paCap - 0.5 || pbUsed < pbCap - 0.5) && guard < 60) {
+        guard++;
+        const paCurInc = Math.max(0, paBaseTaxable - paUsed);
+        const pbCurInc = Math.max(0, pbBaseTaxable - pbUsed);
+
+        const paRemCap = Math.max(0, paCap - paUsed);
+        const pbRemCap = Math.max(0, pbCap - pbUsed);
+
+        const paRate = paRemCap > 0.5 ? getMarginalRateAt(paCurInc, provCode, year) : -1;
+        const pbRate = pbRemCap > 0.5 ? getMarginalRateAt(pbCurInc, provCode, year) : -1;
+
+        if (paRate <= 0 && pbRate <= 0) break;
+
+        if (paRate >= pbRate) {
+          const targetInc = nextThresholdBelow(paCurInc);
+          const sliceToThreshold = Math.max(1, paCurInc - targetInc);
+          const alloc = Math.min(remCash, paRemCap, sliceToThreshold);
+          const taxBefore = computePersonalTax(paCurInc, provCode, year);
+          const taxAfter = computePersonalTax(paCurInc - alloc, provCode, year);
+          const refund = Math.max(0, taxBefore - taxAfter);
+
+          paUsed += alloc;
+          remCash -= alloc;
+
+          steps.push({
+            partner: paName,
+            partnerKey: 'A',
+            account: accountType,
+            amount: alloc,
+            fromInc: paCurInc,
+            toInc: paCurInc - alloc,
+            effRate: alloc > 0 ? (refund / alloc) * 100 : 0,
+            refund
+          });
+        } else {
+          const targetInc = nextThresholdBelow(pbCurInc);
+          const sliceToThreshold = Math.max(1, pbCurInc - targetInc);
+          const alloc = Math.min(remCash, pbRemCap, sliceToThreshold);
+          const taxBefore = computePersonalTax(pbCurInc, provCode, year);
+          const taxAfter = computePersonalTax(pbCurInc - alloc, provCode, year);
+          const refund = Math.max(0, taxBefore - taxAfter);
+
+          pbUsed += alloc;
+          remCash -= alloc;
+
+          steps.push({
+            partner: pbName,
+            partnerKey: 'B',
+            account: accountType,
+            amount: alloc,
+            fromInc: pbCurInc,
+            toInc: pbCurInc - alloc,
+            effRate: alloc > 0 ? (refund / alloc) * 100 : 0,
+            refund
+          });
+        }
+      }
+
+      // Merge contiguous waterfall steps for the same partner & account
+      const mergedSteps = [];
+      for (const s of steps) {
+        const last = mergedSteps[mergedSteps.length - 1];
+        if (last && last.partnerKey === s.partnerKey && last.account === s.account && Math.abs(last.effRate - s.effRate) < 0.05) {
+          last.amount += s.amount;
+          last.toInc = s.toInc;
+          last.refund += s.refund;
+        } else {
+          mergedSteps.push({ ...s });
+        }
+      }
+
+      return {
+        paUsed,
+        pbUsed,
+        remCash,
+        steps: mergedSteps
+      };
+    }
+
+    /**
+     * Master Optimizer & Evaluator
+     */
+    function solveCouplePlan(st) {
+      const paHbpHeadroom = Math.max(0, HBP_PER_PERSON_LIMIT - st.paExistingRrsp);
+      const pbHbpHeadroom = Math.max(0, HBP_PER_PERSON_LIMIT - st.pbExistingRrsp);
+
+      // Maximum HBP-eligible new RRSP contribution per partner (0 if closing within 90 days)
+      const paMaxRrspForHome = st.hbpEligible ? Math.min(st.paRrspRoom, paHbpHeadroom) : 0;
+      const pbMaxRrspForHome = st.hbpEligible ? Math.min(st.pbRrspRoom, pbHbpHeadroom) : 0;
+
+      const paMaxFhsa = Math.max(0, st.paFhsaRoom);
+      const pbMaxFhsa = Math.max(0, st.pbFhsaRoom);
+
+      // Step 1: Always solve the Optimal Plan first (for Auto mode & Delta comparison)
+      const fhsaPass = allocateTierGreedy({
+        cashAvailable: st.downPayment,
+        paBaseTaxable: st.paIncome,
+        pbBaseTaxable: st.pbIncome,
+        paCap: paMaxFhsa,
+        pbCap: pbMaxFhsa,
+        provCode: st.province,
+        year: st.year,
+        accountType: 'FHSA',
+        paName: st.paName,
+        pbName: st.pbName
+      });
+
+      const rrspPass = allocateTierGreedy({
+        cashAvailable: fhsaPass.remCash,
+        paBaseTaxable: Math.max(0, st.paIncome - fhsaPass.paUsed),
+        pbBaseTaxable: Math.max(0, st.pbIncome - fhsaPass.pbUsed),
+        paCap: paMaxRrspForHome,
+        pbCap: pbMaxRrspForHome,
+        provCode: st.province,
+        year: st.year,
+        accountType: 'RRSP (HBP)',
+        paName: st.paName,
+        pbName: st.pbName
+      });
+
+      const optAlloc = {
+        paFhsa: fhsaPass.paUsed,
+        pbFhsa: fhsaPass.pbUsed,
+        paRrsp: rrspPass.paUsed,
+        pbRrsp: rrspPass.pbUsed
+      };
+
+      const evaluateAlloc = (alloc) => {
+        const paTaxBefore = computePersonalTax(st.paIncome, st.province, st.year);
+        const paTaxAfter = computePersonalTax(st.paIncome - alloc.paFhsa - alloc.paRrsp, st.province, st.year);
+        const paRefund = Math.max(0, paTaxBefore - paTaxAfter);
+
+        const pbTaxBefore = computePersonalTax(st.pbIncome, st.province, st.year);
+        const pbTaxAfter = computePersonalTax(st.pbIncome - alloc.pbFhsa - alloc.pbRrsp, st.province, st.year);
+        const pbRefund = Math.max(0, pbTaxBefore - pbTaxAfter);
+
+        const totalNewContrib = alloc.paFhsa + alloc.pbFhsa + alloc.paRrsp + alloc.pbRrsp;
+        const totalRefund = paRefund + pbRefund;
+        const unallocatedCash = Math.max(0, st.downPayment - totalNewContrib);
+
+        // Total HBP withdrawal per partner (existing RRSP up to $60k + new HBP-eligible RRSP)
+        const paExistingHbpUsable = st.hbpEligible ? Math.min(st.paExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+        const pbExistingHbpUsable = st.hbpEligible ? Math.min(st.pbExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+
+        const paTotalHbp = Math.min(HBP_PER_PERSON_LIMIT, paExistingHbpUsable + alloc.paRrsp);
+        const pbTotalHbp = Math.min(HBP_PER_PERSON_LIMIT, pbExistingHbpUsable + alloc.pbRrsp);
+        const combinedHbp = paTotalHbp + pbTotalHbp;
+        const combinedFhsa = alloc.paFhsa + alloc.pbFhsa;
+
+        // Total Home-Buying Power = Liquid Down Payment Cash + Existing Usable HBP RRSP + Tax Refund Generated
+        const totalBuyingPower = st.downPayment + paExistingHbpUsable + pbExistingHbpUsable + totalRefund;
+
+        return {
+          ...alloc,
+          paRefund,
+          pbRefund,
+          totalRefund,
+          totalNewContrib,
+          unallocatedCash,
+          paTotalHbp,
+          pbTotalHbp,
+          combinedHbp,
+          combinedFhsa,
+          totalBuyingPower,
+          annualHbpRepay: combinedHbp / 15
+        };
+      };
+
+      const optimalResult = evaluateAlloc(optAlloc);
+      const activeAlloc = st.mode === 'auto' ? optAlloc : {
+        paFhsa: Math.min(st.manualPaFhsa, paMaxFhsa),
+        pbFhsa: Math.min(st.manualPbFhsa, pbMaxFhsa),
+        paRrsp: Math.min(st.manualPaRrsp, paMaxRrspForHome),
+        pbRrsp: Math.min(st.manualPbRrsp, pbMaxRrspForHome)
+      };
+      const activeResult = evaluateAlloc(activeAlloc);
+
+      // Build waterfall list for active mode
+      let waterfallSteps = [];
+      if (st.mode === 'auto') {
+        waterfallSteps = [...fhsaPass.steps, ...rrspPass.steps];
+      } else {
+        // Compute direct bracket steps for manual allocations
+        const mPaFhsa = allocateTierGreedy({
+          cashAvailable: activeAlloc.paFhsa, paBaseTaxable: st.paIncome, pbBaseTaxable: 0,
+          paCap: activeAlloc.paFhsa, pbCap: 0, provCode: st.province, year: st.year,
+          accountType: 'FHSA (Manual)', paName: st.paName, pbName: st.pbName
+        }).steps;
+        const mPbFhsa = allocateTierGreedy({
+          cashAvailable: activeAlloc.pbFhsa, paBaseTaxable: 0, pbBaseTaxable: st.pbIncome,
+          paCap: 0, pbCap: activeAlloc.pbFhsa, provCode: st.province, year: st.year,
+          accountType: 'FHSA (Manual)', paName: st.paName, pbName: st.pbName
+        }).steps;
+        const mPaRrsp = allocateTierGreedy({
+          cashAvailable: activeAlloc.paRrsp, paBaseTaxable: Math.max(0, st.paIncome - activeAlloc.paFhsa), pbBaseTaxable: 0,
+          paCap: activeAlloc.paRrsp, pbCap: 0, provCode: st.province, year: st.year,
+          accountType: 'RRSP (Manual)', paName: st.paName, pbName: st.pbName
+        }).steps;
+        const mPbRrsp = allocateTierGreedy({
+          cashAvailable: activeAlloc.pbRrsp, paBaseTaxable: 0, pbBaseTaxable: Math.max(0, st.pbIncome - activeAlloc.pbFhsa),
+          paCap: 0, pbCap: activeAlloc.pbRrsp, provCode: st.province, year: st.year,
+          accountType: 'RRSP (Manual)', paName: st.paName, pbName: st.pbName
+        }).steps;
+        waterfallSteps = [...mPaFhsa, ...mPbFhsa, ...mPaRrsp, ...mPbRrsp];
+      }
+
+      return {
+        paHbpHeadroom,
+        pbHbpHeadroom,
+        paMaxFhsa,
+        pbMaxFhsa,
+        paMaxRrspForHome,
+        pbMaxRrspForHome,
+        optimalResult,
+        activeResult,
+        waterfallSteps
+      };
+    }
+
+    /**
+     * ==========================================================================
+     * UI STATE, SVG CHART RENDERING & DOM UPDATES
+     * ==========================================================================
+     */
+    const state = {
+      province: 'ON',
+      year: 2026,
+      mode: 'auto', // 'auto' or 'manual'
+      hbpEligible: true, // true = 90+ days, false = <90 days
+      downPayment: 65000,
+      paName: 'Partner A',
+      paIncome: 135000,
+      paFhsaRoom: 8000,
+      paRrspRoom: 32000,
+      paExistingRrsp: 15000,
+      pbName: 'Partner B',
+      pbIncome: 72000,
+      pbFhsaRoom: 8000,
+      pbRrspRoom: 22000,
+      pbExistingRrsp: 8000,
+      manualPaFhsa: 8000,
+      manualPbFhsa: 8000,
+      manualPaRrsp: 32000,
+      manualPbRrsp: 13000
+    };
+
+    const fmtCAD = (val, showSign = false) => {
+      const r = Math.round(val);
+      const str = '$' + Math.abs(r).toLocaleString('en-CA');
+      if (r < 0) return '-' + str;
+      if (showSign && r > 0) return '+' + str;
+      return str;
+    };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    /**
+     * Render Stacked Bar SVG Comparing Partner A, Partner B & Combined Couple Down Payment Boost
+     */
+    function renderComparisonSvg(res) {
+      const svg = document.getElementById('comparisonSvg');
+      const paExisting = state.hbpEligible ? Math.min(state.paExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+      const pbExisting = state.hbpEligible ? Math.min(state.pbExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+
+      const bars = [
+        {
+          label: state.paName,
+          sublabel: 'Individual Pool',
+          fhsa: res.paFhsa,
+          rrsp: res.paRrsp,
+          existing: paExisting,
+          refund: res.paRefund
+        },
+        {
+          label: state.pbName,
+          sublabel: 'Individual Pool',
+          fhsa: res.pbFhsa,
+          rrsp: res.pbRrsp,
+          existing: pbExisting,
+          refund: res.pbRefund
+        },
+        {
+          label: 'Combined Couple',
+          sublabel: 'Total Tax-Advantaged Boost',
+          fhsa: res.combinedFhsa,
+          rrsp: res.paRrsp + res.pbRrsp,
+          existing: paExisting + pbExisting,
+          refund: res.totalRefund
+        }
+      ];
+
+      const totals = bars.map(b => b.fhsa + b.rrsp + b.existing + b.refund);
+      const maxVal = Math.max(20000, ...totals) * 1.18;
+
+      const width = 780;
+      const height = 265;
+      const padL = 68;
+      const padR = 24;
+      const padT = 26;
+      const padB = 48;
+      const plotW = width - padL - padR;
+      const plotH = height - padT - padB;
+
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const val = frac * maxVal;
+        const y = padT + plotH - frac * plotH;
+        const lbl = val >= 1000 ? `$${Math.round(val / 1000)}k` : `$${Math.round(val)}`;
+        gridHtml += `
+          <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '4 3'}" />
+          <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">${lbl}</text>
+        `;
+      }
+
+      const colW = plotW / bars.length;
+      const barW = 84;
+      let barsHtml = '';
+
+      bars.forEach((b, idx) => {
+        const cx = padL + colW * idx + colW / 2;
+        const x = cx - barW / 2;
+        const total = b.fhsa + b.rrsp + b.existing + b.refund;
+
+        const segments = [
+          { val: b.fhsa, color: '#10b981', name: 'FHSA' },
+          { val: b.rrsp, color: '#0284c7', name: 'New RRSP' },
+          { val: b.existing, color: '#64748b', name: 'Existing RRSP' },
+          { val: b.refund, color: '#4f46e5', name: 'Tax Refund' }
+        ];
+
+        let curY = padT + plotH;
+        let segSvg = '';
+        segments.forEach(s => {
+          if (s.val <= 0) return;
+          const h = Math.max(2, (s.val / maxVal) * plotH);
+          curY -= h;
+          segSvg += `
+            <rect x="${x}" y="${curY}" width="${barW}" height="${h}" fill="${s.color}" stroke="#ffffff" stroke-width="1">
+              <title>${b.label} — ${s.name}: ${fmtCAD(s.val)}</title>
+            </rect>
+          `;
+        });
+
+        barsHtml += `
+          <g>
+            ${segSvg}
+            <text x="${cx}" y="${curY - 7}" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800">
+              ${fmtCAD(total)}
+            </text>
+            <text x="${cx}" y="${padT + plotH + 20}" text-anchor="middle" fill="#1e293b" font-family="Inter, sans-serif" font-size="12" font-weight="800">
+              ${b.label}
+            </text>
+            <text x="${cx}" y="${padT + plotH + 35}" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="10.5" font-weight="600">
+              ${b.sublabel}
+            </text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = gridHtml + barsHtml;
+    }
+
+    /**
+     * Render Marginal Bracket Step-Down Waterfall Table
+     */
+    function renderWaterfallTable(steps, totalRefund, totalContrib) {
+      const tbody = document.getElementById('waterfallTableBody');
+      if (!steps || steps.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align:center; padding: 1.25rem; color: var(--slate-500);">
+              No contributions allocated yet. Increase Down Payment Savings or Available Room to view the marginal bracket step-down waterfall.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const rowsHtml = steps.map((s, idx) => {
+        const isFhsa = s.account.startsWith('FHSA');
+        return `
+          <tr>
+            <td class="mono" style="font-weight:700; color: var(--slate-500);">#${idx + 1}</td>
+            <td>
+              <strong style="color: var(--slate-900);">${s.partner}</strong>
+              <span class="step-badge ${isFhsa ? 'step-fhsa' : 'step-rrsp'}" style="margin-left:0.4rem;">${s.account}</span>
+            </td>
+            <td class="num mono" style="font-weight:700;">${fmtCAD(s.amount)}</td>
+            <td class="num mono" style="font-size:0.75rem; color: var(--slate-500);">${fmtCAD(s.fromInc)} → ${fmtCAD(s.toInc)}</td>
+            <td class="num mono" style="font-weight:700; color: var(--indigo-700);">${s.effRate.toFixed(2)}%</td>
+            <td class="num mono text-emerald" style="font-weight:800;">+${fmtCAD(s.refund)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const avgShield = totalContrib > 0 ? (totalRefund / totalContrib) * 100 : 0;
+      const footerHtml = `
+        <tr style="background: var(--emerald-50); font-weight: 800; border-top: 2px solid #6ee7b7;">
+          <td colspan="2" style="color: var(--emerald-800);">Total Optimal Allocation &amp; Combined Refund</td>
+          <td class="num mono" style="color: var(--slate-900);">${fmtCAD(totalContrib)}</td>
+          <td class="num"></td>
+          <td class="num mono text-indigo">${avgShield.toFixed(2)}% Avg</td>
+          <td class="num mono text-emerald">+${fmtCAD(totalRefund)}</td>
+        </tr>
+      `;
+
+      tbody.innerHTML = rowsHtml + footerHtml;
+    }
+
+    /**
+     * Master Dashboard Update
+     */
+    let latestPlan = null;
+
+    function updateDashboard() {
+      const plan = solveCouplePlan(state);
+      latestPlan = plan;
+      const res = plan.activeResult;
+      const opt = plan.optimalResult;
+
+      // Update editable partner name labels everywhere
+      document.querySelectorAll('.pa-name-lbl').forEach(el => { el.textContent = state.paName || 'Partner A'; });
+      document.querySelectorAll('.pb-name-lbl').forEach(el => { el.textContent = state.pbName || 'Partner B'; });
+
+      // Update marginal rate badges & HBP headroom badges
+      const paMarg = getMarginalRateAt(state.paIncome, state.province, state.year) * 100;
+      const pbMarg = getMarginalRateAt(state.pbIncome, state.province, state.year) * 100;
+      document.getElementById('paMarginalBadge').textContent = `Marginal: ${paMarg.toFixed(2)}%`;
+      document.getElementById('pbMarginalBadge').textContent = `Marginal: ${pbMarg.toFixed(2)}%`;
+
+      document.getElementById('paHbpHeadroomBadge').textContent = `HBP Cap Left: ${fmtCAD(plan.paHbpHeadroom)}`;
+      document.getElementById('pbHbpHeadroomBadge').textContent = `HBP Cap Left: ${fmtCAD(plan.pbHbpHeadroom)}`;
+
+      // Timeline alert box
+      const alertBox = document.getElementById('timelineAlertBox');
+      if (state.hbpEligible) {
+        alertBox.className = 'timeline-alert eligible';
+        alertBox.innerHTML = `<strong>HBP + FHSA Eligible:</strong> New RRSP contributions have 90+ days to season before withdrawal under the Home Buyers' Plan ($60,000/partner limit).`;
+      } else {
+        alertBox.className = 'timeline-alert restricted';
+        alertBox.innerHTML = `<strong>90-Day RRSP Rule Active:</strong> Because closing is within 90 days, <em>new</em> RRSP contributions cannot be withdrawn tax-free under the HBP. The optimizer routes funds exclusively to <strong>FHSA</strong> accounts (which have no 90-day holding period).`;
+      }
+
+      // Sync manual slider bounds & values
+      const manPaFhsaSl = document.getElementById('manPaFhsaSlider');
+      const manPbFhsaSl = document.getElementById('manPbFhsaSlider');
+      const manPaRrspSl = document.getElementById('manPaRrspSlider');
+      const manPbRrspSl = document.getElementById('manPbRrspSlider');
+
+      manPaFhsaSl.max = plan.paMaxFhsa;
+      manPbFhsaSl.max = plan.pbMaxFhsa;
+      manPaRrspSl.max = plan.paMaxRrspForHome;
+      manPbRrspSl.max = plan.pbMaxRrspForHome;
+
+      if (state.mode === 'auto') {
+        state.manualPaFhsa = opt.paFhsa;
+        state.manualPbFhsa = opt.pbFhsa;
+        state.manualPaRrsp = opt.paRrsp;
+        state.manualPbRrsp = opt.pbRrsp;
+      }
+
+      manPaFhsaSl.value = res.paFhsa;
+      manPbFhsaSl.value = res.pbFhsa;
+      manPaRrspSl.value = res.paRrsp;
+      manPbRrspSl.value = res.pbRrsp;
+
+      document.getElementById('manPaFhsaVal').textContent = fmtCAD(res.paFhsa);
+      document.getElementById('manPbFhsaVal').textContent = fmtCAD(res.pbFhsa);
+      document.getElementById('manPaRrspVal').textContent = fmtCAD(res.paRrsp);
+      document.getElementById('manPbRrspVal').textContent = fmtCAD(res.pbRrsp);
+
+      const refundDelta = res.totalRefund - opt.totalRefund;
+      document.getElementById('manualDeltaBadge').textContent =
+        `Delta vs. Optimal: ${fmtCAD(refundDelta, true)}`;
+      document.getElementById('manualCashStatus').textContent =
+        `Total Allocated: ${fmtCAD(res.totalNewContrib)} of ${fmtCAD(state.downPayment)} Available Down Payment Cash (${fmtCAD(res.unallocatedCash)} kept in liquid cash).`;
+
+      // Top 4 KPI Cards
+      const instantBoostPct = res.totalNewContrib > 0 ? (res.totalRefund / res.totalNewContrib) * 100 : 0;
+      document.getElementById('kpiTotalRefund').textContent = fmtCAD(res.totalRefund);
+      document.getElementById('kpiRefundSub').innerHTML = res.totalNewContrib > 0
+        ? `<strong>${instantBoostPct.toFixed(2)}%</strong> instant tax return on ${fmtCAD(res.totalNewContrib)} contributed`
+        : 'Add down payment cash & contribution room to generate tax refund';
+
+      const paExistingUsable = state.hbpEligible ? Math.min(state.paExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+      const pbExistingUsable = state.hbpEligible ? Math.min(state.pbExistingRrsp, HBP_PER_PERSON_LIMIT) : 0;
+      const totalExistingHbp = paExistingUsable + pbExistingUsable;
+
+      document.getElementById('kpiBuyingPower').textContent = fmtCAD(res.totalBuyingPower);
+      document.getElementById('kpiBuyingPowerSub').textContent =
+        `${fmtCAD(state.downPayment)} cash + ${fmtCAD(totalExistingHbp)} existing HBP + ${fmtCAD(res.totalRefund)} refund`;
+
+      document.getElementById('kpiFhsaTotal').textContent = fmtCAD(res.combinedFhsa);
+      document.getElementById('kpiFhsaSub').innerHTML =
+        `100% tax-free withdrawal • <strong>$0</strong> repayment required`;
+
+      const repayStartYear = state.year + 5;
+      document.getElementById('kpiHbpTotal').textContent = fmtCAD(res.combinedHbp);
+      document.getElementById('kpiHbpSub').innerHTML = res.combinedHbp > 0
+        ? `Repay <strong>${fmtCAD(res.annualHbpRepay)}/yr</strong> over 15 yrs (starts ${repayStartYear})`
+        : 'No HBP withdrawal scheduled ($0 repayment)';
+
+      // Partner Summary Cards
+      document.getElementById('unallocatedCashPill').textContent = `Unallocated Cash: ${fmtCAD(res.unallocatedCash)}`;
+      const paTotalNew = res.paFhsa + res.paRrsp;
+      const pbTotalNew = res.pbFhsa + res.pbRrsp;
+      const paShield = paTotalNew > 0 ? (res.paRefund / paTotalNew) * 100 : 0;
+      const pbShield = pbTotalNew > 0 ? (res.pbRefund / pbTotalNew) * 100 : 0;
+
+      document.getElementById('paEffectiveShieldBadge').textContent = `${paShield.toFixed(1)}% Avg Tax Shield`;
+      document.getElementById('paAllocFhsa').textContent = fmtCAD(res.paFhsa);
+      document.getElementById('paAllocRrsp').textContent = fmtCAD(res.paRrsp);
+      document.getElementById('paAllocTotal').textContent = fmtCAD(paTotalNew);
+      document.getElementById('paRefundVal').textContent = `+${fmtCAD(res.paRefund)}`;
+      document.getElementById('paTotalHbpVal').textContent = `${fmtCAD(res.paTotalHbp)} / $60,000`;
+
+      document.getElementById('pbEffectiveShieldBadge').textContent = `${pbShield.toFixed(1)}% Avg Tax Shield`;
+      document.getElementById('pbAllocFhsa').textContent = fmtCAD(res.pbFhsa);
+      document.getElementById('pbAllocRrsp').textContent = fmtCAD(res.pbRrsp);
+      document.getElementById('pbAllocTotal').textContent = fmtCAD(pbTotalNew);
+      document.getElementById('pbRefundVal').textContent = `+${fmtCAD(res.pbRefund)}`;
+      document.getElementById('pbTotalHbpVal').textContent = `${fmtCAD(res.pbTotalHbp)} / $60,000`;
+
+      // Chart, Waterfall & HBP Repayment Preview
+      const provObj = PROVINCES[state.province];
+      document.getElementById('jurisdictionTag').textContent = `${provObj.name} • ${state.year}`;
+      renderComparisonSvg(res);
+      renderWaterfallTable(plan.waterfallSteps, res.totalRefund, res.totalNewContrib);
+
+      document.getElementById('hbpRepayStartBadge').textContent = `5-Yr Grace Period (Starts ${repayStartYear})`;
+      document.getElementById('hbpAnnualRepayHero').textContent = `${fmtCAD(res.annualHbpRepay)} / yr`;
+      document.getElementById('hbpMonthlyRepaySub').textContent =
+        `(${fmtCAD(res.annualHbpRepay / 12)} / mo across 15 yrs)`;
+      document.getElementById('hbpRepaySummaryText').innerHTML =
+        `Total HBP Withdrawal: <strong>${fmtCAD(res.combinedHbp)}</strong> (${fmtCAD(res.paTotalHbp)} ${state.paName} + ${fmtCAD(res.pbTotalHbp)} ${state.pbName}). Under CRA's extended 5-year grace period, 1/15th annual repayments begin in <strong>${repayStartYear}</strong> and run through <strong>${repayStartYear + 14}</strong>.`;
+    }
+
+    /**
+     * Bind Inputs & Sliders
+     */
+    function bindPair(inId, slId, key) {
+      const inEl = document.getElementById(inId);
+      const slEl = document.getElementById(slId);
+      inEl.addEventListener('input', () => {
+        const val = Math.max(0, parseFloat(inEl.value) || 0);
+        state[key] = val;
+        slEl.value = Math.min(parseFloat(slEl.max), val);
+        updateDashboard();
+      });
+      slEl.addEventListener('input', () => {
+        const val = parseFloat(slEl.value) || 0;
+        state[key] = val;
+        inEl.value = val;
+        updateDashboard();
+      });
+    }
+
+    function syncInputsFromState() {
+      const map = [
+        ['downPaymentInput', 'downPaymentSlider', 'downPayment'],
+        ['paIncomeInput', 'paIncomeSlider', 'paIncome'],
+        ['paFhsaRoomInput', 'paFhsaRoomSlider', 'paFhsaRoom'],
+        ['paRrspRoomInput', 'paRrspRoomSlider', 'paRrspRoom'],
+        ['pbIncomeInput', 'pbIncomeSlider', 'pbIncome'],
+        ['pbFhsaRoomInput', 'pbFhsaRoomSlider', 'pbFhsaRoom'],
+        ['pbRrspRoomInput', 'pbRrspRoomSlider', 'pbRrspRoom']
+      ];
+      map.forEach(([inId, slId, key]) => {
+        const inEl = document.getElementById(inId);
+        const slEl = document.getElementById(slId);
+        inEl.value = state[key];
+        slEl.value = Math.min(parseFloat(slEl.max), state[key]);
+      });
+      document.getElementById('paExistingRrspInput').value = state.paExistingRrsp;
+      document.getElementById('pbExistingRrspInput').value = state.pbExistingRrsp;
+      document.getElementById('timeline90PlusBtn').classList.toggle('active', state.hbpEligible);
+      document.getElementById('timelineUnder90Btn').classList.toggle('active-sky', !state.hbpEligible);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindPair('downPaymentInput', 'downPaymentSlider', 'downPayment');
+      bindPair('paIncomeInput', 'paIncomeSlider', 'paIncome');
+      bindPair('paFhsaRoomInput', 'paFhsaRoomSlider', 'paFhsaRoom');
+      bindPair('paRrspRoomInput', 'paRrspRoomSlider', 'paRrspRoom');
+      bindPair('pbIncomeInput', 'pbIncomeSlider', 'pbIncome');
+      bindPair('pbFhsaRoomInput', 'pbFhsaRoomSlider', 'pbFhsaRoom');
+      bindPair('pbRrspRoomInput', 'pbRrspRoomSlider', 'pbRrspRoom');
+
+      document.getElementById('paExistingRrspInput').addEventListener('input', (e) => {
+        state.paExistingRrsp = Math.max(0, parseFloat(e.target.value) || 0);
+        updateDashboard();
+      });
+
+      document.getElementById('pbExistingRrspInput').addEventListener('input', (e) => {
+        state.pbExistingRrsp = Math.max(0, parseFloat(e.target.value) || 0);
+        updateDashboard();
+      });
+
+      document.getElementById('paNameInput' in document ? 'paNameInput' : 'partnerANameInput').addEventListener('input', (e) => {
+        state.paName = e.target.value.trim() || 'Partner A';
+        updateDashboard();
+      });
+
+      document.getElementById('partnerBNameInput').addEventListener('input', (e) => {
+        state.pbName = e.target.value.trim() || 'Partner B';
+        updateDashboard();
+      });
+
+      document.getElementById('provinceSelect').addEventListener('change', (e) => {
+        state.province = e.target.value;
+        updateDashboard();
+      });
+
+      document.getElementById('yearSelect').addEventListener('change', (e) => {
+        state.year = parseInt(e.target.value, 10);
+        updateDashboard();
+      });
+
+      // Home Purchase Timeline Toggle
+      document.getElementById('timeline90PlusBtn').addEventListener('click', () => {
+        state.hbpEligible = true;
+        document.getElementById('timeline90PlusBtn').classList.add('active');
+        document.getElementById('timelineUnder90Btn').classList.remove('active-sky');
+        updateDashboard();
+      });
+
+      document.getElementById('timelineUnder90Btn').addEventListener('click', () => {
+        state.hbpEligible = false;
+        document.getElementById('timelineUnder90Btn').classList.add('active-sky');
+        document.getElementById('timeline90PlusBtn').classList.remove('active');
+        updateDashboard();
+      });
+
+      // Auto vs Manual Mode Toggle
+      document.getElementById('modeAutoBtn').addEventListener('click', () => {
+        state.mode = 'auto';
+        document.getElementById('modeAutoBtn').classList.add('active');
+        document.getElementById('modeManualBtn').classList.remove('active');
+        document.getElementById('manualPanel').classList.remove('show');
+        updateDashboard();
+      });
+
+      document.getElementById('modeManualBtn').addEventListener('click', () => {
+        state.mode = 'manual';
+        document.getElementById('modeManualBtn').classList.add('active');
+        document.getElementById('modeAutoBtn').classList.remove('active');
+        document.getElementById('manualPanel').classList.add('show');
+        updateDashboard();
+      });
+
+      document.getElementById('snapToOptimalBtn').addEventListener('click', () => {
+        if (!latestPlan) return;
+        const opt = latestPlan.optimalResult;
+        state.manualPaFhsa = opt.paFhsa;
+        state.manualPbFhsa = opt.pbFhsa;
+        state.manualPaRrsp = opt.paRrsp;
+        state.manualPbRrsp = opt.pbRrsp;
+        updateDashboard();
+        showToast('Snapped manual sliders to optimal tax refund split!');
+      });
+
+      // Manual Sliders
+      ['manPaFhsaSlider', 'manPbFhsaSlider', 'manPaRrspSlider', 'manPbRrspSlider'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value) || 0;
+          if (id === 'manPaFhsaSlider') state.manualPaFhsa = val;
+          if (id === 'manPbFhsaSlider') state.manualPbFhsa = val;
+          if (id === 'manPaRrspSlider') state.manualPaRrsp = val;
+          if (id === 'manPbRrspSlider') state.manualPbRrsp = val;
+          updateDashboard();
+        });
+      });
+
+      // Quick Presets
+      const PRESETS = {
+        unequal: {
+          downPayment: 65000, hbpEligible: true,
+          paIncome: 145000, paFhsaRoom: 8000, paRrspRoom: 35000, paExistingRrsp: 15000,
+          pbIncome: 62000, pbFhsaRoom: 8000, pbRrspRoom: 20000, pbExistingRrsp: 5000
+        },
+        dualHigh: {
+          downPayment: 110000, hbpEligible: true,
+          paIncome: 130000, paFhsaRoom: 8000, paRrspRoom: 42000, paExistingRrsp: 20000,
+          pbIncome: 115000, pbFhsaRoom: 8000, pbRrspRoom: 38000, pbExistingRrsp: 18000
+        },
+        urgentClose: {
+          downPayment: 50000, hbpEligible: false,
+          paIncome: 120000, paFhsaRoom: 8000, paRrspRoom: 30000, paExistingRrsp: 25000,
+          pbIncome: 85000, pbFhsaRoom: 8000, pbRrspRoom: 24000, pbExistingRrsp: 15000
+        },
+        carryforward: {
+          downPayment: 80000, hbpEligible: true,
+          paIncome: 128000, paFhsaRoom: 16000, paRrspRoom: 30000, paExistingRrsp: 10000,
+          pbIncome: 92000, pbFhsaRoom: 16000, pbRrspRoom: 25000, pbExistingRrsp: 10000
+        }
+      };
+
+      document.querySelectorAll('.preset-btn[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          state.mode = 'auto';
+          document.getElementById('modeAutoBtn').classList.add('active');
+          document.getElementById('modeManualBtn').classList.remove('active');
+          document.getElementById('manualPanel').classList.remove('show');
+          syncInputsFromState();
+          updateDashboard();
+          showToast(`Loaded "${btn.textContent}" scenario`);
+        });
+      });
+
+      // Copy Plan Summary
+      document.getElementById('copyPlanBtn').addEventListener('click', () => {
+        if (!latestPlan) return;
+        const r = latestPlan.activeResult;
+        const lines = [
+          `First-Time Home Buyer FHSA & RRSP Plan — ${PROVINCES[state.province].name} (${state.year})`,
+          `========================================================================`,
+          `Available Down Payment Savings: ${fmtCAD(state.downPayment)} (${state.hbpEligible ? '90+ Days HBP Eligible' : 'Within 90 Days - FHSA Only'})`,
+          `${state.paName}: Income ${fmtCAD(state.paIncome)} | FHSA: ${fmtCAD(r.paFhsa)} | New RRSP: ${fmtCAD(r.paRrsp)} | Refund: +${fmtCAD(r.paRefund)}`,
+          `${state.pbName}: Income ${fmtCAD(state.pbIncome)} | FHSA: ${fmtCAD(r.pbFhsa)} | New RRSP: ${fmtCAD(r.pbRrsp)} | Refund: +${fmtCAD(r.pbRefund)}`,
+          `Combined Tax Refund Generated: +${fmtCAD(r.totalRefund)}`,
+          `Total Home-Buying Power: ${fmtCAD(r.totalBuyingPower)} (Incl. ${fmtCAD(r.combinedFhsa)} FHSA & ${fmtCAD(r.combinedHbp)} HBP)`,
+          `HBP Repayment Obligation: ${fmtCAD(r.annualHbpRepay)}/yr over 15 years (starts ${state.year + 5})`
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Couple FHSA & RRSP optimization plan copied!');
+        } catch (err) {
+          showToast('Unable to copy automatically.');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Download Branded K2 Financials PDF Report
+      document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+        if (!latestPlan) return;
+        generateBrandedPdfReport(latestPlan);
+      });
+
+      // Initial render
+      updateDashboard();
+    });
+
+    /**
+     * ==========================================================================
+     * K2 FINANCIALS BRANDED PDF REPORT GENERATOR (jsPDF + High-DPI Canvas Logo)
+     * Renders crisp K2 Financials mountain + growth arrow logo (header & diagonal
+     * watermark), full optimization results, partner split, waterfall & footer.
+     * ==========================================================================
+     */
+    function createK2LogoDataUrl(isWatermark = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 460;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (isWatermark) {
+        // Subtle 7.5% opacity for clean background readability
+        ctx.globalAlpha = 0.075;
+      }
+
+      const darkTeal = '#043942';
+      const midTeal = '#0b6e78';
+      const brightGreen = '#1d8a1e';
+      const lightGreen = '#2ea82a';
+
+      // Outer framing bracket (left, top, right) matching K2 Financials mark
+      ctx.strokeStyle = darkTeal;
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(195, 250);
+      ctx.lineTo(195, 42);
+      ctx.lineTo(565, 42);
+      ctx.lineTo(565, 250);
+      ctx.stroke();
+
+      // Secondary left peak chevron lines
+      ctx.strokeStyle = midTeal;
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'miter';
+      ctx.beginPath();
+      ctx.moveTo(222, 232);
+      ctx.lineTo(282, 162);
+      ctx.lineTo(318, 202);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(220, 272);
+      ctx.lineTo(296, 184);
+      ctx.lineTo(332, 224);
+      ctx.stroke();
+
+      // Upward Green Growth Arrow (Diagonal main arrow)
+      ctx.fillStyle = brightGreen;
+      ctx.beginPath();
+      ctx.moveTo(418, 198);
+      ctx.lineTo(494, 114);
+      ctx.lineTo(476, 98);
+      ctx.lineTo(534, 82);
+      ctx.lineTo(522, 140);
+      ctx.lineTo(506, 125);
+      ctx.lineTo(432, 212);
+      ctx.closePath();
+      ctx.fill();
+
+      // Vertical Green Bar Arrow on Right
+      ctx.fillStyle = lightGreen;
+      ctx.beginPath();
+      ctx.moveTo(486, 265);
+      ctx.lineTo(486, 178);
+      ctx.lineTo(472, 178);
+      ctx.lineTo(500, 142);
+      ctx.lineTo(528, 178);
+      ctx.lineTo(514, 178);
+      ctx.lineTo(514, 298);
+      ctx.closePath();
+      ctx.fill();
+
+      // Small Secondary Green Arrow
+      ctx.fillStyle = brightGreen;
+      ctx.beginPath();
+      ctx.moveTo(434, 226);
+      ctx.lineTo(454, 202);
+      ctx.lineTo(444, 194);
+      ctx.lineTo(472, 186);
+      ctx.lineTo(466, 214);
+      ctx.lineTo(458, 207);
+      ctx.lineTo(442, 234);
+      ctx.closePath();
+      ctx.fill();
+
+      // Main K2 Mountain Peak Base (White fill + Dark Teal outline)
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = darkTeal;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.moveTo(228, 326);
+      ctx.lineTo(296, 206);
+      ctx.lineTo(314, 224);
+      ctx.lineTo(380, 96);
+      ctx.lineTo(446, 224);
+      ctx.lineTo(464, 206);
+      ctx.lineTo(532, 326);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right Shadow Facet of Mountain (Dark Teal)
+      ctx.fillStyle = darkTeal;
+      ctx.beginPath();
+      ctx.moveTo(380, 102);
+      ctx.lineTo(444, 226);
+      ctx.lineTo(462, 209);
+      ctx.lineTo(526, 324);
+      ctx.lineTo(380, 324);
+      ctx.lineTo(380, 224);
+      ctx.lineTo(404, 248);
+      ctx.lineTo(392, 192);
+      ctx.closePath();
+      ctx.fill();
+
+      // Teal Ridge Highlight on Right Slope
+      ctx.fillStyle = midTeal;
+      ctx.beginPath();
+      ctx.moveTo(446, 232);
+      ctx.lineTo(462, 216);
+      ctx.lineTo(506, 316);
+      ctx.lineTo(472, 286);
+      ctx.closePath();
+      ctx.fill();
+
+      // Left Inner Ridge Facet (Mid Teal)
+      ctx.fillStyle = midTeal;
+      ctx.beginPath();
+      ctx.moveTo(262, 318);
+      ctx.lineTo(304, 236);
+      ctx.lineTo(324, 260);
+      ctx.lineTo(356, 186);
+      ctx.lineTo(376, 234);
+      ctx.lineTo(376, 318);
+      ctx.closePath();
+      ctx.fill();
+
+      // Brand Typography: "K2 FINANCIALS"
+      ctx.fillStyle = darkTeal;
+      ctx.font = '800 54px Inter, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('K2 FINANCIALS', 380, 392);
+
+      // Tagline: "TAX | INVESTMENTS | INSURANCE"
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillText('TAX | INVESTMENTS | INSURANCE', 380, 428);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function generateBrandedPdfReport(plan) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Opening print dialog for PDF export...');
+        window.print();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+      const pageW = doc.internal.pageSize.getWidth();   // 612 pt
+      const pageH = doc.internal.pageSize.getHeight();  // 792 pt
+      const margin = 40;
+      const contentW = pageW - margin * 2;
+
+      const headerLogoUrl = createK2LogoDataUrl(false);
+      const watermarkLogoUrl = createK2LogoDataUrl(true);
+
+      const provObj = PROVINCES[state.province];
+      const r = plan.activeResult;
+      const todayStr = new Date().toLocaleDateString('en-CA', {
+        year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      const applyWatermarkAndFooter = (pageNum, totalPages) => {
+        // 1. Centered Diagonal Watermark
+        const wmW = 340;
+        const wmH = 206;
+        const wmX = (pageW - wmW) / 2;
+        const wmY = (pageH - wmH) / 2;
+        doc.addImage(watermarkLogoUrl, 'PNG', wmX, wmY, wmW, wmH, undefined, 'FAST', 24);
+
+        // 2. Footer Line & Contact Details
+        const footerY = pageH - 34;
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.8);
+        doc.line(margin, footerY - 12, pageW - margin, footerY - 12);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(4, 57, 66); // K2 Dark Teal
+        doc.text('Prepared by Sudhir Suru  |  Consult me at 437-374-7679 for guidance', margin, footerY);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`K2 Financials • Page ${pageNum} of ${totalPages}`, pageW - margin, footerY, { align: 'right' });
+      };
+
+      const drawPageHeader = () => {
+        // Top accent bar
+        doc.setFillColor(4, 57, 66);
+        doc.rect(0, 0, pageW, 6, 'F');
+        doc.setFillColor(16, 185, 129);
+        doc.rect(pageW * 0.65, 0, pageW * 0.35, 6, 'F');
+
+        // K2 Financials Logo (Left)
+        doc.addImage(headerLogoUrl, 'PNG', margin, 16, 118, 71, undefined, 'FAST');
+
+        // Report Title & Metadata (Right)
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text('First-Time Home Buyer FHSA & RRSP', pageW - margin, 36, { align: 'right' });
+        doc.text('Tax Optimization Report', pageW - margin, 53, { align: 'right' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.8);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`Jurisdiction: ${provObj.name} (${state.province})  •  Tax Year: ${state.year}`, pageW - margin, 69, { align: 'right' });
+        doc.text(`Generated: ${todayStr}  •  Mode: ${state.mode === 'auto' ? 'Auto-Optimal' : 'Manual Split'}`, pageW - margin, 82, { align: 'right' });
+
+        // Header Divider
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(1);
+        doc.line(margin, 95, pageW - margin, 95);
+      };
+
+      // ================= PAGE 1 =================
+      drawPageHeader();
+      let y = 112;
+
+      // Section 1: Executive KPIs (4 Cards)
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(4, 57, 66);
+      doc.text('1. EXECUTIVE SUMMARY & HOME-BUYING POWER', margin, y);
+      y += 10;
+
+      const cardGap = 8;
+      const cardW = (contentW - cardGap * 3) / 4;
+      const cardH = 58;
+      const kpis = [
+        {
+          title: 'COMBINED TAX REFUND',
+          val: fmtCAD(r.totalRefund),
+          sub: `${r.totalNewContrib > 0 ? ((r.totalRefund / r.totalNewContrib) * 100).toFixed(1) : '0.0'}% instant tax shield`,
+          bg: [236, 253, 245], border: [167, 243, 208], valColor: [4, 120, 87]
+        },
+        {
+          title: 'TOTAL BUYING POWER',
+          val: fmtCAD(r.totalBuyingPower),
+          sub: 'Cash + Existing HBP + Refund',
+          bg: [240, 249, 255], border: [186, 230, 253], valColor: [3, 105, 161]
+        },
+        {
+          title: 'TAX-FREE FHSA POOL',
+          val: fmtCAD(r.combinedFhsa),
+          sub: '$0 repayment required',
+          bg: [248, 250, 252], border: [226, 232, 240], valColor: [15, 23, 42]
+        },
+        {
+          title: 'TOTAL HBP WITHDRAWAL',
+          val: fmtCAD(r.combinedHbp),
+          sub: `Repay ${fmtCAD(r.annualHbpRepay)}/yr (15 yrs)`,
+          bg: [238, 242, 255], border: [199, 210, 254], valColor: [67, 56, 202]
+        }
+      ];
+
+      kpis.forEach((k, idx) => {
+        const cx = margin + idx * (cardW + cardGap);
+        doc.setFillColor(...k.bg);
+        doc.setDrawColor(...k.border);
+        doc.setLineWidth(0.9);
+        doc.roundedRect(cx, y, cardW, cardH, 6, 6, 'FD');
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.6);
+        doc.setTextColor(100, 116, 139);
+        doc.text(k.title, cx + 8, y + 14);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(...k.valColor);
+        doc.text(k.val, cx + 8, y + 33);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(71, 85, 105);
+        doc.text(k.sub, cx + 8, y + 47);
+      });
+
+      y += cardH + 20;
+
+      // Section 2: Household Inputs & Partner Contribution Split Table
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(4, 57, 66);
+      doc.text('2. HOUSEHOLD INPUTS & RECOMMENDED CONTRIBUTION SPLIT', margin, y);
+      y += 8;
+
+      // Timeline & Cash Summary Strip
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(margin, y, contentW, 24, 5, 5, 'FD');
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.2);
+      doc.setTextColor(51, 65, 85);
+      doc.text(
+        `Available Down Payment Savings: ${fmtCAD(state.downPayment)}   |   Unallocated Cash Kept Liquid: ${fmtCAD(r.unallocatedCash)}   |   Timeline: ${state.hbpEligible ? '90+ Days (HBP + FHSA Eligible)' : 'Within 90 Days (FHSA Only)'}`,
+        margin + 10,
+        y + 15
+      );
+      y += 32;
+
+      // Partner Comparison Table
+      const colWidths = [192, 110, 110, 120];
+      const headers = ['Metric / Account Line Item', state.paName, state.pbName, 'Combined Couple'];
+      const paTotalNew = r.paFhsa + r.paRrsp;
+      const pbTotalNew = r.pbFhsa + r.pbRrsp;
+      const paShield = paTotalNew > 0 ? `${((r.paRefund / paTotalNew) * 100).toFixed(1)}%` : '0.0%';
+      const pbShield = pbTotalNew > 0 ? `${((r.pbRefund / pbTotalNew) * 100).toFixed(1)}%` : '0.0%';
+      const totShield = r.totalNewContrib > 0 ? `${((r.totalRefund / r.totalNewContrib) * 100).toFixed(1)}%` : '0.0%';
+
+      const tableRows = [
+        ['Annual Taxable Income', fmtCAD(state.paIncome), fmtCAD(state.pbIncome), fmtCAD(state.paIncome + state.pbIncome)],
+        ['Available FHSA Room', fmtCAD(state.paFhsaRoom), fmtCAD(state.pbFhsaRoom), fmtCAD(state.paFhsaRoom + state.pbFhsaRoom)],
+        ['Available RRSP Contribution Room', fmtCAD(state.paRrspRoom), fmtCAD(state.pbRrspRoom), fmtCAD(state.paRrspRoom + state.pbRrspRoom)],
+        ['Existing RRSP Balance', fmtCAD(state.paExistingRrsp), fmtCAD(state.pbExistingRrsp), fmtCAD(state.paExistingRrsp + state.pbExistingRrsp)],
+        ['Recommended FHSA Contribution', fmtCAD(r.paFhsa), fmtCAD(r.pbFhsa), fmtCAD(r.combinedFhsa), true],
+        ['Recommended New RRSP Contribution', fmtCAD(r.paRrsp), fmtCAD(r.pbRrsp), fmtCAD(r.paRrsp + r.pbRrsp), true],
+        ['Total New Contributions Allocated', fmtCAD(paTotalNew), fmtCAD(pbTotalNew), fmtCAD(r.totalNewContrib)],
+        ['Estimated Personal Tax Refund', `+${fmtCAD(r.paRefund)}`, `+${fmtCAD(r.pbRefund)}`, `+${fmtCAD(r.totalRefund)}`, true],
+        ['Average Tax Refund Shield (%)', paShield, pbShield, totShield],
+        ['Total HBP Withdrawal (Cap $60k/ea)', `${fmtCAD(r.paTotalHbp)}`, `${fmtCAD(r.pbTotalHbp)}`, `${fmtCAD(r.combinedHbp)}`]
+      ];
+
+      // Table Header
+      doc.setFillColor(15, 23, 42);
+      doc.rect(margin, y, contentW, 22, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(255, 255, 255);
+      let curX = margin;
+      headers.forEach((h, i) => {
+        if (i === 0) doc.text(h, curX + 8, y + 14);
+        else doc.text(h, curX + colWidths[i] - 8, y + 14, { align: 'right' });
+        curX += colWidths[i];
+      });
+      y += 22;
+
+      tableRows.forEach((row, rIdx) => {
+        const isHighlight = Boolean(row[4]);
+        doc.setFillColor(isHighlight ? 236 : (rIdx % 2 === 0 ? 255 : 248), isHighlight ? 253 : (rIdx % 2 === 0 ? 255 : 250), isHighlight ? 245 : (rIdx % 2 === 0 ? 255 : 252));
+        doc.rect(margin, y, contentW, 19, 'F');
+        doc.setDrawColor(226, 232, 240);
+        doc.line(margin, y + 19, pageW - margin, y + 19);
+
+        doc.setFont('helvetica', isHighlight ? 'bold' : 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(isHighlight ? 4 : 30, isHighlight ? 120 : 41, isHighlight ? 87 : 59);
+
+        let rx = margin;
+        for (let c = 0; c < 4; c++) {
+          if (c === 0) doc.text(String(row[c]), rx + 8, y + 13);
+          else doc.text(String(row[c]), rx + colWidths[c] - 8, y + 13, { align: 'right' });
+          rx += colWidths[c];
+        }
+        y += 19;
+      });
+
+      y += 18;
+
+      // Section 3: Marginal Bracket Step-Down Waterfall
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(4, 57, 66);
+      doc.text('3. MARGINAL TAX BRACKET STEP-DOWN WATERFALL', margin, y);
+      y += 8;
+
+      const wfCols = [34, 156, 82, 122, 66, 72];
+      const wfHeaders = ['Step', 'Partner & Account', 'Allocated', 'Taxable Income Slice', 'Marg. Rate', 'Refund'];
+
+      doc.setFillColor(4, 57, 66);
+      doc.rect(margin, y, contentW, 20, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.6);
+      doc.setTextColor(255, 255, 255);
+      let wx = margin;
+      wfHeaders.forEach((h, i) => {
+        if (i <= 1) doc.text(h, wx + 6, y + 13);
+        else doc.text(h, wx + wfCols[i] - 6, y + 13, { align: 'right' });
+        wx += wfCols[i];
+      });
+      y += 20;
+
+      const steps = plan.waterfallSteps || [];
+      if (steps.length === 0) {
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text('No contributions allocated under current inputs.', margin + 8, y + 15);
+        y += 22;
+      } else {
+        steps.forEach((s, idx) => {
+          if (y > pageH - 95) {
+            doc.addPage();
+            drawPageHeader();
+            y = 112;
+          }
+          doc.setFillColor(idx % 2 === 0 ? 255 : 248, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 252);
+          doc.rect(margin, y, contentW, 18, 'F');
+          doc.setDrawColor(226, 232, 240);
+          doc.line(margin, y + 18, pageW - margin, y + 18);
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.6);
+          doc.setTextColor(30, 41, 59);
+
+          const rowVals = [
+            `#${idx + 1}`,
+            `${s.partner} — ${s.account}`,
+            fmtCAD(s.amount),
+            `${fmtCAD(s.fromInc)} -> ${fmtCAD(s.toInc)}`,
+            `${s.effRate.toFixed(2)}%`,
+            `+${fmtCAD(s.refund)}`
+          ];
+
+          let cx = margin;
+          rowVals.forEach((val, cIdx) => {
+            if (cIdx === 5) doc.setTextColor(4, 120, 87);
+            else doc.setTextColor(30, 41, 59);
+
+            if (cIdx <= 1) doc.text(val, cx + 6, y + 12);
+            else doc.text(val, cx + wfCols[cIdx] - 6, y + 12, { align: 'right' });
+            cx += wfCols[cIdx];
+          });
+          y += 18;
+        });
+      }
+
+      y += 16;
+
+      // Section 4: HBP Repayment & Key CRA Compliance Notes
+      if (y > pageH - 145) {
+        doc.addPage();
+        drawPageHeader();
+        y = 112;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(4, 57, 66);
+      doc.text('4. HBP REPAYMENT SCHEDULE & KEY CRA COMPLIANCE RULES', margin, y);
+      y += 8;
+
+      const repayStartYear = state.year + 5;
+      doc.setFillColor(238, 242, 255);
+      doc.setDrawColor(199, 210, 254);
+      doc.roundedRect(margin, y, contentW, 34, 5, 5, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.2);
+      doc.setTextColor(67, 56, 202);
+      doc.text(
+        `Combined HBP Withdrawal: ${fmtCAD(r.combinedHbp)}   |   Annual Repayment (1/15th): ${fmtCAD(r.annualHbpRepay)}/yr (${fmtCAD(r.annualHbpRepay / 12)}/mo)`,
+        margin + 10,
+        y + 13
+      );
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.6);
+      doc.setTextColor(51, 65, 85);
+      doc.text(
+        `Under CRA's 5-year grace period rules, repayments begin in ${repayStartYear} and run through ${repayStartYear + 14}. FHSA withdrawals require $0 repayment.`,
+        margin + 10,
+        y + 26
+      );
+      y += 42;
+
+      const notes = [
+        '• December 31 FHSA Deadline: FHSA contributions must be completed by Dec 31 to claim a deduction for that tax year (unlike the 60-day RRSP window).',
+        '• 90-Day RRSP Holding Rule: New RRSP contributions must remain in the RRSP for at least 90 days prior to HBP withdrawal to remain tax-deductible.',
+        '• Spousal FHSA Gift Exemption: Gifting funds to a spouse/partner for their own FHSA does not trigger CRA spousal attribution rules.'
+      ];
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.6);
+      doc.setTextColor(71, 85, 105);
+      notes.forEach((n) => {
+        doc.text(n, margin, y + 8);
+        y += 13;
+      });
+
+      // Apply Watermark & Footer to every page
+      const totalPages = doc.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        doc.setPage(p);
+        applyWatermarkAndFooter(p, totalPages);
+      }
+
+      const fileName = `K2_Financials_FTHB_Tax_Report_${state.province}_${state.year}.pdf`;
+      doc.save(fileName);
+      showToast(`Downloaded ${fileName}`);
+    }
+  </script>
+<script src="/calculators/k2-embed.js"></script>
+</body>
+</html>
