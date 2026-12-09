@@ -312,6 +312,171 @@ async function handleRsvp(
   return corsResponse(request, { ok: true });
 }
 
+const REPORT_TOOLS: Record<string, string> = {
+  't4-vs-t5': 'Salary (T4) vs. Dividend (T5) Calculator',
+  'personal-tax': 'Personal Tax, RRSP/FHSA & RRSP Room Estimator',
+  'fhsa-couples': 'First-Time Home Buyer FHSA & RRSP Optimizer for Couples',
+  'wealth-growth': 'Wealth Growth Estimator',
+};
+const REPORT_MAX_PDF_BYTES = 2_500_000;
+const NEWSLETTER_CONSENT = 'I agree to receive occasional emails from K2 Financials. I can unsubscribe anytime.';
+
+// Adds an email to the newsletter table + Brevo list. Returns whether Brevo accepted it.
+async function subscribeNewsletter(
+  supabase: ReturnType<typeof createClient>,
+  email: string,
+  sourcePage: string,
+  ipHash: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const { error: upsertError } = await supabase
+    .from('newsletter_subscribers')
+    .upsert(
+      { email, consent_text: NEWSLETTER_CONSENT, source_page: sourcePage || null, ip_hash: ipHash },
+      { onConflict: 'email' },
+    );
+  if (upsertError) {
+    console.error('newsletter upsert failed', upsertError);
+    return { ok: false, error: 'upsert failed' };
+  }
+  const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
+  const listId = Number(Deno.env.get('BREVO_LIST_ID') ?? '');
+  let brevoSynced = false;
+  if (apiKey && Number.isFinite(listId) && listId > 0) {
+    try {
+      const response = await fetch('https://api.brevo.com/v3/contacts', {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, listIds: [listId], updateEnabled: true }),
+      });
+      brevoSynced = response.ok;
+      if (!response.ok) console.error('brevo contact sync failed', response.status, await response.text());
+    } catch (error) {
+      console.error('brevo contact sync error', error);
+    }
+  } else {
+    console.error('Brevo not configured for newsletter (missing BREVO_API_KEY or BREVO_LIST_ID)');
+  }
+  await supabase.from('newsletter_subscribers').update({ brevo_synced: brevoSynced }).eq('email', email);
+  return { ok: true };
+}
+
+// Calculator report: email the PDF to the visitor and to Sudhir, and record the lead.
+async function handleReport(
+  request: Request,
+  supabase: ReturnType<typeof createClient>,
+  body: Record<string, unknown>,
+  ipHash: string,
+  sourcePage: string,
+): Promise<Response> {
+  const tool = typeof body.tool === 'string' ? body.tool : '';
+  const toolName = REPORT_TOOLS[tool];
+  const firstName = typeof body.firstName === 'string' ? body.firstName.trim().slice(0, 80) : '';
+  const email = typeof body.email === 'string' ? body.email.trim().slice(0, 254).toLowerCase() : '';
+  const province = typeof body.province === 'string' ? body.province.trim().slice(0, 40) : '';
+  const yearNum = Number.parseInt(String(body.year ?? ''), 10);
+  const taxYear = Number.isFinite(yearNum) && yearNum >= 2000 && yearNum <= 2100 ? yearNum : null;
+  const summary = typeof body.summary === 'string' ? body.summary.trim().slice(0, 4000) : '';
+  const newsletter = body.newsletter === true;
+  const pdfBase64 = typeof body.pdfBase64 === 'string' ? body.pdfBase64.replace(/^data:application\/pdf;[^,]*,/, '').replace(/\s/g, '') : '';
+
+  if (!toolName) return corsResponse(request, { ok: false, error: 'Unknown calculator.' }, 400);
+  if (!firstName || !email) return corsResponse(request, { ok: false, error: 'Please enter your first name and email.' }, 400);
+  if (!EMAIL_RE.test(email)) return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
+  if (!pdfBase64 || !/^[A-Za-z0-9+/]+=*$/.test(pdfBase64)) return corsResponse(request, { ok: false, error: 'The report could not be created. Please try again.' }, 400);
+  const pdfBytes = Math.floor((pdfBase64.length * 3) / 4);
+  if (pdfBytes > REPORT_MAX_PDF_BYTES) return corsResponse(request, { ok: false, error: 'The report is too large to email.' }, 413);
+  // Must actually be a PDF ("%PDF-" = JVBERi0 in base64).
+  if (!pdfBase64.startsWith('JVBERi0')) return corsResponse(request, { ok: false, error: 'The report could not be created. Please try again.' }, 400);
+
+  const { data: lead, error: insertError } = await supabase
+    .from('report_leads')
+    .insert({
+      tool,
+      first_name: firstName,
+      email,
+      province: province || null,
+      tax_year: taxYear,
+      summary: summary || null,
+      newsletter_opt_in: newsletter,
+      consent_text: newsletter ? NEWSLETTER_CONSENT : null,
+      ip_hash: ipHash,
+    })
+    .select('id')
+    .single();
+  if (insertError || !lead) {
+    console.error('report lead insert failed', insertError);
+    return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
+  }
+
+  const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
+  const sender = { name: Deno.env.get('SENDER_NAME') ?? 'K2 Financials', email: Deno.env.get('SENDER_EMAIL') ?? '' };
+  const notifyTo = extractEmail(Deno.env.get('NOTIFY_TO_EMAIL') ?? '');
+  const siteUrl = (Deno.env.get('SITE_URL') ?? 'https://k2financials.com').replace(/\/$/, '');
+  const safeName = firstName.replace(/[^A-Za-z0-9]+/g, '_').slice(0, 30) || 'Client';
+  const fileName = `K2_Financials_${tool}_${taxYear ?? 'report'}_${safeName}.pdf`;
+  const attachment = [{ name: fileName, content: pdfBase64 }];
+  const consultUrl = `${siteUrl}/#contact`;
+  const meta = [province, taxYear ? `Tax year ${taxYear}` : ''].filter(Boolean).join(' · ');
+
+  let clientSent = false;
+  let ownerSent = false;
+  let emailError: string | null = null;
+
+  if (apiKey && sender.email) {
+    const toClient = await sendBrevoEmail(apiKey, {
+      sender,
+      to: [{ email, name: firstName }],
+      ...(notifyTo ? { replyTo: { email: notifyTo, name: 'Sudhir Suru' } } : {}),
+      subject: `Your ${toolName} report`,
+      attachment,
+      htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 12px;">Hi ${escapeHtml(firstName)}, here's your report</h2>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 10px;">Your <strong>${escapeHtml(toolName)}</strong> report${meta ? ` (${escapeHtml(meta)})` : ''} is attached as a PDF.</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 16px;">Want to walk through what the numbers mean for you? Reply to this email or book a free consultation with Sudhir.</p>
+  <p style="margin:0 0 18px;"><a href="${escapeHtml(consultUrl)}" style="display:inline-block;background:#0F2F2D;color:#ffffff;text-decoration:none;font-size:13px;font-weight:bold;padding:11px 20px;border-radius:999px;">Book a free consultation</a></p>
+  <p style="color:#1c1c1c;font-size:14px;margin:0 0 16px;">Or call <a href="tel:+14373747679" style="color:#0F2F2D;">437-374-7679</a>.</p>
+  <p style="color:#6b6b6b;font-size:12px;line-height:1.5;margin:0;">This report gives estimates for illustration only and is not tax, legal or financial advice.</p>
+</div>`,
+    });
+    clientSent = toClient.ok;
+    if (!toClient.ok) emailError = `client: ${toClient.error ?? 'failed'}`;
+
+    if (notifyTo) {
+      const toOwner = await sendBrevoEmail(apiKey, {
+        sender,
+        to: [{ email: notifyTo }],
+        replyTo: { email, name: firstName },
+        subject: `New report lead: ${firstName} – ${toolName}`,
+        attachment,
+        htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
+  <h2 style="color:#0F2F2D;margin:0 0 12px;">New calculator report lead</h2>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 6px;"><strong>${escapeHtml(firstName)}</strong> &lt;${escapeHtml(email)}&gt;</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 6px;">Calculator: ${escapeHtml(toolName)}${meta ? ` · ${escapeHtml(meta)}` : ''}</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 12px;">Newsletter opt-in: ${newsletter ? 'Yes' : 'No'}</p>
+  ${summary ? `<pre style="white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#1c1c1c;background:#f7f5f0;border-radius:8px;padding:12px;margin:0 0 12px;">${escapeHtml(summary)}</pre>` : ''}
+  <p style="color:#6b6b6b;font-size:12px;margin:0;">Their PDF is attached. Reply to this email to contact them. All leads: ${siteUrl}/admin/leads</p>
+</div>`,
+      });
+      ownerSent = toOwner.ok;
+      if (!toOwner.ok) emailError = emailError ? `${emailError}; owner: ${toOwner.error}` : `owner: ${toOwner.error ?? 'failed'}`;
+    }
+  } else {
+    emailError = 'Brevo not configured (missing BREVO_API_KEY or SENDER_EMAIL)';
+  }
+
+  await supabase
+    .from('report_leads')
+    .update({ client_email_sent: clientSent, owner_email_sent: ownerSent, email_error: emailError })
+    .eq('id', (lead as { id: string }).id);
+
+  if (newsletter) await subscribeNewsletter(supabase, email, sourcePage, ipHash);
+
+  if (!clientSent) {
+    return corsResponse(request, { ok: false, error: "We couldn't email your report right now. Please try again or call 437-374-7679." }, 502);
+  }
+  return corsResponse(request, { ok: true });
+}
+
 async function sendBrevoEmail(
   apiKey: string,
   payload: Record<string, unknown>,
@@ -382,7 +547,7 @@ Deno.serve(async (request) => {
   }
 
   const type = typeof body.type === 'string' ? body.type : '';
-  if (type !== 'contact' && type !== 'newsletter' && type !== 'rsvp') {
+  if (type !== 'contact' && type !== 'newsletter' && type !== 'rsvp' && type !== 'report') {
     return corsResponse(request, { ok: false, error: 'Invalid request type' }, 400);
   }
 
@@ -400,7 +565,8 @@ Deno.serve(async (request) => {
   const ipHash = await hashIp(requestIp(request), Deno.env.get('IP_SALT') ?? '');
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 300);
   const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const table = type === 'contact' ? 'contact_submissions' : type === 'rsvp' ? 'event_registrations' : 'newsletter_subscribers';
+  const table =
+    type === 'contact' ? 'contact_submissions' : type === 'rsvp' ? 'event_registrations' : type === 'report' ? 'report_leads' : 'newsletter_subscribers';
   const { count, error: countError } = await supabase
     .from(table)
     .select('id', { count: 'exact', head: true })
@@ -416,6 +582,10 @@ Deno.serve(async (request) => {
 
   if (type === 'rsvp') {
     return handleRsvp(request, supabase, body, ipHash);
+  }
+
+  if (type === 'report') {
+    return handleReport(request, supabase, body, ipHash, sourcePage);
   }
 
   if (type === 'contact') {
@@ -515,37 +685,10 @@ Deno.serve(async (request) => {
     return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
   }
 
-  const consentText = 'I agree to receive occasional emails from K2 Financials. I can unsubscribe anytime.';
-  const { error: upsertError } = await supabase
-    .from('newsletter_subscribers')
-    .upsert(
-      { email, consent_text: consentText, source_page: sourcePage || null, ip_hash: ipHash },
-      { onConflict: 'email' },
-    );
-  if (upsertError) {
-    console.error('newsletter upsert failed', upsertError);
+  const subscribed = await subscribeNewsletter(supabase, email, sourcePage, ipHash);
+  if (!subscribed.ok) {
     return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 500);
   }
-
-  const apiKey = Deno.env.get('BREVO_API_KEY') ?? '';
-  const listId = Number(Deno.env.get('BREVO_LIST_ID') ?? '');
-  let brevoSynced = false;
-  if (apiKey && Number.isFinite(listId) && listId > 0) {
-    try {
-      const response = await fetch('https://api.brevo.com/v3/contacts', {
-        method: 'POST',
-        headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ email, listIds: [listId], updateEnabled: true }),
-      });
-      brevoSynced = response.ok;
-      if (!response.ok) console.error('brevo contact sync failed', response.status, await response.text());
-    } catch (error) {
-      console.error('brevo contact sync error', error);
-    }
-  } else {
-    console.error('Brevo not configured for newsletter (missing BREVO_API_KEY or BREVO_LIST_ID)');
-  }
-  await supabase.from('newsletter_subscribers').update({ brevo_synced: brevoSynced }).eq('email', email);
 
   return corsResponse(request, { ok: true });
 });

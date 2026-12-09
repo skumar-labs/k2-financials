@@ -18,6 +18,7 @@ const sections: Section[] = [
       'Contact information you give us — such as your name, email address, phone number and postal code — when you fill out our contact form, subscribe to our newsletter, call us, or book a consultation.',
       'Information you choose to share in your message, which may include details about your tax, investment, insurance or financial situation.',
       'Service information: if you become a client, we collect the additional information needed to provide the services you ask for (for example, identification documents, tax slips, account statements and beneficiary details). This information is collected with your consent and used only for the services we provide.',
+      'Calculator reports: if you ask us to email you a report from one of our online calculators, we collect your first name and email address, the calculator you used, and the key figures from your results (for example, province, tax year, income and the estimated results). The PDF report is emailed to you and to Sudhir Suru; we keep your name, email and key figures in our secure database so we can follow up on your request. We do not keep the PDF on our website. If you also tick the newsletter box, we add you to our mailing list, and you can unsubscribe at any time.',
       'Website usage information collected automatically, such as pages visited, browser type and general location derived from your IP address. This helps us understand how the site is used and improve it.',
     ],
   },
