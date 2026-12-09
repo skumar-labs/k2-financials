@@ -370,7 +370,10 @@ async function handleReport(
 ): Promise<Response> {
   const tool = typeof body.tool === 'string' ? body.tool : '';
   const toolName = REPORT_TOOLS[tool];
-  const firstName = typeof body.firstName === 'string' ? body.firstName.trim().slice(0, 80) : '';
+  // Full name (older pages send only firstName). first_name keeps the first word for greetings.
+  const rawName = typeof body.fullName === 'string' ? body.fullName : typeof body.firstName === 'string' ? body.firstName : '';
+  const fullName = rawName.replace(/\s+/g, ' ').trim().slice(0, 120);
+  const firstName = fullName.split(' ')[0].slice(0, 80);
   const email = typeof body.email === 'string' ? body.email.trim().slice(0, 254).toLowerCase() : '';
   const province = typeof body.province === 'string' ? body.province.trim().slice(0, 40) : '';
   const yearNum = Number.parseInt(String(body.year ?? ''), 10);
@@ -380,7 +383,7 @@ async function handleReport(
   const pdfBase64 = typeof body.pdfBase64 === 'string' ? body.pdfBase64.replace(/^data:application\/pdf;[^,]*,/, '').replace(/\s/g, '') : '';
 
   if (!toolName) return corsResponse(request, { ok: false, error: 'Unknown calculator.' }, 400);
-  if (!firstName || !email) return corsResponse(request, { ok: false, error: 'Please enter your first name and email.' }, 400);
+  if (!fullName || !email) return corsResponse(request, { ok: false, error: 'Please enter your full name and email.' }, 400);
   if (!EMAIL_RE.test(email)) return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
   if (!pdfBase64 || !/^[A-Za-z0-9+/]+=*$/.test(pdfBase64)) return corsResponse(request, { ok: false, error: 'The report could not be created. Please try again.' }, 400);
   const pdfBytes = Math.floor((pdfBase64.length * 3) / 4);
@@ -393,6 +396,7 @@ async function handleReport(
     .insert({
       tool,
       first_name: firstName,
+      full_name: fullName,
       email,
       province: province || null,
       tax_year: taxYear,
@@ -412,7 +416,7 @@ async function handleReport(
   const sender = { name: Deno.env.get('SENDER_NAME') ?? 'K2 Financials', email: Deno.env.get('SENDER_EMAIL') ?? '' };
   const notifyTo = extractEmail(Deno.env.get('NOTIFY_TO_EMAIL') ?? '');
   const siteUrl = (Deno.env.get('SITE_URL') ?? 'https://k2financials.com').replace(/\/$/, '');
-  const safeName = firstName.replace(/[^A-Za-z0-9]+/g, '_').slice(0, 30) || 'Client';
+  const safeName = fullName.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40) || 'Client';
   const fileName = `K2_Financials_${tool}_${taxYear ?? 'report'}_${safeName}.pdf`;
   const attachment = [{ name: fileName, content: pdfBase64 }];
   const consultUrl = `${siteUrl}/#contact`;
@@ -425,7 +429,7 @@ async function handleReport(
   if (apiKey && sender.email) {
     const toClient = await sendBrevoEmail(apiKey, {
       sender,
-      to: [{ email, name: firstName }],
+      to: [{ email, name: fullName }],
       ...(notifyTo ? { replyTo: { email: notifyTo, name: 'Sudhir Suru' } } : {}),
       subject: `Your ${toolName} report`,
       attachment,
@@ -445,12 +449,12 @@ async function handleReport(
       const toOwner = await sendBrevoEmail(apiKey, {
         sender,
         to: [{ email: notifyTo }],
-        replyTo: { email, name: firstName },
-        subject: `New report lead: ${firstName} – ${toolName}`,
+        replyTo: { email, name: fullName },
+        subject: `New report lead: ${fullName} – ${toolName}`,
         attachment,
         htmlContent: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;">
   <h2 style="color:#0F2F2D;margin:0 0 12px;">New calculator report lead</h2>
-  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 6px;"><strong>${escapeHtml(firstName)}</strong> &lt;${escapeHtml(email)}&gt;</p>
+  <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 6px;"><strong>${escapeHtml(fullName)}</strong> &lt;${escapeHtml(email)}&gt;</p>
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 6px;">Calculator: ${escapeHtml(toolName)}${meta ? ` · ${escapeHtml(meta)}` : ''}</p>
   <p style="color:#1c1c1c;font-size:14px;line-height:1.6;margin:0 0 12px;">Newsletter opt-in: ${newsletter ? 'Yes' : 'No'}</p>
   ${summary ? `<pre style="white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#1c1c1c;background:#f7f5f0;border-radius:8px;padding:12px;margin:0 0 12px;">${escapeHtml(summary)}</pre>` : ''}
