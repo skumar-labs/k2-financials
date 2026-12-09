@@ -7,6 +7,10 @@ export type K2Tool = {
   shortTitle: string;
   description: string;
   highlights: string[];
+  // Card presentation on the /tools page.
+  audience: string;
+  icon: 'briefcase' | 'receipt' | 'home' | 'trending';
+  theme: 'mint' | 'teal' | 'gold' | 'dark';
   // Pre-selected service + message for the "Book a free consultation" button.
   service: string;
   enquiry: string;
@@ -15,6 +19,9 @@ export type K2Tool = {
 export const K2_TOOLS: K2Tool[] = [
   {
     slug: 't4-vs-t5',
+    audience: 'Incorporated business owners',
+    icon: 'briefcase',
+    theme: 'teal',
     title: 'Salary (T4) vs. Dividend (T5) Calculator for Incorporated Business Owners',
     shortTitle: 'T4 vs. T5 for your corporation',
     description:
@@ -25,6 +32,9 @@ export const K2_TOOLS: K2Tool[] = [
   },
   {
     slug: 'personal-tax',
+    audience: 'Individuals & families',
+    icon: 'receipt',
+    theme: 'mint',
     title: 'Canadian Personal Tax, RRSP/FHSA Savings & RRSP Room Estimator',
     shortTitle: 'Personal tax & RRSP/FHSA savings',
     description:
@@ -35,16 +45,22 @@ export const K2_TOOLS: K2Tool[] = [
   },
   {
     slug: 'fhsa-couples',
+    audience: 'First-time home buyers',
+    icon: 'home',
+    theme: 'gold',
     title: 'First-Time Home Buyer FHSA & RRSP Tax Optimizer for Couples',
     shortTitle: 'First-time home buyer optimizer',
     description:
       'Split FHSA and RRSP contributions between two partners for the biggest tax refund, and preview your Home Buyers’ Plan repayment.',
-    highlights: ['Auto-optimizes both partners’ refunds', 'Home Buyers’ Plan repayment preview', 'Downloadable PDF report'],
+    highlights: ['Auto-optimizes both partners’ refunds', 'Home Buyers’ Plan repayment preview', 'Email yourself a branded PDF report'],
     service: 'Investments',
     enquiry: "I used the first-time home buyer FHSA & RRSP optimizer and I'd like to plan our down payment savings.",
   },
   {
     slug: 'wealth-growth',
+    audience: 'Savers & investors',
+    icon: 'trending',
+    theme: 'dark',
     title: 'Wealth Growth Estimator: Lump Sum & Step-Up Deposits',
     shortTitle: 'Wealth growth estimator',
     description:
