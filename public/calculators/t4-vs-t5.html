@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K2 Financials | CCPC Salary (T4) vs. Dividend (T5) Tax Calculator — Canadian IT Incorporation</title>
+  <!-- Tailwind CSS -->
+  <link rel="stylesheet" href="/calculators/t4-vs-t5.tw.css">
+  <!-- Chart.js for interactive optimization curves -->
+  <script src="/calculators/vendor/chart.umd.min.js"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  
+
+  <style>
+    /* Tabular numbers for financial alignment */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"].t4-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #059669 0%, #059669 var(--slider-pct, 50%), #0284c7 var(--slider-pct, 50%), #0284c7 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].t4-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+      cursor: grab;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    input[type="range"].t4-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.45);
+    }
+
+    input[type="range"].t4-slider::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.05);
+    }
+
+    input[type="range"].t4-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.35);
+      cursor: grab;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+  <link rel="stylesheet" href="/calculators/k2-theme.css">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Top Executive Navigation / Header -->
+  <header class="bg-navy-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">CCPC Salary (T4) vs. Dividend (T5) Planner</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">IT Incorporation Edition</span>
+          </div>
+          <p class="text-xs text-slate-400">Canadian Small Business Integration, CPP/CPP2 &amp; Household Tax Engine (2020–2030)</p>
+        </div>
+      </div>
+
+      <!-- Global Jurisdiction & Tax Year Selectors + Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- Province Dropdown -->
+        <div class="flex items-center bg-navy-850 border border-slate-700 rounded-xl px-3 py-1.5">
+          <label for="provinceSelect" class="text-xs font-medium text-slate-400 mr-2">Province:</label>
+          <select id="provinceSelect" class="bg-transparent text-sm font-semibold text-white focus:outline-none cursor-pointer pr-1">
+            <option value="AB" class="bg-slate-900">Alberta (AB)</option>
+            <option value="BC" class="bg-slate-900">British Columbia (BC)</option>
+            <option value="MB" class="bg-slate-900">Manitoba (MB)</option>
+            <option value="NB" class="bg-slate-900">New Brunswick (NB)</option>
+            <option value="NL" class="bg-slate-900">Newfoundland &amp; Labrador (NL)</option>
+            <option value="NS" class="bg-slate-900">Nova Scotia (NS)</option>
+            <option value="NT" class="bg-slate-900">Northwest Territories (NT)</option>
+            <option value="NU" class="bg-slate-900">Nunavut (NU)</option>
+            <option value="ON" selected class="bg-slate-900">Ontario (ON)</option>
+            <option value="PE" class="bg-slate-900">Prince Edward Island (PE)</option>
+            <option value="QC" class="bg-slate-900">Quebec (QC)</option>
+            <option value="SK" class="bg-slate-900">Saskatchewan (SK)</option>
+            <option value="YT" class="bg-slate-900">Yukon (YT)</option>
+          </select>
+        </div>
+
+        <!-- Financial Year Dropdown -->
+        <div class="flex items-center bg-navy-850 border border-slate-700 rounded-xl px-3 py-1.5">
+          <label for="yearSelect" class="text-xs font-medium text-slate-400 mr-2">Tax Year:</label>
+          <select id="yearSelect" class="bg-transparent text-sm font-semibold text-emerald-400 focus:outline-none cursor-pointer pr-1">
+            <option value="2020" class="bg-slate-900">2020</option>
+            <option value="2021" class="bg-slate-900">2021</option>
+            <option value="2022" class="bg-slate-900">2022</option>
+            <option value="2023" class="bg-slate-900">2023</option>
+            <option value="2024" class="bg-slate-900">2024</option>
+            <option value="2025" class="bg-slate-900">2025</option>
+            <option value="2026" selected class="bg-slate-900">2026</option>
+            <option value="2027" class="bg-slate-900">2027 (Projected)</option>
+            <option value="2028" class="bg-slate-900">2028 (Projected)</option>
+            <option value="2029" class="bg-slate-900">2029 (Projected)</option>
+            <option value="2030" class="bg-slate-900">2030 (Projected)</option>
+          </select>
+        </div>
+
+        <!-- Copy Summary Button -->
+        <button id="copySummaryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>Copy Summary</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (for Copy Summary & Auto-Optimize feedback) -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-navy-900 text-white border border-emerald-500/40 shadow-2xl rounded-xl px-4 py-3 flex items-center gap-2.5 text-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="toastMessage">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Main Dashboard Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top Interactive T4 vs. T5 Proportion Control Bar -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Owner Compensation Mix: T4 Salary vs. T5 Dividends</h2>
+            <span id="yearLegislativeBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              ON 2026: Blended 2.7% SBD Rate &amp; 14% Fed Base Bracket
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Slide to allocate available pre-tax corporate cash between deductible T4 Salary (+ Employer CPP/CPP2) and after-tax T5 Dividends.
+          </p>
+        </div>
+
+        <!-- Quick Preset & Optimizer Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-preset="0" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
+            0% T4 / 100% T5
+          </button>
+          <button type="button" data-preset="50" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+            50 / 50 Split
+          </button>
+          <button type="button" id="presetMaxCppBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+            Max CPP1 Target
+          </button>
+          <button type="button" id="presetMaxRrspBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+            Max RRSP Target
+          </button>
+          <button type="button" data-preset="100" class="preset-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition">
+            100% T4 / 0% T5
+          </button>
+          <button type="button" id="autoOptimizeBtn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            Auto-Find Lowest Total Tax Split
+          </button>
+        </div>
+      </div>
+
+      <!-- Slider & Live Split Readout -->
+      <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center mb-3">
+          <!-- Left: T4 Salary Readout -->
+          <div class="flex items-center justify-between sm:justify-start gap-3 bg-white px-3.5 py-2.5 rounded-xl border border-emerald-200/80 shadow-2xs">
+            <div class="w-3 h-3 rounded-full bg-emerald-600 shrink-0"></div>
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">T4 Salary (<span id="t4PctLabel" class="font-mono">50%</span>)</div>
+              <div id="t4DollarHero" class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 tabular-nums">$91,340</div>
+            </div>
+          </div>
+
+          <!-- Center: Slider Control -->
+          <div class="px-1">
+            <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1.5">
+              <span>100% Dividends (T5)</span>
+              <span>100% Salary (T4)</span>
+            </div>
+            <input id="mixSlider" type="range" min="0" max="100" step="1" value="50" class="t4-slider" aria-label="T4 Salary vs T5 Dividend Proportion" />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+              <span>No CPP / No RRSP Room</span>
+              <span>Builds CPP &amp; RRSP Room</span>
+            </div>
+          </div>
+
+          <!-- Right: T5 Dividend Readout -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 bg-white px-3.5 py-2.5 rounded-xl border border-sky-200/80 shadow-2xs sm:text-right">
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">T5 Dividends (<span id="t5PctLabel" class="font-mono">50%</span>)</div>
+              <div id="t5DollarHero" class="text-lg sm:text-xl font-extrabold font-mono text-slate-900 tabular-nums">$82,190</div>
+            </div>
+            <div class="w-3 h-3 rounded-full bg-sky-600 shrink-0"></div>
+          </div>
+        </div>
+
+        <!-- Integration Context Strip -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70 text-xs text-slate-600">
+          <div>
+            <span class="font-semibold text-slate-800">Available Pre-Comp Corporate Profit:</span>
+            <span id="availCorpProfitHero" class="font-mono font-bold text-slate-900 tabular-nums">$195,000</span>
+            <span class="text-slate-400 mx-1.5">|</span>
+            <span>Employer CPP/CPP2 Cost: <strong id="erCppHero" class="font-mono text-amber-700 tabular-nums">$4,160</strong></span>
+          </div>
+          <div id="dividendTypeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-sky-100/70 text-sky-800 font-medium">
+            100% Non-Eligible (Other than Eligible) T5 Dividends
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Grid: Left Inputs & Compliance | Right KPIs, Chart & Statements -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT PANEL (4 cols on lg): CCPC Inputs, Spouse Inputs, Retention & Compliance -->
+      <div class="lg:col-span-4 space-y-5">
+
+        <!-- Card 1: CCPC Financial Inputs -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              1. CCPC Corporate Financials
+            </h3>
+            <span class="text-xs font-medium text-slate-400">T2 Inputs</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Gross Income of CCPC -->
+            <div>
+              <label for="grossIncomeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Gross Income of CCPC (Annual Revenue)
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-mono text-sm">$</span>
+                <input id="grossIncomeInput" type="number" min="0" max="5000000" step="1000" value="220000"
+                  class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 font-mono font-semibold text-slate-900 text-sm transition" />
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Total IT consulting / software billing excluding HST/GST.</p>
+            </div>
+
+            <!-- Business Expenses of CCPC -->
+            <div>
+              <label for="expensesInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Business Expenses of CCPC (Excl. Owner Comp)
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-mono text-sm">$</span>
+                <input id="expensesInput" type="number" min="0" max="5000000" step="500" value="25000"
+                  class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 font-mono font-semibold text-slate-900 text-sm transition" />
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Cloud hosting, hardware, SaaS, accounting, home office, insurance.</p>
+            </div>
+
+            <!-- Corporate Retention Toggle / Target -->
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="retainToggle" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                  <input id="retainToggle" type="checkbox" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer" />
+                  <span>Retain Cash Inside CCPC (Tax Deferral)</span>
+                </label>
+              </div>
+              <div id="retentionBox" class="hidden mt-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
+                <label for="retainedAmountInput" class="block text-xs font-medium text-slate-600">
+                  Pre-Compensation Cash to Retain in Corp ($)
+                </label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-mono text-xs">$</span>
+                  <input id="retainedAmountInput" type="number" min="0" max="5000000" step="1000" value="30000"
+                    class="w-full pl-7 pr-3 py-2 rounded-lg border border-slate-300 bg-white font-mono font-semibold text-slate-900 text-xs" />
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                  Retained corporate income is taxed only at the low corporate SBD rate today, deferring personal tax until future years.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Spouse Income & Optional Income Splitting -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+              2. Spouse &amp; Household Inputs
+            </h3>
+            <span class="text-xs font-medium text-slate-400">T1 Household</span>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Gross Income of Spouse -->
+            <div>
+              <label for="spouseIncomeInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                Gross Income of Spouse of Owner (Outside T4)
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-mono text-sm">$</span>
+                <input id="spouseIncomeInput" type="number" min="0" max="5000000" step="1000" value="65000"
+                  class="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 font-mono font-semibold text-slate-900 text-sm transition" />
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1">Used to calculate combined household after-tax cash &amp; marginal rate context.</p>
+            </div>
+
+            <!-- Optional Spousal Income Splitting -->
+            <div class="pt-3 border-t border-slate-100">
+              <label for="spouseSplitToggle" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
+                <input id="spouseSplitToggle" type="checkbox" class="rounded text-sky-600 focus:ring-sky-500 w-4 h-4 cursor-pointer" />
+                <span>Enable Spousal Income Split from CCPC</span>
+              </label>
+
+              <div id="spouseSplitBox" class="hidden mt-3 bg-sky-50/60 p-3.5 rounded-xl border border-sky-200/80 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Split Mechanism</label>
+                  <select id="spouseSplitType" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-800">
+                    <option value="T4">Reasonable T4 Salary to Spouse (Admin / Bookkeeping)</option>
+                    <option value="T5">T5 Non-Eligible Dividend to Spouse (TOSI-Exempt Only)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+                    <span>Amount Paid to Spouse:</span>
+                    <span id="spouseSplitDollarLabel" class="font-mono text-sky-700">$15,000</span>
+                  </div>
+                  <input id="spouseSplitSlider" type="range" min="0" max="60000" step="1000" value="15000"
+                    class="w-full accent-sky-600 cursor-pointer" />
+                </div>
+
+                <!-- TOSI / Reasonableness Warning -->
+                <div id="tosiWarningBox" class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+                  <strong>CRA Reasonableness Rule:</strong> Spousal T4 salary must reflect fair market value for actual IT admin, bookkeeping, or marketing work performed.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: IT Incorporation Compliance & Rules Callout -->
+        <div class="bg-navy-900 text-slate-200 rounded-2xl shadow-sm border border-slate-800 p-5 space-y-3.5">
+          <div class="flex items-center gap-2 text-amber-400 font-bold text-xs uppercase tracking-wider">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span>IT Consultant Tax Guardrails</span>
+          </div>
+
+          <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+            <div class="p-3 rounded-xl bg-navy-850 border border-slate-700/80">
+              <p class="font-semibold text-white mb-0.5">1. Personal Services Business (PSB) Risk</p>
+              <p class="text-slate-400">
+                If your IT corp bills a single client and you function like an incorporated employee, CRA may classify it as a <span class="text-amber-300 font-medium">PSB</span>—denying the Small Business Deduction (taxing retained profit at ~44.5% in ON) and disallowing general expenses. Paying out 100% as T4 salary mitigates PSB tax exposure.
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-navy-850 border border-slate-700/80">
+              <p class="font-semibold text-white mb-0.5">2. Tax on Split Income (TOSI) — Sec. 120.4</p>
+              <p class="text-slate-400">
+                For an IT services CCPC, dividends paid to a spouse under age 65 are taxed at the <span class="text-rose-300 font-medium">highest marginal rate</span> unless the spouse works an average of <span class="text-emerald-300 font-medium">20+ hours/week</span> in the business (Excluded Business exemption).
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL (8 cols on lg): KPIs, Optimization Chart, Detailed Statements & Rate Schedule -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- 4 Executive KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- KPI 1: Net Household After-Tax Cash -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Net Household Cash</span>
+              <span class="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <div class="mt-2">
+              <div id="kpiNetCash" class="text-2xl font-extrabold font-mono text-slate-900 tabular-nums">$194,210</div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                Owner Net: <span id="kpiOwnerNetCash" class="font-mono font-semibold text-slate-700">$141,850</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 2: Total Tax + CPP Outflow -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Total Tax + CPP Outflow</span>
+              <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" />
+                </svg>
+              </span>
+            </div>
+            <div class="mt-2">
+              <div id="kpiTotalOutflow" class="text-2xl font-extrabold font-mono text-rose-600 tabular-nums">$65,790</div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                Pure Tax: <span id="kpiPureTax" class="font-mono font-semibold text-slate-700">$57,470</span> | CPP: <span id="kpiTotalCpp" class="font-mono font-semibold text-amber-700">$8,320</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 3: Effective Combined Tax Rate -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">Effective Combined Rate</span>
+              <span class="p-1.5 rounded-lg bg-indigo-50 text-indigo-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+              </span>
+            </div>
+            <div class="mt-2">
+              <div id="kpiEffectiveRate" class="text-2xl font-extrabold font-mono text-slate-900 tabular-nums">25.30%</div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                Pure Tax Rate (Excl. CPP): <span id="kpiPureTaxRate" class="font-mono font-semibold text-slate-700">22.10%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI 4: New RRSP Contribution Room -->
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/90 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-slate-500">New RRSP Room Created</span>
+              <span class="p-1.5 rounded-lg bg-sky-50 text-sky-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                </svg>
+              </span>
+            </div>
+            <div class="mt-2">
+              <div id="kpiRrspRoom" class="text-2xl font-extrabold font-mono text-sky-700 tabular-nums">$16,441</div>
+              <div class="text-[11px] text-slate-500 mt-1">
+                18% of T4 up to <span id="kpiRrspMaxCap" class="font-mono font-semibold text-slate-700">$33,810</span> cap
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Optimization Curve Chart -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Tax &amp; Net Cash Optimization Curve (0% to 100% Salary)</h3>
+              <p class="text-xs text-slate-500">Compare Corporate Tax, Personal Tax, Combined CPP, and Net Household Cash across every T4/T5 split.</p>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+              <span class="text-slate-600">Lowest Outflow Split:</span>
+              <strong id="chartOptimalBadge" class="font-mono font-bold text-emerald-800">0% T4 / 100% T5</strong>
+            </div>
+          </div>
+
+          <div class="relative w-full h-72 sm:h-80">
+            <canvas id="optimizationChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Detailed Side-by-Side Financial Statements (T2 Corporate, Owner T1, Spouse & Household) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Detailed Corporate (T2) &amp; Personal (T1) Tax Statements</h3>
+              <p class="text-xs text-slate-500">Complete line-by-line integration reconciliation for the selected split.</p>
+            </div>
+            <span id="retainedSummaryPill" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+              Retained in Corp: $0
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+            <!-- Left Column: Corporate T2 Statement -->
+            <div class="p-5 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">A. Corporate Statement (T2)</h4>
+                <span id="corpSbdRateBadge" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">SBD: 11.70%</span>
+              </div>
+
+              <dl class="space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <dt class="text-slate-600">Gross CCPC Revenue</dt>
+                  <dd id="stmtGrossRev" class="font-mono font-semibold text-slate-900 tabular-nums">$220,000</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-slate-600">Less: Business Expenses</dt>
+                  <dd id="stmtExpenses" class="font-mono text-slate-700 tabular-nums">-$25,000</dd>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-slate-100 font-semibold">
+                  <dt class="text-slate-800">Net Income Before Owner Comp</dt>
+                  <dd id="stmtPreCompProfit" class="font-mono text-slate-900 tabular-nums">$195,000</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-emerald-700">Less: Owner T4 Gross Salary</dt>
+                  <dd id="stmtOwnerT4" class="font-mono text-emerald-700 tabular-nums">-$91,340</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-amber-700">Less: Employer CPP + CPP2 (Owner)</dt>
+                  <dd id="stmtErCpp" class="font-mono text-amber-700 tabular-nums">-$4,160</dd>
+                </div>
+                <div id="stmtSpouseCorpRow" class="hidden flex justify-between">
+                  <dt class="text-sky-700">Less: Spousal T4 + Employer CPP</dt>
+                  <dd id="stmtSpouseT4Corp" class="font-mono text-sky-700 tabular-nums">$0</dd>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-200 font-bold">
+                  <dt class="text-slate-900">Taxable Corporate Income</dt>
+                  <dd id="stmtCorpTaxable" class="font-mono text-slate-900 tabular-nums">$99,500</dd>
+                </div>
+                <div class="flex justify-between text-rose-600">
+                  <dt>Corporate Income Tax (Fed + Prov)</dt>
+                  <dd id="stmtCorpTax" class="font-mono font-semibold tabular-nums">-$11,642</dd>
+                </div>
+                <div id="stmtRetainedRow" class="hidden flex justify-between text-amber-700">
+                  <dt>Less: After-Tax Retained Earnings</dt>
+                  <dd id="stmtRetainedAfterTax" class="font-mono tabular-nums">$0</dd>
+                </div>
+                <div class="flex justify-between pt-2 border-t-2 border-slate-200 font-extrabold text-sky-800 bg-sky-50/60 px-2.5 py-2 rounded-lg">
+                  <dt>Cash Available for T5 Dividends</dt>
+                  <dd id="stmtDivPaid" class="font-mono tabular-nums">$87,858</dd>
+                </div>
+              </dl>
+            </div>
+
+            <!-- Right Column: Personal T1 & Household Statement -->
+            <div class="p-5 space-y-3">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">B. Owner T1 &amp; Household Summary</h4>
+                <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">EI-Exempt Owner</span>
+              </div>
+
+              <dl class="space-y-2 text-xs sm:text-sm">
+                <div class="flex justify-between">
+                  <dt class="text-slate-600">Owner Gross T4 Salary</dt>
+                  <dd id="stmtT1Salary" class="font-mono font-semibold text-slate-900 tabular-nums">$91,340</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-slate-600">Owner Cash T5 Dividends Received</dt>
+                  <dd id="stmtT1DivCash" class="font-mono font-semibold text-slate-900 tabular-nums">$87,858</dd>
+                </div>
+                <div class="flex justify-between text-slate-500 text-xs">
+                  <dt>T5 Taxable Gross-Up (+15% Non-Elig / +38% Elig)</dt>
+                  <dd id="stmtT1GrossUp" class="font-mono tabular-nums">+$13,179</dd>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-slate-100">
+                  <dt class="text-rose-600">Owner Federal Personal Income Tax</dt>
+                  <dd id="stmtOwnerFedTax" class="font-mono text-rose-600 tabular-nums">-$21,410</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-rose-600">Owner Provincial Tax (+ Surtax / Health Prem.)</dt>
+                  <dd id="stmtOwnerProvTax" class="font-mono text-rose-600 tabular-nums">-$11,230</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-amber-700">Owner Employee CPP + CPP2 Withheld</dt>
+                  <dd id="stmtEeCpp" class="font-mono text-amber-700 tabular-nums">-$4,160</dd>
+                </div>
+                <div class="flex justify-between pt-1.5 border-t border-slate-200 font-bold text-emerald-800">
+                  <dt>Owner Net Personal After-Tax Cash</dt>
+                  <dd id="stmtOwnerNetCash" class="font-mono tabular-nums">$142,398</dd>
+                </div>
+
+                <!-- Spouse & Combined Household Block -->
+                <div class="pt-2.5 mt-2 border-t border-dashed border-slate-300 space-y-1.5">
+                  <div class="flex justify-between text-xs">
+                    <dt class="text-slate-600">Spouse Gross Income (Outside + CCPC Split)</dt>
+                    <dd id="stmtSpouseGross" class="font-mono font-semibold text-slate-800 tabular-nums">$65,000</dd>
+                  </div>
+                  <div class="flex justify-between text-xs">
+                    <dt class="text-slate-600">Spouse Personal Tax + CPP/EI</dt>
+                    <dd id="stmtSpouseTax" class="font-mono text-rose-600 tabular-nums">-$14,120</dd>
+                  </div>
+                  <div class="flex justify-between pt-2 border-t-2 border-slate-200 font-extrabold text-slate-900 bg-emerald-50/80 px-2.5 py-2 rounded-lg">
+                    <dt>Combined Household Net Spendable Cash</dt>
+                    <dd id="stmtHouseholdNet" class="font-mono text-emerald-900 tabular-nums">$193,278</dd>
+                  </div>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rate Schedule & Assumptions Transparency Drawer/Card -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden">
+          <button id="toggleRatesDrawerBtn" type="button" class="w-full px-5 py-3.5 flex items-center justify-between text-left bg-slate-50 hover:bg-slate-100/80 transition">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span class="text-xs sm:text-sm font-bold text-slate-800">
+                Tax Parameters &amp; Legislative Rate Schedule (<span id="rateDrawerTitle">Ontario — 2026</span>)
+              </span>
+            </div>
+            <span id="rateDrawerChevron" class="text-xs font-semibold text-emerald-700">Show Details ▾</span>
+          </button>
+
+          <div id="ratesDrawerContent" class="hidden p-5 border-t border-slate-200 bg-white space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-slate-500 font-medium">Corporate SBD Rate</div>
+                <div id="paramSbdRate" class="font-mono font-bold text-slate-900 text-sm mt-0.5">11.70% (9.0% Fed + 2.7% ON)</div>
+                <div id="paramSbdLimit" class="text-[11px] text-slate-500 mt-0.5">Limit: $500,000</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-slate-500 font-medium">Corporate General Rate</div>
+                <div id="paramGenRate" class="font-mono font-bold text-slate-900 text-sm mt-0.5">26.50% (15.0% Fed + 11.5% ON)</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Generates GRIP for Eligible T5</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-slate-500 font-medium">Non-Eligible T5 DTC</div>
+                <div id="paramNonEligDtc" class="font-mono font-bold text-slate-900 text-sm mt-0.5">Fed 9.0301% | Prov 2.9863%</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">15% Gross-Up on cash dividend</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-slate-500 font-medium">CPP1 &amp; CPP2 Ceilings</div>
+                <div id="paramCppCeilings" class="font-mono font-bold text-slate-900 text-sm mt-0.5">YMPE $74,600 | YAMPE $85,000</div>
+                <div id="paramCppMax" class="text-[11px] text-slate-500 mt-0.5">Max EE/ER CPP1+2: $4,646.45 ea.</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-600 leading-relaxed space-y-1.5">
+              <p><strong>Methodology &amp; Key Tax Mechanics:</strong></p>
+              <ul class="list-disc pl-4 space-y-1">
+                <li><strong>Employer CPP/CPP2 Integration:</strong> When allocating a proportion of pre-tax corporate cash to T4 salary, the engine solves simultaneously so that <code class="font-mono text-slate-800">Gross T4 Salary + Employer CPP1 + Employer CPP2</code> equals your selected T4 allocation share—ensuring an apples-to-apples cash comparison.</li>
+                <li><strong>CPP Enhancement Tax Treatment:</strong> Base CPP (4.95% on earnings between $3,500 and YMPE) receives a 15% federal (14% in 2026+) and provincial non-refundable tax credit. Enhanced CPP1 (1.00%) and CPP2 (4.00% between YMPE and YAMPE) are claimed as direct deductions from Net Income (Line 22215).</li>
+                <li><strong>Ontario Specifics (2020–2030):</strong> Incorporates the Ontario Surtax (20% and 36% tiers applied on basic Ontario tax <em>before</em> Dividend Tax Credits), the Ontario Health Premium (up to $900), Ontario's SBD rate drop from 3.2% to 2.2% on July 1, 2026 (2.7% blended in 2026; 2.2% in 2027+), and the corresponding non-eligible DTC adjustment from 2.9863% to 1.9863% in 2027+.</li>
+                <li><strong>Quebec Note:</strong> For Quebec (QC), QPP contribution rates (slightly higher than CPP) and the federal Quebec Abatement (16.5% reduction of basic federal tax) are incorporated into the calculation.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Core Tax Engine & Interactive UI Script -->
+  <script>
+    /**
+     * ============================================================================
+     * CANADIAN CCPC & PERSONAL TAX DATA ENGINE (2020 - 2030)
+     * Covers all 13 Provinces & Territories, Federal Brackets, CPP/CPP2, RRSP Caps,
+     * Corporate Small Business & General Rates, Surtaxes (ON, PE), and DTC Rates.
+     * ============================================================================
+     */
+
+    // 1. Annual Federal, CPP/CPP2, and RRSP Parameters (2020 - 2030)
+    // Historical & legislated values for 2020-2026; indexed at ~2.0% inflation for 2027-2030.
+    const ANNUAL_FED_PARAMS = {
+      2020: {
+        ympe: 58700, yampe: 58700, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0030, cpp2Rate: 0.00,
+        rrspMax: 27230, fedBpaMax: 13229, fedBpaMin: 12298, cea: 1245,
+        fedBrackets: [
+          { upTo: 48535, rate: 0.15 },
+          { upTo: 97069, rate: 0.205 },
+          { upTo: 150473, rate: 0.26 },
+          { upTo: 214368, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2021: {
+        ympe: 61600, yampe: 61600, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0050, cpp2Rate: 0.00,
+        rrspMax: 27830, fedBpaMax: 13808, fedBpaMin: 12421, cea: 1257,
+        fedBrackets: [
+          { upTo: 49020, rate: 0.15 },
+          { upTo: 98040, rate: 0.205 },
+          { upTo: 151978, rate: 0.26 },
+          { upTo: 216511, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2022: {
+        ympe: 64900, yampe: 64900, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0075, cpp2Rate: 0.00,
+        rrspMax: 29210, fedBpaMax: 14398, fedBpaMin: 12719, cea: 1287,
+        fedBrackets: [
+          { upTo: 50197, rate: 0.15 },
+          { upTo: 100392, rate: 0.205 },
+          { upTo: 155625, rate: 0.26 },
+          { upTo: 221708, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2023: {
+        ympe: 66600, yampe: 66600, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.00,
+        rrspMax: 30780, fedBpaMax: 15000, fedBpaMin: 13520, cea: 1368,
+        fedBrackets: [
+          { upTo: 53359, rate: 0.15 },
+          { upTo: 106717, rate: 0.205 },
+          { upTo: 165430, rate: 0.26 },
+          { upTo: 235675, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2024: {
+        ympe: 68500, yampe: 73200, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 31560, fedBpaMax: 15705, fedBpaMin: 14156, cea: 1433,
+        fedBrackets: [
+          { upTo: 55867, rate: 0.15 },
+          { upTo: 111733, rate: 0.205 },
+          { upTo: 173205, rate: 0.26 },
+          { upTo: 246752, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2025: {
+        ympe: 71300, yampe: 81200, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 32490, fedBpaMax: 16129, fedBpaMin: 14538, cea: 1471,
+        // Note: Federal lowest bracket reduced to 14.5% blended in 2025, 14.0% in 2026+
+        fedBrackets: [
+          { upTo: 57375, rate: 0.145 },
+          { upTo: 114750, rate: 0.205 },
+          { upTo: 177882, rate: 0.26 },
+          { upTo: 253414, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2026: {
+        ympe: 74600, yampe: 85000, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 33810, fedBpaMax: 16452, fedBpaMin: 14829, cea: 1501,
+        fedBrackets: [
+          { upTo: 58523, rate: 0.14 },
+          { upTo: 117045, rate: 0.205 },
+          { upTo: 181440, rate: 0.26 },
+          { upTo: 258482, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2027: {
+        ympe: 76500, yampe: 87200, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 34650, fedBpaMax: 16781, fedBpaMin: 15126, cea: 1531,
+        fedBrackets: [
+          { upTo: 59693, rate: 0.14 },
+          { upTo: 119386, rate: 0.205 },
+          { upTo: 185069, rate: 0.26 },
+          { upTo: 263652, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2028: {
+        ympe: 78400, yampe: 89400, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 35520, fedBpaMax: 17117, fedBpaMin: 15428, cea: 1562,
+        fedBrackets: [
+          { upTo: 60887, rate: 0.14 },
+          { upTo: 121774, rate: 0.205 },
+          { upTo: 188770, rate: 0.26 },
+          { upTo: 268925, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2029: {
+        ympe: 80400, yampe: 91700, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 36410, fedBpaMax: 17459, fedBpaMin: 15737, cea: 1593,
+        fedBrackets: [
+          { upTo: 62105, rate: 0.14 },
+          { upTo: 124209, rate: 0.205 },
+          { upTo: 192545, rate: 0.26 },
+          { upTo: 274303, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2030: {
+        ympe: 82400, yampe: 94000, cppBasicExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        rrspMax: 37320, fedBpaMax: 17808, fedBpaMin: 16051, cea: 1625,
+        fedBrackets: [
+          { upTo: 63347, rate: 0.14 },
+          { upTo: 126693, rate: 0.205 },
+          { upTo: 196396, rate: 0.26 },
+          { upTo: 279789, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      }
+    };
+
+    // Federal Dividend Gross-Up & Credit Rates (on grossed-up dividend)
+    const FED_DIV_RATES = {
+      nonEligibleGrossUp: 0.15,
+      nonEligibleDtcOnGrossed: 0.090301, // 9/13 of 15% gross-up
+      eligibleGrossUp: 0.38,
+      eligibleDtcOnGrossed: 0.150198     // 6/11 of 38% gross-up
+    };
+
+    // 2. Provincial & Territorial Tax Profiles (2026 Base + Year-Specific Adjustments)
+    // Brackets are specified for 2026 and scaled cleanly by ~2%/yr for 2020-2025 (backward) and 2027-2030 (forward).
+    const PROVINCE_DATA = {
+      ON: {
+        name: 'Ontario',
+        sbdLimit: 500000,
+        getCorpRates: (yr) => {
+          // ON SBD was 3.2% through June 30, 2026; drops to 2.2% July 1, 2026 (2.7% blended in 2026, 2.2% in 2027+)
+          let provSbd = 0.032;
+          if (yr === 2026) provSbd = 0.027;
+          else if (yr >= 2027) provSbd = 0.022;
+          return { fedSbd: 0.09, provSbd, fedGen: 0.15, provGen: 0.115 };
+        },
+        getDtcRates: (yr) => ({
+          // ON Non-eligible DTC adjusts from 2.9863% to 1.9863% starting 2027 alongside lower SBD rate
+          nonEligible: yr >= 2027 ? 0.019863 : 0.029863,
+          eligible: 0.10
+        }),
+        bpa2026: 12989,
+        brackets2026: [
+          { upTo: 53891, rate: 0.0505 },
+          { upTo: 107785, rate: 0.0915 },
+          { upTo: 150000, rate: 0.1116 },
+          { upTo: 220000, rate: 0.1216 },
+          { upTo: Infinity, rate: 0.1316 }
+        ],
+        // Ontario Surtax (applied on basic ON tax BEFORE Dividend Tax Credits) + Ontario Health Premium
+        calcSurtaxAndExtras: (basicProvTax, taxableIncome, scale) => {
+          const tier1 = 5818 * scale;
+          const tier2 = 7446 * scale;
+          let surtax = 0;
+          if (basicProvTax > tier1) surtax += 0.20 * (basicProvTax - tier1);
+          if (basicProvTax > tier2) surtax += 0.36 * (basicProvTax - tier2);
+
+          // Ontario Health Premium (OHP) schedule
+          let ohp = 0;
+          if (taxableIncome > 200600) ohp = 900;
+          else if (taxableIncome > 200000) ohp = Math.min(900, 750 + 0.25 * (taxableIncome - 200000));
+          else if (taxableIncome > 72600) ohp = 750;
+          else if (taxableIncome > 72000) ohp = Math.min(750, 600 + 0.25 * (taxableIncome - 72000));
+          else if (taxableIncome > 48600) ohp = 600;
+          else if (taxableIncome > 48000) ohp = Math.min(600, 450 + 0.25 * (taxableIncome - 48000));
+          else if (taxableIncome > 36600) ohp = 450;
+          else if (taxableIncome > 36000) ohp = Math.min(450, 300 + 0.25 * (taxableIncome - 36000));
+          else if (taxableIncome > 25000) ohp = 300;
+          else if (taxableIncome > 20000) ohp = Math.min(300, 0.06 * (taxableIncome - 20000));
+
+          return { surtax, extras: ohp };
+        }
+      },
+      AB: {
+        name: 'Alberta',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.02, fedGen: 0.15, provGen: 0.08 }),
+        getDtcRates: () => ({ nonEligible: 0.0218, eligible: 0.0812 }),
+        bpa2026: 22323,
+        brackets2026: [
+          { upTo: 60000, rate: 0.08 },
+          { upTo: 151234, rate: 0.10 },
+          { upTo: 181481, rate: 0.12 },
+          { upTo: 241974, rate: 0.13 },
+          { upTo: 362961, rate: 0.14 },
+          { upTo: Infinity, rate: 0.15 }
+        ]
+      },
+      BC: {
+        name: 'British Columbia',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.02, fedGen: 0.15, provGen: 0.12 }),
+        getDtcRates: () => ({ nonEligible: 0.0196, eligible: 0.12 }),
+        bpa2026: 13216,
+        brackets2026: [
+          { upTo: 49279, rate: 0.0506 },
+          { upTo: 98560, rate: 0.077 },
+          { upTo: 113158, rate: 0.105 },
+          { upTo: 137407, rate: 0.1229 },
+          { upTo: 186306, rate: 0.147 },
+          { upTo: 259829, rate: 0.168 },
+          { upTo: Infinity, rate: 0.205 }
+        ]
+      },
+      MB: {
+        name: 'Manitoba',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.00, fedGen: 0.15, provGen: 0.12 }),
+        getDtcRates: () => ({ nonEligible: 0.007835, eligible: 0.08 }),
+        bpa2026: 16206,
+        brackets2026: [
+          { upTo: 47564, rate: 0.108 },
+          { upTo: 101200, rate: 0.1275 },
+          { upTo: Infinity, rate: 0.174 }
+        ]
+      },
+      NB: {
+        name: 'New Brunswick',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.025, fedGen: 0.15, provGen: 0.14 }),
+        getDtcRates: () => ({ nonEligible: 0.0275, eligible: 0.14 }),
+        bpa2026: 13664,
+        brackets2026: [
+          { upTo: 51306, rate: 0.094 },
+          { upTo: 102614, rate: 0.14 },
+          { upTo: 190060, rate: 0.16 },
+          { upTo: Infinity, rate: 0.195 }
+        ]
+      },
+      NL: {
+        name: 'Newfoundland & Labrador',
+        sbdLimit: 500000,
+        getCorpRates: (yr) => ({ fedSbd: 0.09, provSbd: yr >= 2024 ? 0.025 : 0.03, fedGen: 0.15, provGen: 0.15 }),
+        getDtcRates: () => ({ nonEligible: 0.032, eligible: 0.063 }),
+        bpa2026: 11188,
+        brackets2026: [
+          { upTo: 44192, rate: 0.087 },
+          { upTo: 88382, rate: 0.145 },
+          { upTo: 157792, rate: 0.158 },
+          { upTo: 220910, rate: 0.178 },
+          { upTo: 282214, rate: 0.198 },
+          { upTo: 564429, rate: 0.208 },
+          { upTo: 1128858, rate: 0.213 },
+          { upTo: Infinity, rate: 0.218 }
+        ]
+      },
+      NS: {
+        name: 'Nova Scotia',
+        sbdLimit: 700000, // NS raised SBD limit to $700,000 in 2025/2026
+        getCorpRates: (yr) => ({ fedSbd: 0.09, provSbd: yr >= 2025 ? 0.015 : 0.025, fedGen: 0.15, provGen: 0.14 }),
+        getDtcRates: () => ({ nonEligible: 0.0299, eligible: 0.0885 }),
+        bpa2026: 11932,
+        brackets2026: [
+          { upTo: 30995, rate: 0.0879 },
+          { upTo: 61991, rate: 0.1495 },
+          { upTo: 97417, rate: 0.1667 },
+          { upTo: 157124, rate: 0.175 },
+          { upTo: Infinity, rate: 0.21 }
+        ]
+      },
+      NT: {
+        name: 'Northwest Territories',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.02, fedGen: 0.15, provGen: 0.115 }),
+        getDtcRates: () => ({ nonEligible: 0.06, eligible: 0.115 }),
+        bpa2026: 17842,
+        brackets2026: [
+          { upTo: 51964, rate: 0.059 },
+          { upTo: 103930, rate: 0.086 },
+          { upTo: 168967, rate: 0.122 },
+          { upTo: Infinity, rate: 0.1405 }
+        ]
+      },
+      NU: {
+        name: 'Nunavut',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.03, fedGen: 0.15, provGen: 0.12 }),
+        getDtcRates: () => ({ nonEligible: 0.0261, eligible: 0.0551 }),
+        bpa2026: 19274,
+        brackets2026: [
+          { upTo: 54707, rate: 0.04 },
+          { upTo: 109413, rate: 0.07 },
+          { upTo: 177881, rate: 0.09 },
+          { upTo: Infinity, rate: 0.115 }
+        ]
+      },
+      PE: {
+        name: 'Prince Edward Island',
+        sbdLimit: 600000, // PE SBD limit $600k
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.01, fedGen: 0.15, provGen: 0.16 }),
+        getDtcRates: () => ({ nonEligible: 0.013, eligible: 0.105 }),
+        bpa2026: 14650,
+        brackets2026: [
+          { upTo: 33328, rate: 0.095 },
+          { upTo: 64656, rate: 0.1347 },
+          { upTo: 105000, rate: 0.166 },
+          { upTo: 140000, rate: 0.1762 },
+          { upTo: Infinity, rate: 0.19 }
+        ],
+        calcSurtaxAndExtras: (basicProvTax, taxableIncome, scale) => {
+          const threshold = 12500 * scale;
+          const surtax = basicProvTax > threshold ? 0.10 * (basicProvTax - threshold) : 0;
+          return { surtax, extras: 0 };
+        }
+      },
+      QC: {
+        name: 'Quebec',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.032, fedGen: 0.15, provGen: 0.115 }),
+        getDtcRates: () => ({ nonEligible: 0.0342, eligible: 0.117 }),
+        bpa2026: 18952,
+        brackets2026: [
+          { upTo: 54345, rate: 0.14 },
+          { upTo: 108680, rate: 0.19 },
+          { upTo: 132245, rate: 0.24 },
+          { upTo: Infinity, rate: 0.2575 }
+        ],
+        isQuebec: true // Applies 16.5% Federal Quebec Abatement & QPP adjustment
+      },
+      SK: {
+        name: 'Saskatchewan',
+        sbdLimit: 600000, // SK SBD limit $600k
+        getCorpRates: (yr) => ({ fedSbd: 0.09, provSbd: yr >= 2024 ? 0.01 : 0.02, fedGen: 0.15, provGen: 0.12 }),
+        getDtcRates: () => ({ nonEligible: 0.02105, eligible: 0.11 }),
+        bpa2026: 19491,
+        brackets2026: [
+          { upTo: 53463, rate: 0.105 },
+          { upTo: 152750, rate: 0.125 },
+          { upTo: Infinity, rate: 0.145 }
+        ]
+      },
+      YT: {
+        name: 'Yukon',
+        sbdLimit: 500000,
+        getCorpRates: () => ({ fedSbd: 0.09, provSbd: 0.00, fedGen: 0.15, provGen: 0.12 }),
+        getDtcRates: () => ({ nonEligible: 0.0067, eligible: 0.1202 }),
+        bpa2026: 16452,
+        brackets2026: [
+          { upTo: 58523, rate: 0.064 },
+          { upTo: 117045, rate: 0.09 },
+          { upTo: 181440, rate: 0.109 },
+          { upTo: 500000, rate: 0.128 },
+          { upTo: Infinity, rate: 0.15 }
+        ]
+      }
+    };
+
+    /**
+     * Helper: Compute progressive tax across brackets
+     */
+    function applyBrackets(taxableIncome, brackets) {
+      if (taxableIncome <= 0) return 0;
+      let tax = 0;
+      let prevLimit = 0;
+      for (const b of brackets) {
+        if (taxableIncome > prevLimit) {
+          const slice = Math.min(taxableIncome, b.upTo) - prevLimit;
+          tax += slice * b.rate;
+          prevLimit = b.upTo;
+        } else {
+          break;
+        }
+      }
+      return tax;
+    }
+
+    /**
+     * Helper: Compute Employee / Employer CPP1 + CPP2 (or QPP1 + QPP2 in Quebec)
+     */
+    function calculateCpp(salary, fedParams, isQuebec = false) {
+      if (salary <= fedParams.cppBasicExemption) {
+        return { baseCpp: 0, enhCpp1: 0, cpp2: 0, total: 0 };
+      }
+      // QPP has ~0.45% higher base rate than CPP
+      const baseRate = isQuebec ? fedParams.cppBaseRate + 0.0045 : fedParams.cppBaseRate;
+      const enh1Rate = fedParams.cppEnh1Rate;
+      const cpp2Rate = fedParams.cpp2Rate;
+
+      const pensionable1 = Math.max(0, Math.min(salary, fedParams.ympe) - fedParams.cppBasicExemption);
+      const baseCpp = pensionable1 * baseRate;
+      const enhCpp1 = pensionable1 * enh1Rate;
+
+      const pensionable2 = fedParams.yampe > fedParams.ympe
+        ? Math.max(0, Math.min(salary, fedParams.yampe) - fedParams.ympe)
+        : 0;
+      const cpp2 = pensionable2 * cpp2Rate;
+
+      return {
+        baseCpp,
+        enhCpp1,
+        cpp2,
+        total: baseCpp + enhCpp1 + cpp2
+      };
+    }
+
+    /**
+     * Helper: Solve Gross T4 Salary from a Target Pre-Tax Corporate Compensation Budget
+     * where Budget = Gross Salary + Employer CPP1 + Employer CPP2
+     */
+    function solveSalaryFromBudget(budget, fedParams, isQuebec = false) {
+      if (budget <= 0) return 0;
+      let low = 0;
+      let high = budget;
+      for (let i = 0; i < 40; i++) {
+        const mid = (low + high) / 2;
+        const erCpp = calculateCpp(mid, fedParams, isQuebec).total;
+        if (mid + erCpp <= budget) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      return low;
+    }
+
+    /**
+     * Helper: Calculate Individual T1 Personal Income Tax & Payroll Deductions
+     */
+    function calculatePersonalT1({
+      salary = 0,
+      nonEligibleDiv = 0,
+      eligibleDiv = 0,
+      isTosiDividend = false,
+      provCode = 'ON',
+      year = 2026,
+      isEiExempt = true
+    }) {
+      const fed = ANNUAL_FED_PARAMS[year];
+      const prov = PROVINCE_DATA[provCode];
+      const isQuebec = Boolean(prov.isQuebec);
+
+      // Scale provincial brackets/BPA relative to 2026 (~2% per year)
+      const scale = Math.pow(1.02, year - 2026);
+      const provBrackets = prov.brackets2026.map(b => ({
+        upTo: b.upTo === Infinity ? Infinity : Math.round(b.upTo * scale),
+        rate: b.rate
+      }));
+      const provBpa = Math.round(prov.bpa2026 * scale);
+      const dtcRates = prov.getDtcRates(year);
+
+      // 1. CPP / QPP & EI
+      const cpp = calculateCpp(salary, fed, isQuebec);
+      const eiMax = 1077 * scale;
+      const ei = isEiExempt ? 0 : Math.min(salary * 0.0164, eiMax);
+
+      // 2. Dividend Gross-Ups
+      const nonEligGrossed = nonEligibleDiv * (1 + FED_DIV_RATES.nonEligibleGrossUp);
+      const eligGrossed = eligibleDiv * (1 + FED_DIV_RATES.eligibleGrossUp);
+
+      // 3. Taxable Income (Line 26000)
+      // Note: Enhanced CPP1 + CPP2 are deducted from Net Income (Line 22215)
+      const enhCppDeduction = cpp.enhCpp1 + cpp.cpp2;
+      const taxableIncome = Math.max(0, salary + nonEligGrossed + eligGrossed - enhCppDeduction);
+
+      // 4. Federal Tax Calculation
+      const lowestFedRate = fed.fedBrackets[0].rate;
+      // Federal BPA phase-out between 2nd-highest and top bracket
+      const bpaStart = fed.fedBrackets[2].upTo;
+      const bpaEnd = fed.fedBrackets[3].upTo;
+      let fedBpa = fed.fedBpaMax;
+      if (taxableIncome >= bpaEnd) {
+        fedBpa = fed.fedBpaMin;
+      } else if (taxableIncome > bpaStart) {
+        const ratio = (taxableIncome - bpaStart) / (bpaEnd - bpaStart);
+        fedBpa = fed.fedBpaMax - ratio * (fed.fedBpaMax - fed.fedBpaMin);
+      }
+
+      const fedCea = salary > 0 ? Math.min(salary, fed.cea) : 0;
+      const fedNonRefCredits = (fedBpa + cpp.baseCpp + ei + fedCea) * lowestFedRate;
+
+      let grossFedTax = applyBrackets(taxableIncome, fed.fedBrackets);
+      // If TOSI applies to split dividends, top federal rate (33%) applies directly to grossed-up dividend
+      if (isTosiDividend && (nonEligGrossed + eligGrossed) > 0) {
+        const nonDivTaxable = Math.max(0, salary - enhCppDeduction);
+        grossFedTax = applyBrackets(nonDivTaxable, fed.fedBrackets) + (nonEligGrossed + eligGrossed) * 0.33;
+      }
+
+      const fedDtc = (nonEligGrossed * FED_DIV_RATES.nonEligibleDtcOnGrossed) +
+                     (eligGrossed * FED_DIV_RATES.eligibleDtcOnGrossed);
+
+      let netFedTax = Math.max(0, grossFedTax - fedNonRefCredits - fedDtc);
+      if (isQuebec) {
+        // 16.5% Federal Quebec Tax Abatement
+        netFedTax = netFedTax * (1 - 0.165);
+      }
+
+      // 5. Provincial Tax Calculation
+      const lowestProvRate = provBrackets[0].rate;
+      const provNonRefCredits = (provBpa + cpp.baseCpp + ei) * lowestProvRate;
+
+      let grossProvTax = applyBrackets(taxableIncome, provBrackets);
+      const topProvRate = provBrackets[provBrackets.length - 1].rate;
+      if (isTosiDividend && (nonEligGrossed + eligGrossed) > 0) {
+        const nonDivTaxable = Math.max(0, salary - enhCppDeduction);
+        grossProvTax = applyBrackets(nonDivTaxable, provBrackets) + (nonEligGrossed + eligGrossed) * topProvRate;
+      }
+
+      // Basic provincial tax BEFORE Dividend Tax Credits (critical for ON & PE surtax calculation)
+      const basicProvTaxBeforeDtc = Math.max(0, grossProvTax - provNonRefCredits);
+
+      let surtax = 0;
+      let extras = 0;
+      if (typeof prov.calcSurtaxAndExtras === 'function') {
+        const res = prov.calcSurtaxAndExtras(basicProvTaxBeforeDtc, taxableIncome, scale);
+        surtax = res.surtax;
+        extras = res.extras;
+      }
+
+      const provDtc = (nonEligGrossed * dtcRates.nonEligible) +
+                      (eligGrossed * dtcRates.eligible);
+
+      // In ON/PE, surtax is computed on basic tax before DTC, then DTC reduces total provincial tax
+      const netProvTax = Math.max(0, basicProvTaxBeforeDtc + surtax - provDtc) + extras;
+
+      const totalIncomeTax = netFedTax + netProvTax;
+      const totalPayroll = cpp.total + ei;
+      const grossCashReceived = salary + nonEligibleDiv + eligibleDiv;
+      const netCashAfterTax = grossCashReceived - totalIncomeTax - totalPayroll;
+
+      return {
+        grossCashReceived,
+        taxableIncome,
+        fedTax: netFedTax,
+        provTax: netProvTax,
+        totalIncomeTax,
+        cpp,
+        ei,
+        totalPayroll,
+        netCashAfterTax
+      };
+    }
+
+    /**
+     * Master Simulation Function for a Given T4 Proportion (0 to 100)
+     */
+    function simulateScenario(state, t4ProportionPct) {
+      const fed = ANNUAL_FED_PARAMS[state.year];
+      const prov = PROVINCE_DATA[state.province];
+      const isQuebec = Boolean(prov.isQuebec);
+      const corpRates = prov.getCorpRates(state.year);
+
+      const grossRev = Math.max(0, state.grossIncome);
+      const expenses = Math.max(0, state.expenses);
+      const netBeforeComp = Math.max(0, grossRev - expenses);
+
+      // Optional Spousal Split from CCPC
+      let spouseCcpcT4 = 0;
+      let spouseCcpcErCpp = 0;
+      let spouseCcpcT5 = 0;
+      let isSpouseT5Tosi = false;
+
+      if (state.spouseSplitEnabled && state.spouseSplitAmount > 0) {
+        if (state.spouseSplitType === 'T4') {
+          const maxSpouseBudget = netBeforeComp;
+          const budget = Math.min(state.spouseSplitAmount, maxSpouseBudget);
+          spouseCcpcT4 = solveSalaryFromBudget(budget, fed, isQuebec);
+          spouseCcpcErCpp = calculateCpp(spouseCcpcT4, fed, isQuebec).total;
+        } else {
+          // T5 Dividend split to spouse (paid out of after-tax corporate earnings)
+          spouseCcpcT5 = state.spouseSplitAmount;
+          isSpouseT5Tosi = true; // Flagged as subject to TOSI unless excluded business
+        }
+      }
+
+      const profitAfterSpouseT4 = Math.max(0, netBeforeComp - spouseCcpcT4 - spouseCcpcErCpp);
+
+      // Optional Corporate Retention (Pre-Owner Compensation Cash Retained)
+      const preCompRetained = state.retainEnabled
+        ? Math.min(Math.max(0, state.retainedAmount), profitAfterSpouseT4)
+        : 0;
+
+      // Pool available for Owner Compensation (T4 + ER CPP + Pre-Tax Dividend Pool)
+      const ownerDistributablePool = Math.max(0, profitAfterSpouseT4 - preCompRetained);
+
+      // Allocate ownerDistributablePool according to t4ProportionPct (0..100)
+      const t4Budget = ownerDistributablePool * (t4ProportionPct / 100);
+      const ownerT4Salary = solveSalaryFromBudget(t4Budget, fed, isQuebec);
+      const ownerErCppObj = calculateCpp(ownerT4Salary, fed, isQuebec);
+      const ownerErCpp = ownerErCppObj.total;
+
+      // Taxable Corporate Income = Net Before Comp - Owner T4 - Owner ER CPP - Spouse T4 - Spouse ER CPP
+      const corpTaxableIncome = Math.max(0, netBeforeComp - ownerT4Salary - ownerErCpp - spouseCcpcT4 - spouseCcpcErCpp);
+
+      // Split Corporate Taxable Income between SBD Limit and General Rate
+      const sbdIncome = Math.min(corpTaxableIncome, prov.sbdLimit);
+      const genIncome = Math.max(0, corpTaxableIncome - prov.sbdLimit);
+
+      const combinedSbdRate = corpRates.fedSbd + corpRates.provSbd;
+      const combinedGenRate = corpRates.fedGen + corpRates.provGen;
+
+      const corpTaxSbd = sbdIncome * combinedSbdRate;
+      const corpTaxGen = genIncome * combinedGenRate;
+      const totalCorpTax = corpTaxSbd + corpTaxGen;
+
+      const afterTaxCorpProfit = Math.max(0, corpTaxableIncome - totalCorpTax);
+
+      // If user requested retention, keep the after-tax equivalent of preCompRetained inside the CCPC
+      const effectiveCorpRate = corpTaxableIncome > 0 ? totalCorpTax / corpTaxableIncome : combinedSbdRate;
+      const afterTaxRetained = preCompRetained * (1 - effectiveCorpRate);
+      const totalDividendsAvailable = Math.max(0, afterTaxCorpProfit - afterTaxRetained);
+
+      // Allocate any spousal T5 dividend first (capped at available dividends), remainder to owner
+      const actualSpouseT5 = Math.min(spouseCcpcT5, totalDividendsAvailable);
+      const ownerTotalDiv = Math.max(0, totalDividendsAvailable - actualSpouseT5);
+
+      // GRIP (General Rate Income Pool) = 72% of income taxed at the general corporate rate -> Eligible Dividends
+      const gripCreated = genIncome * 0.72;
+      const ownerEligibleDiv = Math.min(ownerTotalDiv, gripCreated);
+      const ownerNonEligibleDiv = Math.max(0, ownerTotalDiv - ownerEligibleDiv);
+
+      // Owner T1 Personal Tax
+      const ownerT1 = calculatePersonalT1({
+        salary: ownerT4Salary,
+        nonEligibleDiv: ownerNonEligibleDiv,
+        eligibleDiv: ownerEligibleDiv,
+        isTosiDividend: false,
+        provCode: state.province,
+        year: state.year,
+        isEiExempt: true
+      });
+
+      // Spouse T1 Personal Tax (Outside Gross Income + CCPC Split)
+      const spouseTotalSalary = Math.max(0, state.spouseIncome) + spouseCcpcT4;
+      const spouseT1 = calculatePersonalT1({
+        salary: spouseTotalSalary,
+        nonEligibleDiv: actualSpouseT5,
+        eligibleDiv: 0,
+        isTosiDividend: false, // Assumes spouse qualifies for Excluded Business (20+ hrs/wk) if enabled; warning shown in UI
+        provCode: state.province,
+        year: state.year,
+        isEiExempt: false // Outside employment income subject to standard EI
+      });
+
+      // Aggregate Metrics
+      const totalPureTax = totalCorpTax + ownerT1.totalIncomeTax + spouseT1.totalIncomeTax;
+      const totalOwnerCpp = ownerErCpp + ownerT1.cpp.total;
+      const totalSpousePayroll = spouseCcpcErCpp + spouseT1.totalPayroll;
+      const totalTaxAndCppOutflow = totalPureTax + totalOwnerCpp + totalSpousePayroll;
+
+      // Total Gross Economic Income Generated by Household (CCPC Pre-Comp Profit + Spouse Outside Income)
+      const totalEconomicIncome = netBeforeComp + Math.max(0, state.spouseIncome);
+      const netHouseholdCash = ownerT1.netCashAfterTax + spouseT1.netCashAfterTax;
+
+      const effectiveCombinedRate = totalEconomicIncome > 0
+        ? (totalTaxAndCppOutflow / totalEconomicIncome) * 100
+        : 0;
+      const pureTaxRate = totalEconomicIncome > 0
+        ? (totalPureTax / totalEconomicIncome) * 100
+        : 0;
+
+      // New RRSP Contribution Room Generated for Owner (18% of T4 up to annual dollar limit)
+      const newRrspRoom = Math.min(ownerT4Salary * 0.18, fed.rrspMax);
+
+      return {
+        t4ProportionPct,
+        grossRev,
+        expenses,
+        netBeforeComp,
+        ownerDistributablePool,
+        ownerT4Salary,
+        ownerErCpp,
+        ownerEeCpp: ownerT1.cpp.total,
+        totalOwnerCpp,
+        spouseCcpcT4,
+        spouseCcpcErCpp,
+        actualSpouseT5,
+        corpTaxableIncome,
+        combinedSbdRate,
+        combinedGenRate,
+        totalCorpTax,
+        afterTaxRetained,
+        ownerTotalDiv,
+        ownerEligibleDiv,
+        ownerNonEligibleDiv,
+        ownerT1,
+        spouseT1,
+        totalPureTax,
+        totalTaxAndCppOutflow,
+        netHouseholdCash,
+        effectiveCombinedRate,
+        pureTaxRate,
+        newRrspRoom,
+        rrspMax: fed.rrspMax,
+        ympe: fed.ympe,
+        yampe: fed.yampe
+      };
+    }
+
+    /**
+     * ============================================================================
+     * APPLICATION STATE & DOM CONTROLLER
+     * ============================================================================
+     */
+    const appState = {
+      province: 'ON',
+      year: 2026,
+      grossIncome: 220000,
+      expenses: 25000,
+      spouseIncome: 65000,
+      t4Proportion: 50,
+      retainEnabled: false,
+      retainedAmount: 30000,
+      spouseSplitEnabled: false,
+      spouseSplitType: 'T4',
+      spouseSplitAmount: 15000
+    };
+
+    const fmtCAD = (val) => {
+      const rounded = Math.round(val);
+      return (rounded < 0 ? '-$' : '$') + Math.abs(rounded).toLocaleString('en-CA');
+    };
+
+    const fmtPct = (val, decimals = 2) => `${val.toFixed(decimals)}%`;
+
+    let chartInstance = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3200);
+    }
+
+    /**
+     * Render / Update the Chart.js Optimization Curve across 0% to 100% T4 Salary
+     */
+    function updateOptimizationChart(currentResult) {
+      const labels = [];
+      const netCashSeries = [];
+      const corpTaxSeries = [];
+      const persTaxSeries = [];
+      const cppSeries = [];
+
+      let bestSplit = 0;
+      let lowestOutflow = Infinity;
+
+      for (let pct = 0; pct <= 100; pct += 5) {
+        const sim = simulateScenario(appState, pct);
+        labels.push(`${pct}%`);
+        netCashSeries.push(Math.round(sim.netHouseholdCash));
+        corpTaxSeries.push(Math.round(sim.totalCorpTax));
+        persTaxSeries.push(Math.round(sim.ownerT1.totalIncomeTax + sim.spouseT1.totalIncomeTax));
+        cppSeries.push(Math.round(sim.totalOwnerCpp + sim.spouseCcpcErCpp + sim.spouseT1.totalPayroll));
+
+        if (sim.totalTaxAndCppOutflow < lowestOutflow) {
+          lowestOutflow = sim.totalTaxAndCppOutflow;
+          bestSplit = pct;
+        }
+      }
+
+      document.getElementById('chartOptimalBadge').textContent = `${bestSplit}% T4 / ${100 - bestSplit}% T5`;
+
+      const ctx = document.getElementById('optimizationChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = netCashSeries;
+        chartInstance.data.datasets[1].data = persTaxSeries;
+        chartInstance.data.datasets[2].data = corpTaxSeries;
+        chartInstance.data.datasets[3].data = cppSeries;
+        chartInstance.update('none');
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Net Household Cash ($)',
+              data: netCashSeries,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.08)',
+              borderWidth: 3,
+              tension: 0.25,
+              fill: true,
+              pointRadius: 2.5,
+              pointHoverRadius: 5
+            },
+            {
+              label: 'Personal Income Tax ($)',
+              data: persTaxSeries,
+              borderColor: '#0284c7',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: 'Corporate Tax ($)',
+              data: corpTaxSeries,
+              borderColor: '#6366f1',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: 'Total CPP / Payroll ($)',
+              data: cppSeries,
+              borderColor: '#d97706',
+              borderDash: [5, 4],
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                boxWidth: 8,
+                font: { family: 'Inter', size: 11, weight: '600' }
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0b1324',
+              titleFont: { family: 'Inter', size: 12, weight: '700' },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              padding: 10,
+              cornerRadius: 10,
+              callbacks: {
+                title: (items) => `T4 Salary Mix: ${items[0].label} (T5: ${100 - parseInt(items[0].label)}%)`,
+                label: (ctx) => ` ${ctx.dataset.label}: $${ctx.parsed.y.toLocaleString('en-CA')}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Owner T4 Salary Allocation (%)',
+                font: { family: 'Inter', size: 11, weight: '600' },
+                color: '#64748b'
+              },
+              grid: { display: false },
+              ticks: { font: { family: 'JetBrains Mono', size: 10 } }
+            },
+            y: {
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: (v) => '$' + (v / 1000).toFixed(0) + 'k'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /**
+     * Update All UI Elements from Current State
+     */
+    function refreshDashboard() {
+      const res = simulateScenario(appState, appState.t4Proportion);
+      const prov = PROVINCE_DATA[appState.province];
+      const fed = ANNUAL_FED_PARAMS[appState.year];
+      const corpRates = prov.getCorpRates(appState.year);
+      const dtcRates = prov.getDtcRates(appState.year);
+
+      // Update slider visual gradient fill
+      const slider = document.getElementById('mixSlider');
+      slider.value = appState.t4Proportion;
+      slider.style.setProperty('--slider-pct', `${appState.t4Proportion}%`);
+
+      // Hero Slider Readouts
+      document.getElementById('t4PctLabel').textContent = `${appState.t4Proportion}%`;
+      document.getElementById('t5PctLabel').textContent = `${100 - appState.t4Proportion}%`;
+      document.getElementById('t4DollarHero').textContent = fmtCAD(res.ownerT4Salary);
+      document.getElementById('t5DollarHero').textContent = fmtCAD(res.ownerTotalDiv);
+      document.getElementById('availCorpProfitHero').textContent = fmtCAD(res.ownerDistributablePool);
+      document.getElementById('erCppHero').textContent = fmtCAD(res.ownerErCpp);
+
+      // Legislative Highlight Badge
+      const badgeEl = document.getElementById('yearLegislativeBadge');
+      if (appState.province === 'ON' && appState.year === 2026) {
+        badgeEl.textContent = 'ON 2026: Blended 2.7% SBD Rate (11.7% Total) & 14% Fed Base Bracket';
+      } else if (appState.province === 'ON' && appState.year >= 2027) {
+        badgeEl.textContent = `ON ${appState.year}: Lower 2.2% SBD Rate (11.2% Total) & 1.9863% Non-Elig DTC`;
+      } else {
+        badgeEl.textContent = `${appState.province} ${appState.year}: Combined SBD Rate ${(res.combinedSbdRate * 100).toFixed(2)}%`;
+      }
+
+      // Dividend Type Badge (Non-Eligible vs Eligible GRIP)
+      const divBadge = document.getElementById('dividendTypeBadge');
+      if (res.ownerEligibleDiv > 0) {
+        divBadge.textContent = `Split T5: ${fmtCAD(res.ownerNonEligibleDiv)} Non-Eligible + ${fmtCAD(res.ownerEligibleDiv)} Eligible (GRIP)`;
+      } else {
+        divBadge.textContent = '100% Non-Eligible (Other than Eligible) T5 Dividends';
+      }
+
+      // KPI Cards
+      document.getElementById('kpiNetCash').textContent = fmtCAD(res.netHouseholdCash);
+      document.getElementById('kpiOwnerNetCash').textContent = fmtCAD(res.ownerT1.netCashAfterTax);
+      document.getElementById('kpiTotalOutflow').textContent = fmtCAD(res.totalTaxAndCppOutflow);
+      document.getElementById('kpiPureTax').textContent = fmtCAD(res.totalPureTax);
+      document.getElementById('kpiTotalCpp').textContent = fmtCAD(res.totalOwnerCpp + res.spouseCcpcErCpp + res.spouseT1.cpp.total);
+      document.getElementById('kpiEffectiveRate').textContent = fmtPct(res.effectiveCombinedRate);
+      document.getElementById('kpiPureTaxRate').textContent = fmtPct(res.pureTaxRate);
+      document.getElementById('kpiRrspRoom').textContent = fmtCAD(res.newRrspRoom);
+      document.getElementById('kpiRrspMaxCap').textContent = fmtCAD(res.rrspMax);
+
+      // Corporate T2 Statement
+      document.getElementById('corpSbdRateBadge').textContent = `SBD: ${(res.combinedSbdRate * 100).toFixed(2)}%`;
+      document.getElementById('stmtGrossRev').textContent = fmtCAD(res.grossRev);
+      document.getElementById('stmtExpenses').textContent = `-${fmtCAD(res.expenses)}`;
+      document.getElementById('stmtPreCompProfit').textContent = fmtCAD(res.netBeforeComp);
+      document.getElementById('stmtOwnerT4').textContent = `-${fmtCAD(res.ownerT4Salary)}`;
+      document.getElementById('stmtErCpp').textContent = `-${fmtCAD(res.ownerErCpp)}`;
+
+      const spouseCorpRow = document.getElementById('stmtSpouseCorpRow');
+      if (appState.spouseSplitEnabled && appState.spouseSplitType === 'T4' && res.spouseCcpcT4 > 0) {
+        spouseCorpRow.classList.remove('hidden');
+        document.getElementById('stmtSpouseT4Corp').textContent = `-${fmtCAD(res.spouseCcpcT4 + res.spouseCcpcErCpp)}`;
+      } else {
+        spouseCorpRow.classList.add('hidden');
+      }
+
+      document.getElementById('stmtCorpTaxable').textContent = fmtCAD(res.corpTaxableIncome);
+      document.getElementById('stmtCorpTax').textContent = `-${fmtCAD(res.totalCorpTax)}`;
+
+      const retainedRow = document.getElementById('stmtRetainedRow');
+      const retainedPill = document.getElementById('retainedSummaryPill');
+      if (appState.retainEnabled && res.afterTaxRetained > 0) {
+        retainedRow.classList.remove('hidden');
+        retainedPill.classList.remove('hidden');
+        document.getElementById('stmtRetainedAfterTax').textContent = `-${fmtCAD(res.afterTaxRetained)}`;
+        retainedPill.textContent = `Retained in Corp (After-Tax): ${fmtCAD(res.afterTaxRetained)}`;
+      } else {
+        retainedRow.classList.add('hidden');
+        retainedPill.classList.add('hidden');
+      }
+
+      document.getElementById('stmtDivPaid').textContent = fmtCAD(res.ownerTotalDiv + res.actualSpouseT5);
+
+      // Personal T1 & Household Statement
+      document.getElementById('stmtT1Salary').textContent = fmtCAD(res.ownerT4Salary);
+      document.getElementById('stmtT1DivCash').textContent = fmtCAD(res.ownerTotalDiv);
+      const totalGrossUp = (res.ownerNonEligibleDiv * 0.15) + (res.ownerEligibleDiv * 0.38);
+      document.getElementById('stmtT1GrossUp').textContent = `+${fmtCAD(totalGrossUp)}`;
+      document.getElementById('stmtOwnerFedTax').textContent = `-${fmtCAD(res.ownerT1.fedTax)}`;
+      document.getElementById('stmtOwnerProvTax').textContent = `-${fmtCAD(res.ownerT1.provTax)}`;
+      document.getElementById('stmtEeCpp').textContent = `-${fmtCAD(res.ownerEeCpp)}`;
+      document.getElementById('stmtOwnerNetCash').textContent = fmtCAD(res.ownerT1.netCashAfterTax);
+
+      // Spouse & Combined Household
+      const spouseTotalGross = Math.max(0, appState.spouseIncome) + res.spouseCcpcT4 + res.actualSpouseT5;
+      document.getElementById('stmtSpouseGross').textContent = fmtCAD(spouseTotalGross);
+      document.getElementById('stmtSpouseTax').textContent = `-${fmtCAD(res.spouseT1.totalIncomeTax + res.spouseT1.totalPayroll)}`;
+      document.getElementById('stmtHouseholdNet').textContent = fmtCAD(res.netHouseholdCash);
+
+      // Rate Drawer Parameters
+      document.getElementById('rateDrawerTitle').textContent = `${prov.name} (${appState.province}) — ${appState.year}`;
+      document.getElementById('paramSbdRate').textContent =
+        `${(res.combinedSbdRate * 100).toFixed(2)}% (${(corpRates.fedSbd * 100).toFixed(1)}% Fed + ${(corpRates.provSbd * 100).toFixed(2)}% ${appState.province})`;
+      document.getElementById('paramSbdLimit').textContent = `Business Limit: ${fmtCAD(prov.sbdLimit)}`;
+      document.getElementById('paramGenRate').textContent =
+        `${(res.combinedGenRate * 100).toFixed(2)}% (${(corpRates.fedGen * 100).toFixed(1)}% Fed + ${(corpRates.provGen * 100).toFixed(2)}% ${appState.province})`;
+      document.getElementById('paramNonEligDtc').textContent =
+        `Fed 9.0301% | ${appState.province} ${(dtcRates.nonEligible * 100).toFixed(4)}%`;
+      document.getElementById('paramCppCeilings').textContent =
+        `YMPE ${fmtCAD(fed.ympe)} | YAMPE ${fmtCAD(fed.yampe)}`;
+      const maxCpp = calculateCpp(fed.yampe, fed, Boolean(prov.isQuebec)).total;
+      document.getElementById('paramCppMax').textContent =
+        `Max EE/ER ${prov.isQuebec ? 'QPP' : 'CPP'}1+2: $${maxCpp.toFixed(2)} ea.`;
+
+      // Update Optimization Chart
+      updateOptimizationChart(res);
+    }
+
+    /**
+     * Wire Up Event Listeners on DOMContentLoaded
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Province & Year dropdowns
+      document.getElementById('provinceSelect').addEventListener('change', (e) => {
+        appState.province = e.target.value;
+        refreshDashboard();
+      });
+
+      document.getElementById('yearSelect').addEventListener('change', (e) => {
+        appState.year = parseInt(e.target.value, 10);
+        refreshDashboard();
+      });
+
+      // Numeric Inputs
+      document.getElementById('grossIncomeInput').addEventListener('input', (e) => {
+        appState.grossIncome = parseFloat(e.target.value) || 0;
+        refreshDashboard();
+      });
+
+      document.getElementById('expensesInput').addEventListener('input', (e) => {
+        appState.expenses = parseFloat(e.target.value) || 0;
+        refreshDashboard();
+      });
+
+      document.getElementById('spouseIncomeInput').addEventListener('input', (e) => {
+        appState.spouseIncome = parseFloat(e.target.value) || 0;
+        refreshDashboard();
+      });
+
+      // Corporate Retention Controls
+      document.getElementById('retainToggle').addEventListener('change', (e) => {
+        appState.retainEnabled = e.target.checked;
+        document.getElementById('retentionBox').classList.toggle('hidden', !appState.retainEnabled);
+        refreshDashboard();
+      });
+
+      document.getElementById('retainedAmountInput').addEventListener('input', (e) => {
+        appState.retainedAmount = parseFloat(e.target.value) || 0;
+        refreshDashboard();
+      });
+
+      // Spousal Income Splitting Controls
+      document.getElementById('spouseSplitToggle').addEventListener('change', (e) => {
+        appState.spouseSplitEnabled = e.target.checked;
+        document.getElementById('spouseSplitBox').classList.toggle('hidden', !appState.spouseSplitEnabled);
+        refreshDashboard();
+      });
+
+      document.getElementById('spouseSplitType').addEventListener('change', (e) => {
+        appState.spouseSplitType = e.target.value;
+        const warnBox = document.getElementById('tosiWarningBox');
+        if (appState.spouseSplitType === 'T4') {
+          warnBox.innerHTML = '<strong>CRA Reasonableness Rule:</strong> Spousal T4 salary must reflect fair market value for actual IT admin, bookkeeping, or marketing work performed.';
+        } else {
+          warnBox.innerHTML = '<strong>TOSI Warning (Sec. 120.4):</strong> Dividends to a spouse under 65 are taxed at the top marginal rate unless they work <strong>20+ hrs/week</strong> in the IT business.';
+        }
+        refreshDashboard();
+      });
+
+      document.getElementById('spouseSplitSlider').addEventListener('input', (e) => {
+        appState.spouseSplitAmount = parseFloat(e.target.value) || 0;
+        document.getElementById('spouseSplitDollarLabel').textContent = fmtCAD(appState.spouseSplitAmount);
+        refreshDashboard();
+      });
+
+      // Main T4 vs T5 Proportion Slider
+      document.getElementById('mixSlider').addEventListener('input', (e) => {
+        appState.t4Proportion = parseInt(e.target.value, 10);
+        refreshDashboard();
+      });
+
+      // Fixed Percentage Presets (0%, 50%, 100%)
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appState.t4Proportion = parseInt(btn.dataset.preset, 10);
+          refreshDashboard();
+        });
+      });
+
+      // Max CPP1 Target Preset (sets T4 salary closest to YMPE)
+      document.getElementById('presetMaxCppBtn').addEventListener('click', () => {
+        const fed = ANNUAL_FED_PARAMS[appState.year];
+        const prov = PROVINCE_DATA[appState.province];
+        const baseSim = simulateScenario(appState, 0);
+        if (baseSim.ownerDistributablePool <= 0) return;
+
+        const targetErCpp = calculateCpp(fed.ympe, fed, Boolean(prov.isQuebec)).total;
+        const targetBudget = fed.ympe + targetErCpp;
+        const pct = Math.min(100, Math.max(0, Math.round((targetBudget / baseSim.ownerDistributablePool) * 100)));
+        appState.t4Proportion = pct;
+        refreshDashboard();
+        showToast(`Set to Max CPP1 Target (~${fmtCAD(fed.ympe)} YMPE) at ${pct}% T4`);
+      });
+
+      // Max RRSP Target Preset (sets T4 salary closest to RRSP earned income cap = rrspMax / 0.18)
+      document.getElementById('presetMaxRrspBtn').addEventListener('click', () => {
+        const fed = ANNUAL_FED_PARAMS[appState.year];
+        const prov = PROVINCE_DATA[appState.province];
+        const baseSim = simulateScenario(appState, 0);
+        if (baseSim.ownerDistributablePool <= 0) return;
+
+        const targetSalary = Math.round(fed.rrspMax / 0.18);
+        const targetErCpp = calculateCpp(targetSalary, fed, Boolean(prov.isQuebec)).total;
+        const targetBudget = targetSalary + targetErCpp;
+        const pct = Math.min(100, Math.max(0, Math.round((targetBudget / baseSim.ownerDistributablePool) * 100)));
+        appState.t4Proportion = pct;
+        refreshDashboard();
+        showToast(`Set to Max RRSP Target (~${fmtCAD(targetSalary)} T4) at ${pct}% T4`);
+      });
+
+      // Auto-Find Lowest Total Tax + CPP Outflow Split
+      document.getElementById('autoOptimizeBtn').addEventListener('click', () => {
+        let bestPct = 0;
+        let minOutflow = Infinity;
+        for (let pct = 0; pct <= 100; pct++) {
+          const sim = simulateScenario(appState, pct);
+          if (sim.totalTaxAndCppOutflow < minOutflow) {
+            minOutflow = sim.totalTaxAndCppOutflow;
+            bestPct = pct;
+          }
+        }
+        appState.t4Proportion = bestPct;
+        refreshDashboard();
+        showToast(`Optimal Split Found: ${bestPct}% T4 Salary / ${100 - bestPct}% T5 Dividends`);
+      });
+
+      // Rate Schedule Drawer Toggle
+      document.getElementById('toggleRatesDrawerBtn').addEventListener('click', () => {
+        const content = document.getElementById('ratesDrawerContent');
+        const chevron = document.getElementById('rateDrawerChevron');
+        const isHidden = content.classList.contains('hidden');
+        content.classList.toggle('hidden');
+        chevron.textContent = isHidden ? 'Hide Details ▴' : 'Show Details ▾';
+      });
+
+      // Copy Summary to Clipboard (using execCommand fallback for iFrame safety)
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const res = simulateScenario(appState, appState.t4Proportion);
+        const summaryText = [
+          `CCPC Salary (T4) vs. Dividend (T5) Summary — ${appState.province} (${appState.year})`,
+          `------------------------------------------------------------`,
+          `CCPC Gross Revenue: ${fmtCAD(res.grossRev)} | Expenses: ${fmtCAD(res.expenses)}`,
+          `Allocation Mix: ${appState.t4Proportion}% T4 Salary / ${100 - appState.t4Proportion}% T5 Dividends`,
+          `Owner Gross T4 Salary: ${fmtCAD(res.ownerT4Salary)} (ER CPP: ${fmtCAD(res.ownerErCpp)} | EE CPP: ${fmtCAD(res.ownerEeCpp)})`,
+          `Owner Cash T5 Dividends: ${fmtCAD(res.ownerTotalDiv)}`,
+          `Corporate Tax (T2): ${fmtCAD(res.totalCorpTax)} | Owner Personal Tax (T1): ${fmtCAD(res.ownerT1.totalIncomeTax)}`,
+          `New RRSP Room Generated: ${fmtCAD(res.newRrspRoom)}`,
+          `Combined Household Net After-Tax Cash: ${fmtCAD(res.netHouseholdCash)} (Effective Rate: ${fmtPct(res.effectiveCombinedRate)})`
+        ].join('\n');
+
+        const textArea = document.createElement('textarea');
+        textArea.value = summaryText;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        document.body.appendChild(textArea);
+        textArea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Tax calculation summary copied to clipboard!');
+        } catch (err) {
+          showToast('Unable to copy automatically.');
+        }
+        document.body.removeChild(textArea);
+      });
+
+      // Initial render
+      refreshDashboard();
+    });
+  </script>
+<script src="/calculators/k2-embed.js"></script>
+</body>
+</html>

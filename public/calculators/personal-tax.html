@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K2 Financials | Canadian Personal Tax, RRSP/FHSA Savings &amp; RRSP Room Estimator (2020–2030)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & SELF-CONTAINED TAILWIND-INSPIRED SYSTEM
+       ========================================================================== */
+    :root {
+      --navy-950: #060b16;
+      --navy-900: #0b1324;
+      --navy-850: #111d35;
+      --navy-800: #182744;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --white: #ffffff;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --sky-700: #0369a1;
+      --sky-600: #0284c7;
+      --sky-100: #e0f2fe;
+      --sky-50: #f0f9ff;
+
+      --indigo-600: #4f46e5;
+      --indigo-100: #e0e7ff;
+      --indigo-50: #eef2ff;
+
+      --amber-800: #92400e;
+      --amber-600: #d97706;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --rose-700: #be123c;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --rose-50: #fff1f2;
+
+      --radius-lg: 14px;
+      --radius-xl: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--navy-950) 0%, var(--navy-900) 60%, var(--navy-850) 100%);
+      color: var(--white);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--slate-400);
+      margin: 0.1rem 0 0 0;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .select-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--navy-850);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 11px;
+      padding: 0.42rem 0.75rem;
+    }
+
+    .select-pill label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--slate-400);
+    }
+
+    .select-pill select {
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-pill select option {
+      background: var(--navy-900);
+      color: var(--white);
+    }
+
+    .year-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-official {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-projected {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.08);
+      hover: background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--slate-100);
+      padding: 0.45rem 0.8rem;
+      border-radius: 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-copy:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Preset Bar */
+    .preset-bar {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 0.85rem 1.15rem;
+      margin-top: 1.25rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .preset-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      padding: 0.42rem 0.8rem;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--slate-200);
+      color: var(--slate-900);
+    }
+
+    .preset-btn.accent {
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+      color: var(--emerald-700);
+    }
+
+    .preset-btn.accent:hover {
+      background: var(--emerald-100);
+    }
+
+    .preset-btn.reset {
+      background: var(--rose-50);
+      border-color: #fecdd3;
+      color: var(--rose-700);
+    }
+
+    .preset-btn.reset:hover {
+      background: var(--rose-100);
+    }
+
+    /* Main 2-Column Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+      margin-top: 1.25rem;
+      margin-bottom: 2.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 1040px) {
+      .main-grid {
+        grid-template-columns: 420px 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: var(--slate-50);
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--slate-800);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .card-body {
+      padding: 1.15rem 1.25rem;
+    }
+
+    /* Input Field Groups */
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .field-group {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 0.75rem 0.9rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-group:focus-within {
+      background: var(--white);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--slate-800);
+    }
+
+    .field-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.15rem 0.48rem;
+      border-radius: 6px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .field-pill.emerald {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .field-pill.sky {
+      background: var(--sky-100);
+      color: var(--sky-700);
+    }
+
+    .currency-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .currency-input-wrap {
+      position: relative;
+      flex: 1;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--slate-400);
+      font-weight: 700;
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    .currency-input {
+      width: 100%;
+      padding: 0.52rem 0.75rem 0.52rem 1.65rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 9px;
+      background: var(--white);
+      color: var(--slate-900);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.92rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .quick-inc-group {
+      display: flex;
+      gap: 0.28rem;
+    }
+
+    .inc-btn {
+      border: 1px solid var(--slate-300);
+      background: var(--white);
+      color: var(--slate-700);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.45rem 0.52rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .inc-btn:hover {
+      background: var(--slate-800);
+      color: var(--white);
+      border-color: var(--slate-800);
+    }
+
+    .range-slider {
+      width: 100%;
+      margin-top: 0.55rem;
+      accent-color: var(--emerald-600);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    .field-hint {
+      font-size: 0.71rem;
+      color: var(--slate-500);
+      margin-top: 0.32rem;
+      line-height: 1.4;
+    }
+
+    /* Right Panel Layout */
+    .right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* Top 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.95rem;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1240px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 1.05rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .kpi-card.refund-card {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 55%);
+    }
+
+    .kpi-card.owing-card {
+      border-color: #fecdd3;
+      background: linear-gradient(180deg, #fff1f2 0%, #ffffff 55%);
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0.45rem 0 0.3rem 0;
+      color: var(--slate-900);
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--slate-600);
+      line-height: 1.35;
+    }
+
+    /* RRSP & FHSA Impact Banner */
+    .savings-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+    }
+
+    @media (min-width: 720px) {
+      .savings-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .savings-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 13px;
+      padding: 0.85rem 1rem;
+    }
+
+    .savings-box.highlight {
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+    }
+
+    .savings-box-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--slate-600);
+    }
+
+    .savings-box-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald-700);
+      margin: 0.25rem 0;
+    }
+
+    .savings-box-desc {
+      font-size: 0.72rem;
+      color: var(--slate-500);
+    }
+
+    /* Interactive SVG Chart Container */
+    .chart-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--slate-600);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* T1 Summary Table */
+    .t1-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    .t1-table th {
+      text-align: left;
+      padding: 0.65rem 1rem;
+      background: var(--slate-50);
+      color: var(--slate-500);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .t1-table th.num, .t1-table td.num {
+      text-align: right;
+    }
+
+    .t1-table td {
+      padding: 0.62rem 1rem;
+      border-bottom: 1px solid var(--slate-100);
+      color: var(--slate-700);
+    }
+
+    .t1-table tr.section-row td {
+      background: var(--slate-50);
+      font-weight: 800;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      padding-top: 0.75rem;
+      padding-bottom: 0.55rem;
+    }
+
+    .t1-table tr.subtotal-row td {
+      font-weight: 700;
+      color: var(--slate-900);
+      background: #fafbfc;
+      border-top: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .t1-table tr.grand-row td {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--slate-900);
+      background: var(--emerald-50);
+      border-top: 2px solid #6ee7b7;
+      border-bottom: 2px solid #6ee7b7;
+      padding: 0.85rem 1rem;
+    }
+
+    .t1-table tr.grand-row.owing td {
+      background: var(--rose-50);
+      border-top-color: #fda4af;
+      border-bottom-color: #fda4af;
+    }
+
+    .cra-line-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--slate-500);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      padding: 0.08rem 0.38rem;
+      border-radius: 5px;
+      margin-left: 0.4rem;
+    }
+
+    .text-emerald { color: var(--emerald-700); }
+    .text-rose { color: var(--rose-600); }
+    .text-sky { color: var(--sky-700); }
+    .text-amber { color: var(--amber-800); }
+
+    /* Rate & Methodology Accordion */
+    .accordion-toggle {
+      width: 100%;
+      background: var(--slate-50);
+      border: none;
+      padding: 0.95rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-800);
+      text-align: left;
+    }
+
+    .accordion-toggle:hover {
+      background: var(--slate-100);
+    }
+
+    .accordion-body {
+      padding: 1.15rem 1.25rem;
+      border-top: 1px solid var(--slate-200);
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      display: none;
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .param-tile {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+    }
+
+    .param-tile-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--slate-500);
+    }
+
+    .param-tile-val {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-top: 0.2rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--navy-900);
+      color: var(--white);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 0.75rem 1.1rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+  </style>
+  <link rel="stylesheet" href="/calculators/k2-theme.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER: TITLE, PROVINCE & TAX YEAR SELECTORS
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+              <line x1="8" y1="6" x2="16" y2="6"></line>
+              <line x1="16" y1="14" x2="16" y2="18"></line>
+              <path d="M16 10h.01"></path>
+              <path d="M12 10h.01"></path>
+              <path d="M8 10h.01"></path>
+              <path d="M12 14h.01"></path>
+              <path d="M8 14h.01"></path>
+              <path d="M12 18h.01"></path>
+              <path d="M8 18h.01"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">
+              Canadian Personal Income Tax, RRSP/FHSA &amp; RRSP Room Estimator
+              <span id="yearStatusBadge" class="year-status-badge badge-official">Based on CRA rates (2026)</span>
+            </h1>
+            <p class="brand-sub">Federal &amp; Provincial T1 Engine • Dividend Gross-Up &amp; DTC • CPP/CPP2 &amp; EI • RRSP/FHSA Savings (2020–2030)</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="select-pill">
+            <label for="provinceSelect">Province / Territory:</label>
+            <select id="provinceSelect">
+              <option value="AB">Alberta (AB)</option>
+              <option value="BC">British Columbia (BC)</option>
+              <option value="MB">Manitoba (MB)</option>
+              <option value="NB">New Brunswick (NB)</option>
+              <option value="NL">Newfoundland &amp; Labrador (NL)</option>
+              <option value="NT">Northwest Territories (NT)</option>
+              <option value="NS">Nova Scotia (NS)</option>
+              <option value="NU">Nunavut (NU)</option>
+              <option value="ON" selected>Ontario (ON)</option>
+              <option value="PE">Prince Edward Island (PE)</option>
+              <option value="QC">Quebec (QC)</option>
+              <option value="SK">Saskatchewan (SK)</option>
+              <option value="YT">Yukon (YT)</option>
+            </select>
+          </div>
+
+          <div class="select-pill">
+            <label for="yearSelect">Tax Year:</label>
+            <select id="yearSelect">
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027 (Projected)</option>
+              <option value="2028">2028 (Projected)</option>
+              <option value="2029">2029 (Projected)</option>
+              <option value="2030">2030 (Projected)</option>
+            </select>
+          </div>
+
+          <button id="copySummaryBtn" type="button" class="btn-copy">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            Copy Summary
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ======================================================================
+         QUICK SCENARIO PRESETS BAR
+         ====================================================================== -->
+    <section class="preset-bar" aria-label="Quick Scenarios">
+      <div class="preset-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+        Quick Scenarios:
+      </div>
+      <div class="preset-buttons">
+        <button type="button" class="preset-btn accent" data-preset="salaried">Salaried Employee ($95k)</button>
+        <button type="button" class="preset-btn" data-preset="consultant">IT Consultant / Self-Employed ($140k)</button>
+        <button type="button" class="preset-btn" data-preset="mixed">Mixed T4 + Dividends ($120k)</button>
+        <button type="button" class="preset-btn" data-preset="firstHome">First-Time Homebuyer (Max FHSA + RRSP)</button>
+        <button type="button" class="preset-btn reset" data-preset="clear">Clear / Reset</button>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         MAIN TWO-COLUMN WORKSPACE
+         ====================================================================== -->
+    <div class="main-grid">
+      <!-- LEFT COLUMN: 8 INCOME, DEDUCTION & WITHHOLDING INPUTS -->
+      <aside class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="dot" style="background: var(--emerald-500);"></span>
+            Income &amp; Deductions (T1)
+          </h2>
+          <span style="font-size: 0.72rem; font-weight: 600; color: var(--slate-500);">CAD ($)</span>
+        </div>
+
+        <div class="card-body">
+          <div class="input-stack">
+            <!-- 1. Gross Salary Income (T4) -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="salaryInput">1. Gross Salary Income (T4)</label>
+                <span class="field-pill emerald">Builds RRSP Room</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="salaryInput" class="currency-input" type="number" min="0" max="2000000" step="500" value="95000" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="salaryInput" data-delta="5000">+5k</button>
+                  <button type="button" class="inc-btn" data-target="salaryInput" data-delta="10000">+10k</button>
+                </div>
+              </div>
+              <input id="salarySlider" class="range-slider" type="range" min="0" max="350000" step="1000" value="95000" aria-label="Gross Salary Slider" />
+              <div class="field-hint">Employment income on T4 slip. Subject to employee CPP/CPP2 &amp; EI; earns 18% RRSP room.</div>
+            </div>
+
+            <!-- 2. Self-Employment Income (Net) -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="selfEmpInput">2. Self-Employment Income (Net)</label>
+                <span class="field-pill emerald">Builds RRSP Room</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="selfEmpInput" class="currency-input" type="number" min="0" max="2000000" step="500" value="0" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="selfEmpInput" data-delta="5000">+5k</button>
+                  <button type="button" class="inc-btn" data-target="selfEmpInput" data-delta="10000">+10k</button>
+                </div>
+              </div>
+              <input id="selfEmpSlider" class="range-slider" type="range" min="0" max="350000" step="1000" value="0" aria-label="Self-Employment Income Slider" />
+              <div class="field-hint">Net business/sole-proprietor income (Line 13500). Pays both employee &amp; employer CPP/CPP2 portions.</div>
+            </div>
+
+            <!-- 3. Eligible Dividends (Actual Received) -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="eligDivInput">3. Eligible Dividends (Actual Received)</label>
+                <span class="field-pill sky">+38% Gross-Up</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="eligDivInput" class="currency-input" type="number" min="0" max="2000000" step="250" value="0" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="eligDivInput" data-delta="2500">+2.5k</button>
+                  <button type="button" class="inc-btn" data-target="eligDivInput" data-delta="10000">+10k</button>
+                </div>
+              </div>
+              <input id="eligDivSlider" class="range-slider" type="range" min="0" max="200000" step="500" value="0" aria-label="Eligible Dividends Slider" />
+              <div class="field-hint">Canadian public corporations / GRIP dividends. Grossed up by 38% with enhanced Federal &amp; Provincial DTC.</div>
+            </div>
+
+            <!-- 4. Ineligible / Non-Eligible Dividends (Actual Received) -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="nonEligDivInput">4. Ineligible Dividends (Actual Received)</label>
+                <span class="field-pill sky">+15% Gross-Up</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="nonEligDivInput" class="currency-input" type="number" min="0" max="2000000" step="250" value="0" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="nonEligDivInput" data-delta="2500">+2.5k</button>
+                  <button type="button" class="inc-btn" data-target="nonEligDivInput" data-delta="10000">+10k</button>
+                </div>
+              </div>
+              <input id="nonEligDivSlider" class="range-slider" type="range" min="0" max="200000" step="500" value="0" aria-label="Ineligible Dividends Slider" />
+              <div class="field-hint">Small business (CCPC) T5 dividends. Grossed up by 15% with small-business Federal &amp; Provincial DTC.</div>
+            </div>
+
+            <!-- 5. Other Income -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="otherIncInput">5. Other Income (Interest, Rental, Foreign)</label>
+                <span class="field-pill">100% Taxable</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="otherIncInput" class="currency-input" type="number" min="0" max="2000000" step="250" value="2500" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="otherIncInput" data-delta="1000">+1k</button>
+                  <button type="button" class="inc-btn" data-target="otherIncInput" data-delta="5000">+5k</button>
+                </div>
+              </div>
+              <input id="otherIncSlider" class="range-slider" type="range" min="0" max="150000" step="500" value="2500" aria-label="Other Income Slider" />
+              <div class="field-hint">GIC/savings interest, net rental income, foreign dividends, or taxable pension income.</div>
+            </div>
+
+            <!-- 6. RRSP Contribution -->
+            <div class="field-group" style="border-color: #a7f3d0;">
+              <div class="field-top">
+                <label class="field-label" for="rrspInput">6. RRSP Contribution</label>
+                <span class="field-pill emerald">Line 20800 Deduction</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="rrspInput" class="currency-input" type="number" min="0" max="500000" step="250" value="12000" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="rrspInput" data-delta="2000">+2k</button>
+                  <button type="button" class="inc-btn" data-target="rrspInput" data-delta="5000">+5k</button>
+                </div>
+              </div>
+              <input id="rrspSlider" class="range-slider" type="range" min="0" max="40000" step="250" value="12000" aria-label="RRSP Contribution Slider" />
+              <div class="field-hint">Deducted directly from Total Income, lowering both Federal &amp; Provincial tax at your top marginal brackets.</div>
+            </div>
+
+            <!-- 7. FHSA Contribution -->
+            <div class="field-group" style="border-color: #a7f3d0;">
+              <div class="field-top">
+                <label class="field-label" for="fhsaInput">7. FHSA Contribution</label>
+                <span class="field-pill emerald">$8k Annual / $40k Cap</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="fhsaInput" class="currency-input" type="number" min="0" max="40000" step="250" value="8000" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="fhsaInput" data-delta="2000">+2k</button>
+                  <button type="button" class="inc-btn" id="maxFhsaBtn" style="background: var(--emerald-50); border-color: #6ee7b7; color: var(--emerald-700);">Max $8k</button>
+                </div>
+              </div>
+              <input id="fhsaSlider" class="range-slider" type="range" min="0" max="16000" step="250" value="8000" aria-label="FHSA Contribution Slider" />
+              <div id="fhsaHint" class="field-hint">First Home Savings Account (available 2023+): $8,000 annual room ($16,000 max with 1-year carryforward; $40,000 lifetime).</div>
+            </div>
+
+            <!-- 8. Income Tax Already Paid -->
+            <div class="field-group">
+              <div class="field-top">
+                <label class="field-label" for="taxPaidInput">8. Income Tax Already Paid</label>
+                <span class="field-pill">Line 43700</span>
+              </div>
+              <div class="currency-row">
+                <div class="currency-input-wrap">
+                  <span class="currency-prefix">$</span>
+                  <input id="taxPaidInput" class="currency-input" type="number" min="0" max="2000000" step="250" value="21500" />
+                </div>
+                <div class="quick-inc-group">
+                  <button type="button" class="inc-btn" data-target="taxPaidInput" data-delta="1000">+1k</button>
+                  <button type="button" class="inc-btn" data-target="taxPaidInput" data-delta="5000">+5k</button>
+                </div>
+              </div>
+              <input id="taxPaidSlider" class="range-slider" type="range" min="0" max="150000" step="250" value="21500" aria-label="Tax Already Paid Slider" />
+              <div class="field-hint">Total income tax deducted at source on T4 slips plus any quarterly CRA tax installments paid.</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT COLUMN: KPIs, RRSP/FHSA IMPACT, SVG COMPARISON CHART & T1 STATEMENT -->
+      <div class="right-stack">
+
+        <!-- 1. TOP 4 EXECUTIVE KPI CARDS -->
+        <section class="kpi-grid" aria-label="Key Tax Summary Metrics">
+          <!-- KPI 1: Estimated Refund / Balance Owing -->
+          <div id="kpiBalanceCard" class="kpi-card refund-card">
+            <div class="kpi-top">
+              <span id="kpiBalanceLabel" class="kpi-label">Estimated Tax Refund</span>
+              <span id="kpiBalanceIcon" class="kpi-icon" style="background: var(--emerald-100); color: var(--emerald-700);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiBalanceValue" class="kpi-value mono text-emerald">$4,812</div>
+            <div id="kpiBalanceSub" class="kpi-sub">Total payable $16,688 vs. $21,500 already paid</div>
+          </div>
+
+          <!-- KPI 2: Total Income Tax (Federal + Provincial) -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Income Tax</span>
+              <span class="kpi-icon" style="background: var(--indigo-50); color: var(--indigo-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="1" x2="12" y2="23"></line>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiTotalTaxValue" class="kpi-value mono">$16,688</div>
+            <div id="kpiTotalTaxSub" class="kpi-sub">Fed: <strong>$11,140</strong> • Prov: <strong>$5,548</strong></div>
+          </div>
+
+          <!-- KPI 3: Taxes Saved (RRSP + FHSA) -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Taxes Saved (RRSP + FHSA)</span>
+              <span class="kpi-icon" style="background: var(--emerald-50); color: var(--emerald-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
+                  <path d="M2 9v1c0 1.1.9 2 2 2h1"></path>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiTaxSavedValue" class="kpi-value mono text-emerald">$6,294</div>
+            <div id="kpiTaxSavedSub" class="kpi-sub"><strong>31.47%</strong> effective refund on $20,000 contributed</div>
+          </div>
+
+          <!-- KPI 4: New RRSP Contribution Room Added -->
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">New RRSP Room Added</span>
+              <span class="kpi-icon" style="background: var(--sky-50); color: var(--sky-600);">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                  <polyline points="17 6 23 6 23 12"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div id="kpiRrspRoomValue" class="kpi-value mono text-sky">$17,100</div>
+            <div id="kpiRrspRoomSub" class="kpi-sub">For 2027 (18% of $95,000 earned; cap $35,390)</div>
+          </div>
+        </section>
+
+        <!-- 2. RRSP & FHSA TAX SAVINGS & CONTRIBUTION ROOM ANALYSIS CARD -->
+        <section class="card" aria-label="RRSP and FHSA Savings Breakdown">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--emerald-600);"></span>
+              RRSP &amp; FHSA Tax Savings &amp; Room Analysis
+            </h3>
+            <span id="marginalRateBadge" class="field-pill emerald mono">Combined Marginal Rate: 31.48%</span>
+          </div>
+          <div class="card-body">
+            <div class="savings-grid">
+              <div class="savings-box highlight">
+                <div class="savings-box-title">Total Tax Reduction (RRSP + FHSA)</div>
+                <div id="boxTotalSaved" class="savings-box-val mono">$6,294</div>
+                <div id="boxNetCost" class="savings-box-desc">Net out-of-pocket cost: <strong>$13,706</strong> for $20,000 invested</div>
+              </div>
+
+              <div class="savings-box">
+                <div class="savings-box-title">Individual Account Savings Split</div>
+                <div id="boxSplitSaved" class="savings-box-val mono" style="color: var(--slate-900); font-size: 1.05rem;">RRSP: $3,776 | FHSA: $2,518</div>
+                <div id="boxSplitRates" class="savings-box-desc">Avg tax shield: RRSP 31.47% • FHSA 31.48%</div>
+              </div>
+
+              <div class="savings-box">
+                <div class="savings-box-title">Earned Income &amp; <span id="nextYearLabel">2027</span> RRSP Room</div>
+                <div id="boxEarnedIncome" class="savings-box-val mono" style="color: var(--sky-700); font-size: 1.05rem;">$95,000 Earned</div>
+                <div id="boxRrspCapNote" class="savings-box-desc">Adds <strong>$17,100</strong> new room (Dividends/Other excluded)</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. INTERACTIVE SVG COMPARISON BAR CHART -->
+        <section class="card" aria-label="Tax Comparison Chart">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--indigo-600);"></span>
+              Impact of RRSP &amp; FHSA Contributions (Side-by-Side Comparison)
+            </h3>
+            <span style="font-size: 0.74rem; color: var(--slate-500); font-weight: 600;">Hover bars for exact figures</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background: #4f46e5;"></span>Federal Tax</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #0284c7;"></span>Provincial Tax</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #d97706;"></span>CPP / CPP2 &amp; EI</span>
+              <span class="legend-item"><span class="legend-swatch" style="background: #059669;"></span>Net Cash Retained (Incl. RRSP/FHSA)</span>
+            </div>
+            <div class="chart-wrapper">
+              <svg id="comparisonSvg" viewBox="0 0 760 275" width="100%" height="275" role="img" aria-label="Side-by-side comparison bar chart of taxes without vs with RRSP and FHSA contributions"></svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. DETAILED T1 TAX RETURN SUMMARY TABLE -->
+        <section class="card" aria-label="Detailed T1 Return Summary">
+          <div class="card-header">
+            <h3 class="card-title">
+              <span class="dot" style="background: var(--slate-800);"></span>
+              Detailed T1 Income Tax Summary (<span id="tableHeaderJurisdiction">Ontario • 2026</span>)
+            </h3>
+            <span id="avgRateBadge" class="field-pill mono">Avg Tax Rate: 17.12%</span>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table class="t1-table">
+              <thead>
+                <tr>
+                  <th>T1 Return Line Item</th>
+                  <th class="num">Without RRSP/FHSA</th>
+                  <th class="num">Your Scenario</th>
+                  <th class="num">Difference</th>
+                </tr>
+              </thead>
+              <tbody id="t1TableBody">
+                <!-- Populated dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 5. LEGISLATIVE PARAMETERS & METHODOLOGY ACCORDION -->
+        <section class="card" aria-label="Tax Parameters and Methodology">
+          <button id="accordionToggleBtn" type="button" class="accordion-toggle">
+            <span>View <span id="paramTitleJurisdiction">Ontario (2026)</span> Tax Rates, CPP/EI Ceilings &amp; Methodology</span>
+            <span id="accordionChevron" style="color: var(--emerald-700);">Show Details ▾</span>
+          </button>
+          <div id="accordionBody" class="accordion-body">
+            <div class="param-grid">
+              <div class="param-tile">
+                <div class="param-tile-label">Federal Brackets &amp; BPA</div>
+                <div id="paramFedInfo" class="param-tile-val mono">14.0% – 33.0% | BPA $16,452</div>
+              </div>
+              <div class="param-tile">
+                <div class="param-tile-label">Provincial Brackets &amp; BPA</div>
+                <div id="paramProvInfo" class="param-tile-val mono">5.05% – 13.16% | BPA $12,989</div>
+              </div>
+              <div class="param-tile">
+                <div class="param-tile-label">CPP1 / CPP2 &amp; EI Ceilings</div>
+                <div id="paramCppEiInfo" class="param-tile-val mono">YMPE $74,600 | YAMPE $85,000</div>
+              </div>
+              <div class="param-tile">
+                <div class="param-tile-label">Next-Year RRSP Dollar Cap</div>
+                <div id="paramRrspCapInfo" class="param-tile-val mono">2027 Cap: $35,390 (18% earned)</div>
+              </div>
+            </div>
+            <ul style="margin: 0; padding-left: 1.15rem; line-height: 1.6;">
+              <li><strong>Dividend Gross-Up &amp; Tax Credits:</strong> Eligible dividends are grossed up by 38% (15.0198% federal DTC + provincial eligible DTC). Ineligible/non-eligible dividends are grossed up by 15% (9.0301% federal DTC + provincial non-eligible DTC).</li>
+              <li><strong>CPP / CPP2 &amp; Self-Employment Rules:</strong> First additional CPP (1.00% in 2023+) and CPP2 (4.00% on earnings between YMPE and YAMPE in 2024+) are deducted from Total Income (Line 22215) to compute Net Income (Line 23600). Self-employed individuals pay both halves of CPP/CPP2 (up to remaining room after T4 employment) and deduct the employer half plus enhanced employee half on Line 22200.</li>
+              <li><strong>Ontario Surtax &amp; Health Premium:</strong> Ontario applies a 20% surtax on basic Ontario tax above ~$5,818 and 36% above ~$7,446 (2026 indexed) calculated <em>before</em> Ontario Dividend Tax Credits, plus the tiered Ontario Health Premium ($0 to $900).</li>
+              <li><strong>New RRSP Room Added:</strong> Calculated as 18% of Earned Income (<em>Gross Salary + Net Self-Employment Income</em>), capped at the CRA annual dollar limit for <code>Tax Year + 1</code> ($27,830 for 2021 up to $35,390 for 2027 and $36,390 for 2028). Dividends and interest/other investment income do not create RRSP room.</li>
+            </ul>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399;"></span>
+    <span id="toastText">Summary copied to clipboard</span>
+  </div>
+
+  <!-- ==========================================================================
+       CANADIAN T1 TAX ENGINE & INTERACTIVE UI CONTROLLER
+       ========================================================================== -->
+  <script>
+    /**
+     * 1. ANNUAL FEDERAL, CPP/CPP2, EI, AND RRSP CAP PARAMETERS (2020 - 2030)
+     * Official CRA values for 2020-2026 + confirmed 2027/2028 CRA RRSP & CPP limits;
+     * 2027-2030 tax brackets indexed using 2027 CRA 2.6% factor and ~2.0% thereafter.
+     */
+    const FED_YEARS = {
+      2020: {
+        official: true,
+        ympe: 58700, yampe: 58700, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0030, cpp2Rate: 0.00,
+        eiRate: 0.0158, eiMaxInsurable: 54200,
+        fedBpaMax: 13229, fedBpaMin: 12298, cea: 1245,
+        nextYearRrspCap: 27830, // 2021 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 48535, rate: 0.15 },
+          { upTo: 97069, rate: 0.205 },
+          { upTo: 150473, rate: 0.26 },
+          { upTo: 214368, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2021: {
+        official: true,
+        ympe: 61600, yampe: 61600, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0050, cpp2Rate: 0.00,
+        eiRate: 0.0158, eiMaxInsurable: 56300,
+        fedBpaMax: 13808, fedBpaMin: 12421, cea: 1257,
+        nextYearRrspCap: 29210, // 2022 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 49020, rate: 0.15 },
+          { upTo: 98040, rate: 0.205 },
+          { upTo: 151978, rate: 0.26 },
+          { upTo: 216511, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2022: {
+        official: true,
+        ympe: 64900, yampe: 64900, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0075, cpp2Rate: 0.00,
+        eiRate: 0.0158, eiMaxInsurable: 60300,
+        fedBpaMax: 14398, fedBpaMin: 12719, cea: 1287,
+        nextYearRrspCap: 30780, // 2023 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 50197, rate: 0.15 },
+          { upTo: 100392, rate: 0.205 },
+          { upTo: 155625, rate: 0.26 },
+          { upTo: 221708, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2023: {
+        official: true,
+        ympe: 66600, yampe: 66600, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.00,
+        eiRate: 0.0163, eiMaxInsurable: 61500,
+        fedBpaMax: 15000, fedBpaMin: 13520, cea: 1368,
+        nextYearRrspCap: 31560, // 2024 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 53359, rate: 0.15 },
+          { upTo: 106717, rate: 0.205 },
+          { upTo: 165430, rate: 0.26 },
+          { upTo: 235675, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2024: {
+        official: true,
+        ympe: 68500, yampe: 73200, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0166, eiMaxInsurable: 63200,
+        fedBpaMax: 15705, fedBpaMin: 14156, cea: 1433,
+        nextYearRrspCap: 32490, // 2025 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 55867, rate: 0.15 },
+          { upTo: 111733, rate: 0.205 },
+          { upTo: 173205, rate: 0.26 },
+          { upTo: 246752, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2025: {
+        official: true,
+        ympe: 71300, yampe: 81200, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0164, eiMaxInsurable: 65700,
+        fedBpaMax: 16129, fedBpaMin: 14538, cea: 1471,
+        nextYearRrspCap: 33810, // 2026 CRA RRSP dollar limit
+        // Bill C-4 mid-year reduction blended to 14.5% for 2025
+        brackets: [
+          { upTo: 57375, rate: 0.145 },
+          { upTo: 114750, rate: 0.205 },
+          { upTo: 177882, rate: 0.26 },
+          { upTo: 253414, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2026: {
+        official: true,
+        ympe: 74600, yampe: 85000, cppExemption: 3500,
+        cppBaseRate: 0.0495, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0163, eiMaxInsurable: 68900,
+        fedBpaMax: 16452, fedBpaMin: 14829, cea: 1501,
+        nextYearRrspCap: 35390, // Confirmed 2027 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 58523, rate: 0.14 },
+          { upTo: 117045, rate: 0.205 },
+          { upTo: 181440, rate: 0.26 },
+          { upTo: 258482, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2027: {
+        official: false,
+        ympe: 76700, yampe: 87400, cppExemption: 3500,
+        cppBaseRate: 0.0475, cppEnh1Rate: 0.0100, cpp2Rate: 0.04, // Confirmed 2027 CRA CPP 5.75% total rate
+        eiRate: 0.0164, eiMaxInsurable: 70800,
+        fedBpaMax: 16880, fedBpaMin: 15215, cea: 1540,
+        nextYearRrspCap: 36390, // Confirmed 2028 CRA RRSP dollar limit
+        brackets: [
+          { upTo: 60044, rate: 0.14 },
+          { upTo: 120088, rate: 0.205 },
+          { upTo: 186157, rate: 0.26 },
+          { upTo: 265203, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2028: {
+        official: false,
+        ympe: 78600, yampe: 89600, cppExemption: 3500,
+        cppBaseRate: 0.0475, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0164, eiMaxInsurable: 72500,
+        fedBpaMax: 17218, fedBpaMin: 15519, cea: 1571,
+        nextYearRrspCap: 37300, // Projected 2029 RRSP cap (~2.5%)
+        brackets: [
+          { upTo: 61245, rate: 0.14 },
+          { upTo: 122490, rate: 0.205 },
+          { upTo: 189880, rate: 0.26 },
+          { upTo: 270507, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2029: {
+        official: false,
+        ympe: 80500, yampe: 91800, cppExemption: 3500,
+        cppBaseRate: 0.0475, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0164, eiMaxInsurable: 74200,
+        fedBpaMax: 17562, fedBpaMin: 15829, cea: 1602,
+        nextYearRrspCap: 38230, // Projected 2030 RRSP cap
+        brackets: [
+          { upTo: 62470, rate: 0.14 },
+          { upTo: 124940, rate: 0.205 },
+          { upTo: 193678, rate: 0.26 },
+          { upTo: 275917, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      },
+      2030: {
+        official: false,
+        ympe: 82500, yampe: 94100, cppExemption: 3500,
+        cppBaseRate: 0.0475, cppEnh1Rate: 0.0100, cpp2Rate: 0.04,
+        eiRate: 0.0164, eiMaxInsurable: 76000,
+        fedBpaMax: 17913, fedBpaMin: 16146, cea: 1634,
+        nextYearRrspCap: 39190, // Projected 2031 RRSP cap
+        brackets: [
+          { upTo: 63719, rate: 0.14 },
+          { upTo: 127439, rate: 0.205 },
+          { upTo: 197552, rate: 0.26 },
+          { upTo: 281435, rate: 0.29 },
+          { upTo: Infinity, rate: 0.33 }
+        ]
+      }
+    };
+
+    const FED_DIV = {
+      eligGrossUp: 0.38,
+      eligDtcRate: 0.150198,    // 6/11 of 38% gross-up
+      nonEligGrossUp: 0.15,
+      nonEligDtcRate: 0.090301  // 9/13 of 15% gross-up
+    };
+
+    /**
+     * 2. ALL 13 PROVINCES & TERRITORIES (2026 Base + Year-Specific Indexing & Surtaxes)
+     */
+    const PROVINCES = {
+      ON: {
+        name: 'Ontario',
+        bpa2026: 12989,
+        brackets2026: [
+          { upTo: 53891, rate: 0.0505 },
+          { upTo: 107785, rate: 0.0915 },
+          { upTo: 150000, rate: 0.1116 },
+          { upTo: 220000, rate: 0.1216 },
+          { upTo: Infinity, rate: 0.1316 }
+        ],
+        getDtc: (yr) => ({
+          eligible: 0.10,
+          nonEligible: yr >= 2027 ? 0.019863 : 0.029863
+        }),
+        calcSurtaxAndExtras: (basicTaxBeforeDtc, taxableIncome, scale) => {
+          const t1 = 5818 * scale;
+          const t2 = 7446 * scale;
+          let surtax = 0;
+          if (basicTaxBeforeDtc > t1) surtax += 0.20 * (basicTaxBeforeDtc - t1);
+          if (basicTaxBeforeDtc > t2) surtax += 0.36 * (basicTaxBeforeDtc - t2);
+
+          // Ontario Health Premium (OHP) schedule ($0 to $900)
+          let ohp = 0;
+          if (taxableIncome > 200600) ohp = 900;
+          else if (taxableIncome > 200000) ohp = Math.min(900, 750 + 0.25 * (taxableIncome - 200000));
+          else if (taxableIncome > 72600) ohp = 750;
+          else if (taxableIncome > 72000) ohp = Math.min(750, 600 + 0.25 * (taxableIncome - 72000));
+          else if (taxableIncome > 48600) ohp = 600;
+          else if (taxableIncome > 48000) ohp = Math.min(600, 450 + 0.25 * (taxableIncome - 48000));
+          else if (taxableIncome > 36600) ohp = 450;
+          else if (taxableIncome > 36000) ohp = Math.min(450, 300 + 0.25 * (taxableIncome - 36000));
+          else if (taxableIncome > 25000) ohp = 300;
+          else if (taxableIncome > 20000) ohp = Math.min(300, 0.06 * (taxableIncome - 20000));
+
+          return { surtax, extras: ohp };
+        }
+      },
+      AB: {
+        name: 'Alberta',
+        bpa2026: 22323,
+        brackets2026: [
+          { upTo: 60000, rate: 0.08 },
+          { upTo: 151234, rate: 0.10 },
+          { upTo: 181481, rate: 0.12 },
+          { upTo: 241974, rate: 0.13 },
+          { upTo: 362961, rate: 0.14 },
+          { upTo: Infinity, rate: 0.15 }
+        ],
+        getDtc: () => ({ eligible: 0.0812, nonEligible: 0.0218 })
+      },
+      BC: {
+        name: 'British Columbia',
+        bpa2026: 13216,
+        brackets2026: [
+          { upTo: 49279, rate: 0.0506 },
+          { upTo: 98560, rate: 0.077 },
+          { upTo: 113158, rate: 0.105 },
+          { upTo: 137407, rate: 0.1229 },
+          { upTo: 186306, rate: 0.147 },
+          { upTo: 259829, rate: 0.168 },
+          { upTo: Infinity, rate: 0.205 }
+        ],
+        getDtc: () => ({ eligible: 0.12, nonEligible: 0.0196 })
+      },
+      MB: {
+        name: 'Manitoba',
+        bpa2026: 16206,
+        brackets2026: [
+          { upTo: 47564, rate: 0.108 },
+          { upTo: 101200, rate: 0.1275 },
+          { upTo: Infinity, rate: 0.174 }
+        ],
+        getDtc: () => ({ eligible: 0.08, nonEligible: 0.007835 })
+      },
+      NB: {
+        name: 'New Brunswick',
+        bpa2026: 13664,
+        brackets2026: [
+          { upTo: 51306, rate: 0.094 },
+          { upTo: 102614, rate: 0.14 },
+          { upTo: 190060, rate: 0.16 },
+          { upTo: Infinity, rate: 0.195 }
+        ],
+        getDtc: () => ({ eligible: 0.14, nonEligible: 0.0275 })
+      },
+      NL: {
+        name: 'Newfoundland & Labrador',
+        bpa2026: 11188,
+        brackets2026: [
+          { upTo: 44192, rate: 0.087 },
+          { upTo: 88382, rate: 0.145 },
+          { upTo: 157792, rate: 0.158 },
+          { upTo: 220910, rate: 0.178 },
+          { upTo: 282214, rate: 0.198 },
+          { upTo: 564429, rate: 0.208 },
+          { upTo: 1128858, rate: 0.213 },
+          { upTo: Infinity, rate: 0.218 }
+        ],
+        getDtc: () => ({ eligible: 0.063, nonEligible: 0.032 })
+      },
+      NT: {
+        name: 'Northwest Territories',
+        bpa2026: 17842,
+        brackets2026: [
+          { upTo: 51964, rate: 0.059 },
+          { upTo: 103930, rate: 0.086 },
+          { upTo: 168967, rate: 0.122 },
+          { upTo: Infinity, rate: 0.1405 }
+        ],
+        getDtc: () => ({ eligible: 0.115, nonEligible: 0.06 })
+      },
+      NS: {
+        name: 'Nova Scotia',
+        bpa2026: 11932,
+        brackets2026: [
+          { upTo: 30995, rate: 0.0879 },
+          { upTo: 61991, rate: 0.1495 },
+          { upTo: 97417, rate: 0.1667 },
+          { upTo: 157124, rate: 0.175 },
+          { upTo: Infinity, rate: 0.21 }
+        ],
+        getDtc: () => ({ eligible: 0.0885, nonEligible: 0.0299 })
+      },
+      NU: {
+        name: 'Nunavut',
+        bpa2026: 19274,
+        brackets2026: [
+          { upTo: 54707, rate: 0.04 },
+          { upTo: 109413, rate: 0.07 },
+          { upTo: 177881, rate: 0.09 },
+          { upTo: Infinity, rate: 0.115 }
+        ],
+        getDtc: () => ({ eligible: 0.0551, nonEligible: 0.0261 })
+      },
+      PE: {
+        name: 'Prince Edward Island',
+        bpa2026: 14650,
+        brackets2026: [
+          { upTo: 33328, rate: 0.095 },
+          { upTo: 64656, rate: 0.1347 },
+          { upTo: 105000, rate: 0.166 },
+          { upTo: 140000, rate: 0.1762 },
+          { upTo: Infinity, rate: 0.19 }
+        ],
+        getDtc: () => ({ eligible: 0.105, nonEligible: 0.013 }),
+        calcSurtaxAndExtras: (basicTaxBeforeDtc, taxableIncome, scale) => {
+          const threshold = 12500 * scale;
+          const surtax = basicTaxBeforeDtc > threshold ? 0.10 * (basicTaxBeforeDtc - threshold) : 0;
+          return { surtax, extras: 0 };
+        }
+      },
+      QC: {
+        name: 'Quebec',
+        isQuebec: true,
+        bpa2026: 18952,
+        brackets2026: [
+          { upTo: 54345, rate: 0.14 },
+          { upTo: 108680, rate: 0.19 },
+          { upTo: 132245, rate: 0.24 },
+          { upTo: Infinity, rate: 0.2575 }
+        ],
+        getDtc: () => ({ eligible: 0.117, nonEligible: 0.0342 })
+      },
+      SK: {
+        name: 'Saskatchewan',
+        bpa2026: 19491,
+        brackets2026: [
+          { upTo: 53463, rate: 0.105 },
+          { upTo: 152750, rate: 0.125 },
+          { upTo: Infinity, rate: 0.145 }
+        ],
+        getDtc: () => ({ eligible: 0.11, nonEligible: 0.02105 })
+      },
+      YT: {
+        name: 'Yukon',
+        bpa2026: 16452,
+        brackets2026: [
+          { upTo: 58523, rate: 0.064 },
+          { upTo: 117045, rate: 0.09 },
+          { upTo: 181440, rate: 0.109 },
+          { upTo: 500000, rate: 0.128 },
+          { upTo: Infinity, rate: 0.15 }
+        ],
+        getDtc: () => ({ eligible: 0.1202, nonEligible: 0.0067 })
+      }
+    };
+
+    /**
+     * Progressive bracket tax helper
+     */
+    function applyProgressiveBrackets(income, brackets) {
+      if (income <= 0) return 0;
+      let tax = 0;
+      let prev = 0;
+      for (const b of brackets) {
+        if (income > prev) {
+          const slice = Math.min(income, b.upTo) - prev;
+          tax += slice * b.rate;
+          prev = b.upTo;
+        } else {
+          break;
+        }
+      }
+      return tax;
+    }
+
+    /**
+     * Core T1 Calculation Engine for a Single Scenario
+     */
+    function calculateT1(inputs) {
+      const year = inputs.year;
+      const provCode = inputs.province;
+      const fed = FED_YEARS[year];
+      const prov = PROVINCES[provCode];
+      const isQuebec = Boolean(prov.isQuebec);
+
+      // Scale provincial brackets/BPA relative to 2026 (~2.1% annual indexation)
+      const scale = Math.pow(1.021, year - 2026);
+      const provBrackets = prov.brackets2026.map(b => ({
+        upTo: b.upTo === Infinity ? Infinity : Math.round(b.upTo * scale),
+        rate: b.rate
+      }));
+      const provBpa = Math.round(prov.bpa2026 * scale);
+      const provDtcRates = prov.getDtc(year);
+
+      // 1. Income & Dividend Gross-Ups
+      const salary = Math.max(0, inputs.salary);
+      const selfEmp = Math.max(0, inputs.selfEmployment);
+      const eligDivActual = Math.max(0, inputs.eligibleDividends);
+      const nonEligDivActual = Math.max(0, inputs.ineligibleDividends);
+      const otherInc = Math.max(0, inputs.otherIncome);
+
+      const eligDivGrossUp = eligDivActual * FED_DIV.eligGrossUp;
+      const nonEligDivGrossUp = nonEligDivActual * FED_DIV.nonEligGrossUp;
+      const eligDivTaxable = eligDivActual + eligDivGrossUp;
+      const nonEligDivTaxable = nonEligDivActual + nonEligDivGrossUp;
+
+      const grossCashIncome = salary + selfEmp + eligDivActual + nonEligDivActual + otherInc;
+      const totalIncomeLine15000 = salary + selfEmp + eligDivTaxable + nonEligDivTaxable + otherInc;
+
+      // 2. CPP / QPP & EI Contributions (Employment + Self-Employment)
+      const baseRate = isQuebec ? fed.cppBaseRate + 0.0045 : fed.cppBaseRate;
+      const enh1Rate = fed.cppEnh1Rate;
+      const cpp2Rate = fed.cpp2Rate;
+
+      // Tier 1 pensionable earnings ($3,500 to YMPE)
+      const empPens1 = Math.max(0, Math.min(salary, fed.ympe) - fed.cppExemption);
+      const empBaseCpp = empPens1 * baseRate;
+      const empEnhCpp1 = empPens1 * enh1Rate;
+
+      // Tier 2 pensionable earnings (YMPE to YAMPE, 2024+)
+      const empPens2 = fed.yampe > fed.ympe ? Math.max(0, Math.min(salary, fed.yampe) - fed.ympe) : 0;
+      const empCpp2 = empPens2 * cpp2Rate;
+
+      // Self-employment CPP/CPP2 on remaining pensionable room
+      const totalCombinedPens1 = Math.max(0, Math.min(salary + selfEmp, fed.ympe) - fed.cppExemption);
+      const sePens1 = Math.max(0, totalCombinedPens1 - empPens1);
+      const seBaseCppHalf = sePens1 * baseRate;      // Employee-equivalent half (credit)
+      const seBaseCppErHalf = sePens1 * baseRate;    // Employer-equivalent half (deduction Line 22200)
+      const seEnhCpp1Both = sePens1 * enh1Rate * 2;  // Both halves of 1% enhancement (deduction Line 22200)
+
+      const totalCombinedPens2 = fed.yampe > fed.ympe ? Math.max(0, Math.min(salary + selfEmp, fed.yampe) - fed.ympe) : 0;
+      const sePens2 = Math.max(0, totalCombinedPens2 - empPens2);
+      const seCpp2Both = sePens2 * cpp2Rate * 2;     // Both halves of 4% CPP2 (deduction Line 22200)
+
+      const totalEmployeePayrollCpp = empBaseCpp + empEnhCpp1 + empCpp2;
+      const totalSelfEmpCppPayable = seBaseCppHalf + seBaseCppErHalf + seEnhCpp1Both + seCpp2Both;
+
+      // EI Premiums on T4 Salary (QC uses lower QPIP-adjusted EI rate)
+      const effectiveEiRate = isQuebec ? Math.max(0.0120, fed.eiRate - 0.0033) : fed.eiRate;
+      const eiPremium = Math.min(salary, fed.eiMaxInsurable) * effectiveEiRate;
+
+      // 3. Deductions from Total Income -> Net Income (Line 23600) & Taxable Income (Line 26000)
+      const rrspDed = Math.max(0, inputs.rrsp);
+      const fhsaDed = year >= 2023 ? Math.max(0, inputs.fhsa) : 0;
+      const cppLine22215Ded = empEnhCpp1 + empCpp2;
+      const seCppLine22200Ded = seBaseCppErHalf + seEnhCpp1Both + seCpp2Both;
+
+      const totalDeductions = rrspDed + fhsaDed + cppLine22215Ded + seCppLine22200Ded;
+      const netIncomeLine23600 = Math.max(0, totalIncomeLine15000 - totalDeductions);
+      const taxableIncomeLine26000 = netIncomeLine23600;
+
+      // 4. Federal Tax Calculation
+      const lowestFedRate = fed.brackets[0].rate;
+      // Federal BPA phase-out between 29% and 33% brackets
+      const bpaPhaseStart = fed.brackets[2].upTo;
+      const bpaPhaseEnd = fed.brackets[3].upTo;
+      let fedBpa = fed.fedBpaMax;
+      if (taxableIncomeLine26000 >= bpaPhaseEnd) {
+        fedBpa = fed.fedBpaMin;
+      } else if (taxableIncomeLine26000 > bpaPhaseStart) {
+        const ratio = (taxableIncomeLine26000 - bpaPhaseStart) / (bpaPhaseEnd - bpaPhaseStart);
+        fedBpa = fed.fedBpaMax - ratio * (fed.fedBpaMax - fed.fedBpaMin);
+      }
+
+      const ceaClaim = salary > 0 ? Math.min(salary, fed.cea) : 0;
+      const baseCppCreditBase = empBaseCpp + seBaseCppHalf;
+      const fedNonRefCredits = (fedBpa + baseCppCreditBase + eiPremium + ceaClaim) * lowestFedRate;
+
+      const grossFedTax = applyProgressiveBrackets(taxableIncomeLine26000, fed.brackets);
+      const fedDtc = (eligDivTaxable * FED_DIV.eligDtcRate) + (nonEligDivTaxable * FED_DIV.nonEligDtcRate);
+
+      let netFedTax = Math.max(0, grossFedTax - fedNonRefCredits - fedDtc);
+      if (isQuebec) {
+        netFedTax = netFedTax * (1 - 0.165); // 16.5% Quebec Abatement
+      }
+
+      // 5. Provincial Tax Calculation
+      const lowestProvRate = provBrackets[0].rate;
+      const provNonRefCredits = (provBpa + baseCppCreditBase + eiPremium) * lowestProvRate;
+      const grossProvTax = applyProgressiveBrackets(taxableIncomeLine26000, provBrackets);
+      const basicProvTaxBeforeDtc = Math.max(0, grossProvTax - provNonRefCredits);
+
+      let surtax = 0;
+      let healthPremium = 0;
+      if (typeof prov.calcSurtaxAndExtras === 'function') {
+        const extraRes = prov.calcSurtaxAndExtras(basicProvTaxBeforeDtc, taxableIncomeLine26000, scale);
+        surtax = extraRes.surtax;
+        healthPremium = extraRes.extras;
+      }
+
+      const provDtc = (eligDivTaxable * provDtcRates.eligible) + (nonEligDivTaxable * provDtcRates.nonEligible);
+      const netProvTax = Math.max(0, basicProvTaxBeforeDtc + surtax - provDtc) + healthPremium;
+
+      // 6. Totals, Balance Owing / Refund & Effective Rates
+      const totalIncomeTax = netFedTax + netProvTax;
+      // On T1 return, self-employed CPP payable is added to total payable (Line 42100); T4 CPP/EI was withheld at source
+      const totalT1Payable = totalIncomeTax + totalSelfEmpCppPayable;
+      const taxAlreadyPaid = Math.max(0, inputs.taxAlreadyPaid);
+      const refundOrOwing = taxAlreadyPaid - totalT1Payable; // Positive = Refund, Negative = Balance Owing
+
+      const totalCashOutflow = totalIncomeTax + totalEmployeePayrollCpp + totalSelfEmpCppPayable + eiPremium;
+      const netCashRetained = grossCashIncome - totalCashOutflow;
+
+      const averageTaxRate = grossCashIncome > 0 ? (totalIncomeTax / grossCashIncome) * 100 : 0;
+
+      // 7. New RRSP Contribution Room Added (for Year + 1)
+      // Earned income = Gross Salary + Net Self-Employment Income
+      const earnedIncome = salary + selfEmp;
+      const rawRrspEarned = earnedIncome * 0.18;
+      const newRrspRoomAdded = Math.min(rawRrspEarned, fed.nextYearRrspCap);
+
+      return {
+        year,
+        provCode,
+        provName: prov.name,
+        isOfficial: fed.official,
+        salary,
+        selfEmp,
+        eligDivActual,
+        nonEligDivActual,
+        otherInc,
+        eligDivGrossUp,
+        nonEligDivGrossUp,
+        grossCashIncome,
+        totalIncomeLine15000,
+        rrspDed,
+        fhsaDed,
+        cppLine22215Ded,
+        seCppLine22200Ded,
+        totalDeductions,
+        netIncomeLine23600,
+        taxableIncomeLine26000,
+        netFedTax,
+        netProvTax,
+        surtax,
+        healthPremium,
+        totalIncomeTax,
+        totalEmployeePayrollCpp,
+        totalSelfEmpCppPayable,
+        eiPremium,
+        totalCppAndEi: totalEmployeePayrollCpp + totalSelfEmpCppPayable + eiPremium,
+        totalT1Payable,
+        taxAlreadyPaid,
+        refundOrOwing,
+        netCashRetained,
+        averageTaxRate,
+        earnedIncome,
+        newRrspRoomAdded,
+        nextYearRrspCap: fed.nextYearRrspCap,
+        fedBpa,
+        provBpa,
+        ympe: fed.ympe,
+        yampe: fed.yampe,
+        eiMaxInsurable: fed.eiMaxInsurable,
+        fedBrackets: fed.brackets,
+        provBrackets
+      };
+    }
+
+    /**
+     * Compute Marginal Tax Rate on +$1,000 of Ordinary Income at Current Taxable Income
+     */
+    function calculateMarginalRate(inputs) {
+      const base = calculateT1(inputs);
+      const bumped = calculateT1({ ...inputs, otherIncome: inputs.otherIncome + 1000 });
+      return ((bumped.totalIncomeTax - base.totalIncomeTax) / 1000) * 100;
+    }
+
+    /**
+     * ==========================================================================
+     * UI STATE, FORMATTING & SVG CHART RENDERING
+     * ==========================================================================
+     */
+    const state = {
+      province: 'ON',
+      year: 2026,
+      salary: 95000,
+      selfEmployment: 0,
+      eligibleDividends: 0,
+      ineligibleDividends: 0,
+      otherIncome: 2500,
+      rrsp: 12000,
+      fhsa: 8000,
+      taxAlreadyPaid: 21500
+    };
+
+    const fmtCAD = (val, showSign = false) => {
+      const rounded = Math.round(val);
+      const absStr = '$' + Math.abs(rounded).toLocaleString('en-CA');
+      if (rounded < 0) return '-' + absStr;
+      if (showSign && rounded > 0) return '+' + absStr;
+      return absStr;
+    };
+
+    const fmtPct = (val) => `${val.toFixed(2)}%`;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimeout);
+      window._toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    /**
+     * Render Clean Side-by-Side SVG Bar Chart (Without RRSP/FHSA vs. With RRSP/FHSA)
+     */
+    function renderComparisonSvg(baseline, actual) {
+      const svg = document.getElementById('comparisonSvg');
+      const categories = [
+        {
+          label: 'Federal Tax',
+          baseVal: baseline.netFedTax,
+          actVal: actual.netFedTax,
+          color: '#4f46e5',
+          lightColor: '#a5b4fc'
+        },
+        {
+          label: 'Provincial Tax',
+          baseVal: baseline.netProvTax,
+          actVal: actual.netProvTax,
+          color: '#0284c7',
+          lightColor: '#7dd3fc'
+        },
+        {
+          label: 'CPP / CPP2 & EI',
+          baseVal: baseline.totalCppAndEi,
+          actVal: actual.totalCppAndEi,
+          color: '#d97706',
+          lightColor: '#fcd34d'
+        },
+        {
+          label: 'Net Cash Retained',
+          baseVal: baseline.netCashRetained,
+          actVal: actual.netCashRetained,
+          color: '#059669',
+          lightColor: '#6ee7b7'
+        }
+      ];
+
+      const maxVal = Math.max(
+        10000,
+        ...categories.map(c => Math.max(c.baseVal, c.actVal))
+      ) * 1.15;
+
+      const padLeft = 64;
+      const padRight = 24;
+      const padTop = 26;
+      const padBottom = 52;
+      const width = 760;
+      const height = 275;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      // Y-axis gridlines (4 ticks)
+      let gridHtml = '';
+      for (let i = 0; i <= 4; i++) {
+        const frac = i / 4;
+        const y = padTop + plotH - frac * plotH;
+        const tickVal = Math.round(frac * maxVal);
+        const tickLabel = tickVal >= 1000 ? `$${Math.round(tickVal / 1000)}k` : `$${tickVal}`;
+        gridHtml += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${i === 0 ? '0' : '4 3'}" />
+          <text x="${padLeft - 10}" y="${y + 4}" text-anchor="end" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">${tickLabel}</text>
+        `;
+      }
+
+      // Grouped bars
+      const groupW = plotW / categories.length;
+      const barW = 42;
+      const gap = 10;
+
+      let barsHtml = '';
+      categories.forEach((cat, idx) => {
+        const centerX = padLeft + groupW * idx + groupW / 2;
+        const baseH = Math.max(2, (cat.baseVal / maxVal) * plotH);
+        const actH = Math.max(2, (cat.actVal / maxVal) * plotH);
+
+        const baseX = centerX - barW - gap / 2;
+        const baseY = padTop + plotH - baseH;
+        const actX = centerX + gap / 2;
+        const actY = padTop + plotH - actH;
+
+        const diff = cat.actVal - cat.baseVal;
+        const diffBadge = Math.abs(diff) >= 1
+          ? `${diff < 0 ? '-' : '+'}$${Math.abs(Math.round(diff)).toLocaleString('en-CA')}`
+          : '$0';
+
+        barsHtml += `
+          <g>
+            <!-- Baseline Bar (Without RRSP/FHSA) -->
+            <rect x="${baseX}" y="${baseY}" width="${barW}" height="${baseH}" rx="6" fill="${cat.lightColor}" stroke="${cat.color}" stroke-width="1.2">
+              <title>${cat.label} (Without RRSP/FHSA): ${fmtCAD(cat.baseVal)}</title>
+            </rect>
+            <text x="${baseX + barW / 2}" y="${baseY - 6}" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">
+              ${fmtCAD(cat.baseVal)}
+            </text>
+
+            <!-- Actual Bar (With RRSP/FHSA) -->
+            <rect x="${actX}" y="${actY}" width="${barW}" height="${actH}" rx="6" fill="${cat.color}">
+              <title>${cat.label} (With RRSP/FHSA): ${fmtCAD(cat.actVal)} (${diffBadge})</title>
+            </rect>
+            <text x="${actX + barW / 2}" y="${actY - 6}" text-anchor="middle" fill="#0f172a" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">
+              ${fmtCAD(cat.actVal)}
+            </text>
+
+            <!-- Category Label -->
+            <text x="${centerX}" y="${padTop + plotH + 20}" text-anchor="middle" fill="#1e293b" font-family="Inter, sans-serif" font-size="12" font-weight="700">
+              ${cat.label}
+            </text>
+            <text x="${centerX}" y="${padTop + plotH + 36}" text-anchor="middle" fill="${diff < 0 ? '#047857' : (diff > 0 ? '#047857' : '#64748b')}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">
+              ${cat.label === 'Net Cash Retained' ? (diff > 0 ? `+${fmtCAD(diff)} Saved` : 'No Change') : (diff < 0 ? `${fmtCAD(diff)} Tax` : 'Unchanged')}
+            </text>
+          </g>
+        `;
+      });
+
+      // Sub-caption indicating Left Bar = Without RRSP/FHSA, Right Bar = With RRSP/FHSA
+      const captionHtml = `
+        <text x="${width - padRight}" y="14" text-anchor="end" fill="#64748b" font-family="Inter, sans-serif" font-size="11" font-weight="600">
+          Light bar: Without RRSP/FHSA  |  Solid bar: With RRSP/FHSA
+        </text>
+      `;
+
+      svg.innerHTML = gridHtml + captionHtml + barsHtml;
+    }
+
+    /**
+     * Render Detailed Line-by-Line T1 Return Comparison Table
+     */
+    function renderT1Table(baseline, actual) {
+      const tbody = document.getElementById('t1TableBody');
+      const rows = [
+        { type: 'section', label: '1. Total Income (CRA Line 15000)' },
+        { label: 'Gross Salary Income (T4)', line: '10100', base: baseline.salary, act: actual.salary },
+        { label: 'Net Self-Employment Income', line: '13500', base: baseline.selfEmp, act: actual.selfEmp },
+        { label: 'Eligible Dividends (Actual Received)', line: '', base: baseline.eligDivActual, act: actual.eligDivActual },
+        { label: 'Eligible Dividend Gross-Up (+38%)', line: '', base: baseline.eligDivGrossUp, act: actual.eligDivGrossUp },
+        { label: 'Ineligible Dividends (Actual Received)', line: '', base: baseline.nonEligDivActual, act: actual.nonEligDivActual },
+        { label: 'Ineligible Dividend Gross-Up (+15%)', line: '', base: baseline.nonEligDivGrossUp, act: actual.nonEligDivGrossUp },
+        { label: 'Other Income (Interest, Rental, Foreign)', line: '13000', base: baseline.otherInc, act: actual.otherInc },
+        { type: 'subtotal', label: 'Total Income', line: '15000', base: baseline.totalIncomeLine15000, act: actual.totalIncomeLine15000 },
+
+        { type: 'section', label: '2. Deductions & Taxable Income (Lines 23600 & 26000)' },
+        { label: 'RRSP Deduction', line: '20800', base: 0, act: -actual.rrspDed, isSavings: true },
+        { label: 'FHSA Deduction', line: '20805', base: 0, act: -actual.fhsaDed, isSavings: true },
+        { label: 'Enhanced CPP / CPP2 Deduction (T4)', line: '22215', base: -baseline.cppLine22215Ded, act: -actual.cppLine22215Ded },
+        { label: 'Self-Employed CPP Deduction (Employer + Enh.)', line: '22200', base: -baseline.seCppLine22200Ded, act: -actual.seCppLine22200Ded },
+        { type: 'subtotal', label: 'Net & Taxable Income', line: '26000', base: baseline.taxableIncomeLine26000, act: actual.taxableIncomeLine26000 },
+
+        { type: 'section', label: '3. Federal & Provincial Tax + Payroll Contributions' },
+        { label: 'Net Federal Income Tax (After Credits & DTC)', line: '42000', base: baseline.netFedTax, act: actual.netFedTax },
+        { label: `Net Provincial Tax (${actual.provName})`, line: '42800', base: baseline.netProvTax, act: actual.netProvTax },
+        ...(actual.surtax > 0 || baseline.surtax > 0 ? [{ label: `  ↳ Includes ${actual.provCode} Provincial Surtax`, line: '', base: baseline.surtax, act: actual.surtax }] : []),
+        ...(actual.healthPremium > 0 || baseline.healthPremium > 0 ? [{ label: '  ↳ Includes Ontario Health Premium', line: '', base: baseline.healthPremium, act: actual.healthPremium }] : []),
+        { label: 'Self-Employed CPP / CPP2 Payable on Return', line: '42100', base: baseline.totalSelfEmpCppPayable, act: actual.totalSelfEmpCppPayable },
+        { type: 'subtotal', label: 'Total T1 Tax & Self-Employed CPP Payable', line: '43500', base: baseline.totalT1Payable, act: actual.totalT1Payable },
+
+        { type: 'section', label: '4. Withholdings, Final Balance & Payroll Summary' },
+        { label: 'Less: Income Tax Already Paid / Withheld', line: '43700', base: -baseline.taxAlreadyPaid, act: -actual.taxAlreadyPaid },
+        {
+          type: 'grand',
+          label: actual.refundOrOwing >= 0 ? 'Estimated Tax Refund' : 'Estimated Balance Owing',
+          line: actual.refundOrOwing >= 0 ? '48400' : '48500',
+          base: baseline.refundOrOwing,
+          act: actual.refundOrOwing,
+          isOwing: actual.refundOrOwing < 0
+        },
+        { label: 'Memo: Employee T4 CPP/CPP2 & EI Deducted at Source', line: '', base: baseline.totalEmployeePayrollCpp + baseline.eiPremium, act: actual.totalEmployeePayrollCpp + actual.eiPremium }
+      ];
+
+      tbody.innerHTML = rows.map(r => {
+        if (r.type === 'section') {
+          return `<tr class="section-row"><td colspan="4">${r.label}</td></tr>`;
+        }
+        const diff = r.act - r.base;
+        const diffStr = Math.abs(diff) < 0.5 ? '—' : fmtCAD(diff, true);
+        const lineBadge = r.line ? `<span class="cra-line-tag">Line ${r.line}</span>` : '';
+
+        if (r.type === 'grand') {
+          return `
+            <tr class="grand-row ${r.isOwing ? 'owing' : ''}">
+              <td>${r.label}${lineBadge}</td>
+              <td class="num mono">${fmtCAD(r.base)}</td>
+              <td class="num mono">${fmtCAD(r.act)}</td>
+              <td class="num mono">${diffStr}</td>
+            </tr>
+          `;
+        }
+
+        const rowClass = r.type === 'subtotal' ? 'subtotal-row' : '';
+        return `
+          <tr class="${rowClass}">
+            <td>${r.label}${lineBadge}</td>
+            <td class="num mono">${fmtCAD(r.base)}</td>
+            <td class="num mono">${fmtCAD(r.act)}</td>
+            <td class="num mono ${diff < 0 ? 'text-emerald' : ''}">${diffStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Master Dashboard Update Function
+     */
+    function updateDashboard() {
+      // Run actual scenario and baseline ($0 RRSP & $0 FHSA) scenario
+      const actual = calculateT1(state);
+      const baseline = calculateT1({ ...state, rrsp: 0, fhsa: 0 });
+      const onlyRrsp = calculateT1({ ...state, fhsa: 0 });
+      const onlyFhsa = calculateT1({ ...state, rrsp: 0 });
+
+      const marginalRate = calculateMarginalRate(state);
+
+      // Header Year Status Badge
+      const statusBadge = document.getElementById('yearStatusBadge');
+      if (actual.isOfficial) {
+        statusBadge.textContent = state.year > 2026 ? `Projected rates (${state.year})` : `Based on CRA rates (${state.year})`;
+        statusBadge.className = 'year-status-badge badge-official';
+      } else {
+        statusBadge.textContent = `Projected Indexation (${state.year})`;
+        statusBadge.className = 'year-status-badge badge-projected';
+      }
+
+      // FHSA pre-2023 notice
+      const fhsaHint = document.getElementById('fhsaHint');
+      if (state.year < 2023) {
+        fhsaHint.innerHTML = '<strong style="color: var(--amber-800);">Note:</strong> The FHSA launched in <strong>2023</strong>. FHSA deductions are set to $0 for tax years 2020–2022.';
+      } else {
+        fhsaHint.textContent = 'First Home Savings Account (available 2023+): $8,000 annual room ($16,000 max with 1-year carryforward; $40,000 lifetime).';
+      }
+
+      // KPI 1: Estimated Refund / Balance Owing
+      const balCard = document.getElementById('kpiBalanceCard');
+      const balLabel = document.getElementById('kpiBalanceLabel');
+      const balIcon = document.getElementById('kpiBalanceIcon');
+      const balVal = document.getElementById('kpiBalanceValue');
+      const balSub = document.getElementById('kpiBalanceSub');
+
+      if (actual.refundOrOwing >= 0) {
+        balCard.className = 'kpi-card refund-card';
+        balLabel.textContent = 'Estimated Tax Refund';
+        balIcon.style.background = 'var(--emerald-100)';
+        balIcon.style.color = 'var(--emerald-700)';
+        balIcon.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        balVal.className = 'kpi-value mono text-emerald';
+        balVal.textContent = fmtCAD(actual.refundOrOwing);
+      } else {
+        balCard.className = 'kpi-card owing-card';
+        balLabel.textContent = 'Estimated Balance Owing';
+        balIcon.style.background = 'var(--rose-100)';
+        balIcon.style.color = 'var(--rose-700)';
+        balIcon.innerHTML = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+        balVal.className = 'kpi-value mono text-rose';
+        balVal.textContent = fmtCAD(Math.abs(actual.refundOrOwing));
+      }
+      balSub.innerHTML = `Total payable <strong>${fmtCAD(actual.totalT1Payable)}</strong> vs. <strong>${fmtCAD(actual.taxAlreadyPaid)}</strong> paid`;
+
+      // KPI 2: Total Income Tax
+      document.getElementById('kpiTotalTaxValue').textContent = fmtCAD(actual.totalIncomeTax);
+      document.getElementById('kpiTotalTaxSub').innerHTML = `Fed: <strong>${fmtCAD(actual.netFedTax)}</strong> • Prov: <strong>${fmtCAD(actual.netProvTax)}</strong>`;
+
+      // KPI 3: Taxes Saved (RRSP + FHSA)
+      const totalSaved = Math.max(0, baseline.totalT1Payable - actual.totalT1Payable);
+      const totalContrib = actual.rrspDed + actual.fhsaDed;
+      const effectiveRefundPct = totalContrib > 0 ? (totalSaved / totalContrib) * 100 : 0;
+
+      document.getElementById('kpiTaxSavedValue').textContent = fmtCAD(totalSaved);
+      document.getElementById('kpiTaxSavedSub').innerHTML = totalContrib > 0
+        ? `<strong>${fmtPct(effectiveRefundPct)}</strong> effective tax shield on ${fmtCAD(totalContrib)} contributed`
+        : 'Enter RRSP or FHSA contributions to see tax savings';
+
+      // KPI 4: New RRSP Contribution Room Added
+      const nextYear = state.year + 1;
+      document.getElementById('kpiRrspRoomValue').textContent = fmtCAD(actual.newRrspRoomAdded);
+      document.getElementById('kpiRrspRoomSub').innerHTML = `For ${nextYear} (18% of ${fmtCAD(actual.earnedIncome)} earned; cap ${fmtCAD(actual.nextYearRrspCap)})`;
+
+      // RRSP & FHSA Impact Card
+      document.getElementById('marginalRateBadge').textContent = `Combined Marginal Rate: ${fmtPct(marginalRate)}`;
+      document.getElementById('boxTotalSaved').textContent = fmtCAD(totalSaved);
+      document.getElementById('boxNetCost').innerHTML = totalContrib > 0
+        ? `Net out-of-pocket cost: <strong>${fmtCAD(Math.max(0, totalContrib - totalSaved))}</strong> for ${fmtCAD(totalContrib)} invested`
+        : 'Add RRSP or FHSA contributions to calculate net cost';
+
+      const rrspOnlySaved = Math.max(0, baseline.totalT1Payable - onlyRrsp.totalT1Payable);
+      const fhsaOnlySaved = Math.max(0, baseline.totalT1Payable - onlyFhsa.totalT1Payable);
+      document.getElementById('boxSplitSaved').textContent = `RRSP: ${fmtCAD(rrspOnlySaved)} | FHSA: ${fmtCAD(fhsaOnlySaved)}`;
+
+      const rrspShieldPct = actual.rrspDed > 0 ? (rrspOnlySaved / actual.rrspDed) * 100 : 0;
+      const fhsaShieldPct = actual.fhsaDed > 0 ? (fhsaOnlySaved / actual.fhsaDed) * 100 : 0;
+      document.getElementById('boxSplitRates').textContent = `Avg tax shield: RRSP ${fmtPct(rrspShieldPct)} • FHSA ${fmtPct(fhsaShieldPct)}`;
+
+      document.getElementById('nextYearLabel').textContent = nextYear;
+      document.getElementById('boxEarnedIncome').textContent = `${fmtCAD(actual.earnedIncome)} Earned`;
+      const hitCap = actual.earnedIncome * 0.18 >= actual.nextYearRrspCap;
+      document.getElementById('boxRrspCapNote').innerHTML = hitCap
+        ? `Hits ${nextYear} CRA maximum cap of <strong>${fmtCAD(actual.nextYearRrspCap)}</strong>`
+        : `Adds <strong>${fmtCAD(actual.newRrspRoomAdded)}</strong> new room (Dividends/Other excluded)`;
+
+      // Table & Parameter Headers
+      document.getElementById('tableHeaderJurisdiction').textContent = `${actual.provName} • ${state.year}`;
+      document.getElementById('avgRateBadge').textContent = `Avg Tax Rate: ${fmtPct(actual.averageTaxRate)}`;
+      document.getElementById('paramTitleJurisdiction').textContent = `${actual.provName} (${state.year})`;
+
+      const fedMinR = (actual.fedBrackets[0].rate * 100).toFixed(1);
+      const fedMaxR = (actual.fedBrackets[actual.fedBrackets.length - 1].rate * 100).toFixed(1);
+      document.getElementById('paramFedInfo').textContent = `${fedMinR}% – ${fedMaxR}% | BPA ${fmtCAD(actual.fedBpa)}`;
+
+      const provMinR = (actual.provBrackets[0].rate * 100).toFixed(2);
+      const provMaxR = (actual.provBrackets[actual.provBrackets.length - 1].rate * 100).toFixed(2);
+      document.getElementById('paramProvInfo').textContent = `${provMinR}% – ${provMaxR}% | BPA ${fmtCAD(actual.provBpa)}`;
+
+      document.getElementById('paramCppEiInfo').textContent = `YMPE ${fmtCAD(actual.ympe)} | YAMPE ${fmtCAD(actual.yampe)}`;
+      document.getElementById('paramRrspCapInfo').textContent = `${nextYear} Cap: ${fmtCAD(actual.nextYearRrspCap)} (18% earned)`;
+
+      // Render SVG Chart & T1 Summary Table
+      renderComparisonSvg(baseline, actual);
+      renderT1Table(baseline, actual);
+    }
+
+    /**
+     * Bind Inputs, Sliders, Presets & Event Listeners
+     */
+    function syncFieldPair(inputId, sliderId, stateKey) {
+      const inputEl = document.getElementById(inputId);
+      const sliderEl = document.getElementById(sliderId);
+
+      inputEl.addEventListener('input', () => {
+        const val = Math.max(0, parseFloat(inputEl.value) || 0);
+        state[stateKey] = val;
+        sliderEl.value = Math.min(parseFloat(sliderEl.max), val);
+        updateDashboard();
+      });
+
+      sliderEl.addEventListener('input', () => {
+        const val = parseFloat(sliderEl.value) || 0;
+        state[stateKey] = val;
+        inputEl.value = val;
+        updateDashboard();
+      });
+    }
+
+    function applyStateToInputs() {
+      const mapping = [
+        ['salaryInput', 'salarySlider', 'salary'],
+        ['selfEmpInput', 'selfEmpSlider', 'selfEmployment'],
+        ['eligDivInput', 'eligDivSlider', 'eligibleDividends'],
+        ['nonEligDivInput', 'nonEligDivSlider', 'ineligibleDividends'],
+        ['otherIncInput', 'otherIncSlider', 'otherIncome'],
+        ['rrspInput', 'rrspSlider', 'rrsp'],
+        ['fhsaInput', 'fhsaSlider', 'fhsa'],
+        ['taxPaidInput', 'taxPaidSlider', 'taxAlreadyPaid']
+      ];
+      mapping.forEach(([inId, slId, key]) => {
+        const inEl = document.getElementById(inId);
+        const slEl = document.getElementById(slId);
+        inEl.value = state[key];
+        slEl.value = Math.min(parseFloat(slEl.max), state[key]);
+      });
+      document.getElementById('provinceSelect').value = state.province;
+      document.getElementById('yearSelect').value = state.year;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncFieldPair('salaryInput', 'salarySlider', 'salary');
+      syncFieldPair('selfEmpInput', 'selfEmpSlider', 'selfEmployment');
+      syncFieldPair('eligDivInput', 'eligDivSlider', 'eligibleDividends');
+      syncFieldPair('nonEligDivInput', 'nonEligDivSlider', 'ineligibleDividends');
+      syncFieldPair('otherIncInput', 'otherIncSlider', 'otherIncome');
+      syncFieldPair('rrspInput', 'rrspSlider', 'rrsp');
+      syncFieldPair('fhsaInput', 'fhsaSlider', 'fhsa');
+      syncFieldPair('taxPaidInput', 'taxPaidSlider', 'taxAlreadyPaid');
+
+      // Province & Year dropdowns
+      document.getElementById('provinceSelect').addEventListener('change', (e) => {
+        state.province = e.target.value;
+        updateDashboard();
+      });
+
+      document.getElementById('yearSelect').addEventListener('change', (e) => {
+        state.year = parseInt(e.target.value, 10);
+        updateDashboard();
+      });
+
+      // Quick increment (+1k / +5k / +10k) buttons
+      document.querySelectorAll('.inc-btn[data-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inputEl = document.getElementById(btn.dataset.target);
+          const delta = parseFloat(btn.dataset.delta) || 0;
+          const nextVal = Math.max(0, (parseFloat(inputEl.value) || 0) + delta);
+          inputEl.value = nextVal;
+          inputEl.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // Max $8k FHSA button
+      document.getElementById('maxFhsaBtn').addEventListener('click', () => {
+        const fhsaEl = document.getElementById('fhsaInput');
+        fhsaEl.value = 8000;
+        fhsaEl.dispatchEvent(new Event('input'));
+      });
+
+      // Quick Scenario Presets
+      const PRESETS = {
+        salaried: {
+          salary: 95000, selfEmployment: 0, eligibleDividends: 0, ineligibleDividends: 0,
+          otherIncome: 2500, rrsp: 12000, fhsa: 8000, taxAlreadyPaid: 21500
+        },
+        consultant: {
+          salary: 0, selfEmployment: 140000, eligibleDividends: 0, ineligibleDividends: 0,
+          otherIncome: 1500, rrsp: 20000, fhsa: 0, taxAlreadyPaid: 28000
+        },
+        mixed: {
+          salary: 75000, selfEmployment: 0, eligibleDividends: 10000, ineligibleDividends: 35000,
+          otherIncome: 0, rrsp: 13500, fhsa: 0, taxAlreadyPaid: 16500
+        },
+        firstHome: {
+          salary: 110000, selfEmployment: 0, eligibleDividends: 0, ineligibleDividends: 0,
+          otherIncome: 1200, rrsp: 15000, fhsa: 8000, taxAlreadyPaid: 26500
+        },
+        clear: {
+          salary: 0, selfEmployment: 0, eligibleDividends: 0, ineligibleDividends: 0,
+          otherIncome: 0, rrsp: 0, fhsa: 0, taxAlreadyPaid: 0
+        }
+      };
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+          applyStateToInputs();
+          updateDashboard();
+          showToast(`Loaded "${btn.textContent}" preset`);
+        });
+      });
+
+      // Accordion toggle
+      document.getElementById('accordionToggleBtn').addEventListener('click', () => {
+        const body = document.getElementById('accordionBody');
+        const chev = document.getElementById('accordionChevron');
+        const isOpen = body.classList.toggle('open');
+        chev.textContent = isOpen ? 'Hide Details ▴' : 'Show Details ▾';
+      });
+
+      // Copy Summary to Clipboard (using document.execCommand for sandboxed iFrame compatibility)
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const act = calculateT1(state);
+        const base = calculateT1({ ...state, rrsp: 0, fhsa: 0 });
+        const saved = Math.max(0, base.totalT1Payable - act.totalT1Payable);
+        const lines = [
+          `Canadian Personal Income Tax Estimate — ${act.provName} (${state.year})`,
+          `================================================================`,
+          `Gross Salary (T4): ${fmtCAD(act.salary)} | Self-Employment: ${fmtCAD(act.selfEmp)}`,
+          `Eligible Div (Actual): ${fmtCAD(act.eligDivActual)} | Ineligible Div: ${fmtCAD(act.nonEligDivActual)} | Other: ${fmtCAD(act.otherInc)}`,
+          `Total Income (Line 15000): ${fmtCAD(act.totalIncomeLine15000)}`,
+          `RRSP Deduction: ${fmtCAD(act.rrspDed)} | FHSA Deduction: ${fmtCAD(act.fhsaDed)}`,
+          `Net / Taxable Income (Line 26000): ${fmtCAD(act.taxableIncomeLine26000)}`,
+          `Federal Tax: ${fmtCAD(act.netFedTax)} | Provincial Tax: ${fmtCAD(act.netProvTax)}`,
+          `Total Income Tax: ${fmtCAD(act.totalIncomeTax)} (Avg Rate: ${fmtPct(act.averageTaxRate)})`,
+          `Taxes Saved via RRSP & FHSA: ${fmtCAD(saved)}`,
+          `New RRSP Room Added for ${state.year + 1}: ${fmtCAD(act.newRrspRoomAdded)}`,
+          `${act.refundOrOwing >= 0 ? 'Estimated Tax Refund' : 'Estimated Balance Owing'}: ${fmtCAD(Math.abs(act.refundOrOwing))}`
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('T1 tax estimate copied to clipboard!');
+        } catch (err) {
+          showToast('Unable to copy automatically.');
+        }
+        document.body.removeChild(ta);
+      });
+
+      // Initial render
+      updateDashboard();
+    });
+  </script>
+<script src="/calculators/k2-embed.js"></script>
+</body>
+</html>
