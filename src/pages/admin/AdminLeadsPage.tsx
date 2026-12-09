@@ -12,6 +12,7 @@ type ReportLead = {
   created_at: string;
   tool: string;
   first_name: string;
+  full_name: string | null;
   email: string;
   province: string | null;
   tax_year: number | null;
@@ -36,6 +37,10 @@ const STATUS_STYLES: Record<LeadStatus, string> = {
   client: 'bg-dark text-white',
   closed: 'bg-dark/5 text-muted',
 };
+
+function leadName(lead: { full_name: string | null; first_name: string }): string {
+  return lead.full_name || lead.first_name;
+}
 
 function toolName(slug: string): string {
   return K2_TOOLS.find((tool) => tool.slug === slug)?.shortTitle ?? slug;
@@ -88,7 +93,7 @@ export default function AdminLeadsPage() {
     return (leads ?? []).filter((lead) => {
       if (statusFilter !== 'all' && lead.status !== statusFilter) return false;
       if (toolFilter !== 'all' && lead.tool !== toolFilter) return false;
-      if (q && !`${lead.first_name} ${lead.email}`.toLowerCase().includes(q)) return false;
+      if (q && !`${leadName(lead)} ${lead.email}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }, [leads, statusFilter, toolFilter, query]);
@@ -121,10 +126,10 @@ export default function AdminLeadsPage() {
   };
 
   const exportCsv = () => {
-    const header = ['Date', 'First name', 'Email', 'Calculator', 'Province', 'Tax year', 'Status', 'Newsletter', 'Notes', 'Summary'];
+    const header = ['Date', 'Name', 'Email', 'Calculator', 'Province', 'Tax year', 'Status', 'Newsletter', 'Notes', 'Summary'];
     const rows = visible.map((lead) => [
       formatWhen(lead.created_at),
-      lead.first_name,
+      leadName(lead),
       lead.email,
       toolName(lead.tool),
       lead.province,
@@ -216,7 +221,7 @@ export default function AdminLeadsPage() {
                   <button type="button" onClick={() => setExpanded(open ? null : lead.id)} className="flex min-w-0 flex-1 items-start gap-3 text-left" aria-expanded={open}>
                     <ChevronDown size={18} className={`mt-1 shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
                     <span className="min-w-0">
-                      <span className="block truncate font-display text-base font-extrabold">{lead.first_name} <span className="font-normal text-muted">· {lead.email}</span></span>
+                      <span className="block truncate font-display text-base font-extrabold">{leadName(lead)} <span className="font-normal text-muted">· {lead.email}</span></span>
                       <span className="mt-1 block text-xs text-muted">
                         {toolName(lead.tool)}
                         {lead.province ? ` · ${lead.province}` : ''}
@@ -241,7 +246,7 @@ export default function AdminLeadsPage() {
                     <a href={`mailto:${lead.email}?subject=${encodeURIComponent(`Your ${toolName(lead.tool)} report`)}&body=${encodeURIComponent(`Hi ${lead.first_name},\n\n`)}`} className="inline-flex items-center gap-1.5 rounded-full bg-teal px-3.5 py-2 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white transition-colors hover:bg-dark">
                       <Mail size={13} /> Reply
                     </a>
-                    <button type="button" aria-label={`Delete lead ${lead.first_name}`} onClick={() => setPendingDelete(lead)} className="rounded-full p-2 text-muted transition-colors hover:bg-[#fce8e6] hover:text-[#9d342c]">
+                    <button type="button" aria-label={`Delete lead ${leadName(lead)}`} onClick={() => setPendingDelete(lead)} className="rounded-full p-2 text-muted transition-colors hover:bg-[#fce8e6] hover:text-[#9d342c]">
                       <Trash2 size={15} />
                     </button>
                     {savingId === lead.id && <Loader2 size={14} className="animate-spin text-muted" />}
@@ -282,7 +287,7 @@ export default function AdminLeadsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark/60 p-5" role="dialog" aria-modal="true" aria-labelledby="delete-lead-title">
           <div className="w-full max-w-sm rounded-[20px] bg-white p-6">
             <h2 id="delete-lead-title" className="font-display text-lg font-extrabold">Delete this lead?</h2>
-            <p className="mt-2 text-sm text-muted">{pendingDelete.first_name} ({pendingDelete.email}) will be removed permanently. The email in your inbox is not affected.</p>
+            <p className="mt-2 text-sm text-muted">{leadName(pendingDelete)} ({pendingDelete.email}) will be removed permanently. The email in your inbox is not affected.</p>
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" onClick={() => setPendingDelete(null)} className="rounded-full border border-dark/15 px-4 py-2 text-sm font-bold">Cancel</button>
               <button type="button" onClick={() => deleteLead(pendingDelete)} className="rounded-full bg-[#9d342c] px-4 py-2 text-sm font-bold text-white">Delete</button>

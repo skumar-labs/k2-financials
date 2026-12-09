@@ -219,7 +219,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(muted[0], muted[1], muted[2]);
-    var metaLine = ['Prepared for ' + data.firstName].concat(data.meta).concat(['Generated ' + new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })]).join('   ·   ');
+    var metaLine = ['Prepared for ' + data.fullName].concat(data.meta).concat(['Generated ' + new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })]).join('   ·   ');
     doc.splitTextToSize(metaLine, W - 2 * M).forEach(function (line) { doc.text(line, M, y); y += 5; });
     y += 5;
 
@@ -396,7 +396,7 @@
           var summary = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
           return chartImage(cfg.chart).then(function (chart) {
             var pdf = buildPdf(jsPDF, {
-              title: cfg.title, firstName: state.firstName, meta: meta, year: null, rows: rows,
+              title: cfg.title, fullName: state.fullName, meta: meta, year: null, rows: rows,
               chart: chart, chartTitle: 'Growth over time', table: schedule, tableTitle: 'Year-by-year schedule',
             });
             return { pdf: pdf, summary: summary, province: '', year: null };
@@ -406,7 +406,7 @@
       var text = captureCopyText(cfg.copy);
       return chartImage(cfg.chart).then(function (chart) {
         var pdf = buildPdf(jsPDF, {
-          title: cfg.title, firstName: state.firstName, meta: meta, year: yearValue, rows: summaryRows(text),
+          title: cfg.title, fullName: state.fullName, meta: meta, year: yearValue, rows: summaryRows(text),
           chart: chart, chartTitle: TOOL === 't4-vs-t5' ? 'Tax & net cash by salary / dividend mix' : 'Impact of RRSP & FHSA contributions',
         });
         return { pdf: pdf, summary: text, province: province, year: yearValue };
@@ -415,7 +415,7 @@
   }
 
   // ---------- UI ----------
-  var state = { firstName: '' };
+  var state = { fullName: '' };
   var anchor = document.getElementById(cfg.anchor);
   if (!anchor) return;
 
@@ -424,10 +424,15 @@
   anchor.insertAdjacentElement('afterend', openButton);
   // The home-buyer optimizer emails its PDF instead of downloading it.
   if (cfg.nativePdf) anchor.style.display = 'none';
+  // "Copy summary" isn't offered to visitors; the report reads the same figures from it behind the scenes.
+  if (cfg.copy) {
+    var copyButton = document.getElementById(cfg.copy);
+    if (copyButton) copyButton.style.display = 'none';
+  }
 
   var input = 'width:100%;box-sizing:border-box;border:1px solid #d5dcd9;border-radius:12px;padding:11px 13px;font:inherit;font-size:15px;color:#0f2f2d;background:#fff;';
   var label = 'display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:#1e5552;margin-bottom:6px;';
-  var nameInput = el('input', { type: 'text', name: 'firstName', autocomplete: 'given-name', maxlength: '80', required: 'required', style: input });
+  var nameInput = el('input', { type: 'text', name: 'fullName', autocomplete: 'name', maxlength: '120', required: 'required', style: input });
   var emailInput = el('input', { type: 'email', name: 'email', autocomplete: 'email', maxlength: '254', required: 'required', style: input });
   var newsletterBox = el('input', { type: 'checkbox', name: 'newsletter', style: 'width:18px;height:18px;margin:2px 0 0;accent-color:#1e5552;flex-shrink:0;' });
   var honeypot = el('input', { type: 'text', name: 'company', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true', style: 'position:absolute;left:-9999px;width:1px;height:1px;' });
@@ -437,7 +442,7 @@
 
   var form = el('form', { novalidate: 'novalidate', style: 'display:grid;gap:14px;' }, [
     el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;' }, [
-      el('label', {}, [el('span', { style: label, text: 'First name' }), nameInput]),
+      el('label', {}, [el('span', { style: label, text: 'Full name' }), nameInput]),
       el('label', {}, [el('span', { style: label, text: 'Email' }), emailInput]),
     ]),
     el('label', { style: 'display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;color:#3c4846;cursor:pointer;' }, [newsletterBox, el('span', { text: 'Also send me occasional K2 Financials insights. ' + 'I can unsubscribe anytime. (Optional)' })]),
@@ -471,11 +476,11 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var firstName = nameInput.value.trim();
+    var fullName = nameInput.value.replace(/\s+/g, ' ').trim();
     var email = emailInput.value.trim();
-    if (!firstName) { setStatus('Please enter your first name.', 'error'); nameInput.focus(); return; }
+    if (!fullName) { setStatus('Please enter your full name.', 'error'); nameInput.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('Please enter a valid email address.', 'error'); emailInput.focus(); return; }
-    state.firstName = firstName;
+    state.fullName = fullName;
     sendButton.disabled = true;
     sendButton.style.opacity = '0.6';
     setStatus('Preparing your report…', '');
@@ -488,7 +493,8 @@
           body: JSON.stringify({
             type: 'report',
             tool: TOOL,
-            firstName: firstName,
+            fullName: fullName,
+            firstName: fullName.split(' ')[0],
             email: email,
             province: report.province,
             year: report.year,
