@@ -35,6 +35,7 @@ import { siteConfig } from '@/config/site';
 import { supabase } from '@/lib/supabase';
 import LatestInsightsSection from '@/pages/LatestInsightsSection';
 import NextEventSticky from '@/pages/NextEventSticky';
+import HeroVideo from '@/pages/HeroVideo';
 import { formatEventDate, formatEventShortDate, formatEventTimeRange, eventLocationLabel, type K2Event } from '@/lib/events';
 
 const fadeUp = {
@@ -305,9 +306,7 @@ function App() {
       <main>
         <section id="home" className="relative flex min-h-[780px] items-end overflow-hidden bg-dark pb-16 pt-44 sm:min-h-screen sm:pb-20 lg:pb-24">
           <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${siteConfig.media.heroPoster})` }} />
-          <video className="absolute inset-0 hidden h-full w-full object-cover lg:block" autoPlay muted loop playsInline poster={siteConfig.media.heroPoster}>
-            <source src={siteConfig.media.heroVideo} type="video/mp4" />
-          </video>
+          <HeroVideo src={siteConfig.media.heroVideo} poster={siteConfig.media.heroPoster} />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,47,45,0.95)_0%,rgba(15,47,45,0.72)_38%,rgba(15,47,45,0.25)_75%,rgba(15,47,45,0.5)_100%)]" />
           <div className="absolute bottom-0 left-0 h-36 w-full bg-gradient-to-t from-dark to-transparent" />
           <div className="relative z-10 mx-auto w-full max-w-[1400px] px-5 lg:px-10">
