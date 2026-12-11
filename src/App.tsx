@@ -122,7 +122,7 @@ function App() {
   const serviceSwiperRef = useRef<SwiperInstance | null>(null);
   const storyRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress: storyProgress } = useScroll({ target: storyRef, offset: ['start end', 'end start'] });
-  const storyImageY = useTransform(storyProgress, [0, 1], [-220, 220]);
+  const storyImageY = useTransform(storyProgress, [0, 1], [-90, 90]);
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [contactError, setContactError] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
@@ -381,7 +381,7 @@ function App() {
         </section>
 
         <section ref={storyRef} className="story-banner relative flex min-h-[70vh] items-center justify-center overflow-hidden bg-dark text-white lg:min-h-[90vh]">
-          <motion.div style={{ y: storyImageY, scale: 1.15 }} className="absolute -inset-[18%] will-change-transform"><img src={siteConfig.media.storyPhoto} alt="Sudhir meeting with a client family" className="h-full w-full object-cover object-top" /></motion.div>
+          <motion.div style={{ y: storyImageY }} className="absolute inset-x-0 -inset-y-[12%] will-change-transform"><img src={siteConfig.media.storyPhoto} alt="Sudhir meeting with a client family" className="h-full w-full object-cover object-[50%_22%]" /></motion.div>
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.4)_0%,rgba(15,47,45,0.7)_100%)]" />
           <div className="relative z-10 mx-auto flex w-full max-w-[900px] flex-col items-center px-5 pb-32 pt-20 text-center lg:pb-36"><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white backdrop-blur-md"><span className="text-accent">✦</span>Watch our story</span><h2 className="mt-6 max-w-[780px] font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.06em] sm:text-5xl lg:text-[56px]">Discover the story behind our commitment to your financial future</h2></div>
           <button type="button" aria-label="Watch our story video" onClick={() => setStoryModalOpen(true)} className="story-play-button absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"><span className="story-play-pulse" /><svg viewBox="0 0 180 180" className="story-play-ring" aria-hidden="true"><defs><path id="story-play-path" d="M 90,90 m -67,0 a 67,67 0 1,1 134,0 a 67,67 0 1,1 -134,0" /></defs><g className="story-ring-text"><text fill="white" fontSize="10" fontWeight="800" letterSpacing="2.2"><textPath href="#story-play-path" startOffset="0%">• WATCH VIDEO • WATCH VIDEO </textPath></text></g></svg><span className="relative z-10 flex h-[90px] w-[90px] items-center justify-center rounded-full bg-accent text-dark shadow-[0_14px_40px_rgba(61,220,132,0.25)]"><Play size={27} fill="currentColor" strokeWidth={1.5} /></span></button>
