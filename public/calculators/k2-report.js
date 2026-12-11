@@ -39,6 +39,23 @@
       document.head.appendChild(script);
     });
   }
+  var logoPromise = null;
+  function loadLogo() {
+    if (!logoPromise) {
+      logoPromise = fetch('/calculators/k2-logo-pdf.png')
+        .then(function (r) { if (!r.ok) throw new Error('logo'); return r.blob(); })
+        .then(function (blob) {
+          return new Promise(function (resolve) {
+            var reader = new FileReader();
+            reader.onload = function () { resolve(reader.result); };
+            reader.onerror = function () { resolve(null); };
+            reader.readAsDataURL(blob);
+          });
+        })
+        .catch(function () { return null; });
+    }
+    return logoPromise;
+  }
   function selectText(id) {
     var select = document.getElementById(id);
     if (!select || !select.options || select.selectedIndex < 0) return '';
@@ -184,15 +201,30 @@
       doc.rect(0, 0, W, 26, 'F');
       doc.setFillColor(mint[0], mint[1], mint[2]);
       doc.rect(0, 26, W, 1.2, 'F');
+      var textX = M;
+      if (data.logo) {
+        doc.setFillColor(255, 255, 255);
+        doc.roundedRect(M, 4.5, 17, 17, 3, 3, 'F');
+        doc.addImage(data.logo, 'PNG', M + 1.5, 6, 14, 14, 'k2logo', 'FAST');
+        textX = M + 21;
+      }
       doc.setTextColor(255, 255, 255);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(17);
-      doc.text('K2 Financials', M, 13);
+      doc.text('K2 Financials', textX, 13);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(200, 225, 218);
-      doc.text('TAX  ·  INVESTMENTS  ·  INSURANCE', M, 19);
-      doc.text('k2financials.com  ·  437-374-7679', W - M, 13, { align: 'right' });
+      doc.text('TAX  ·  INVESTMENTS  ·  INSURANCE', textX, 19);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text('Sudhir Suru', W - M, 11.5, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(200, 225, 218);
+      doc.text('Financial Advisor', W - M, 16, { align: 'right' });
+      doc.text('k2financials.com  ·  437-374-7679', W - M, 20.5, { align: 'right' });
       y = 38;
     }
     function ensure(space) {
@@ -219,7 +251,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(muted[0], muted[1], muted[2]);
-    var metaLine = ['Prepared for ' + data.fullName].concat(data.meta).concat(['Generated ' + new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })]).join('   ·   ');
+    var metaLine = ['Prepared for ' + data.fullName, 'Prepared by Sudhir Suru'].concat(data.meta).concat(['Generated ' + new Date().toLocaleDateString('en-CA', { year: 'numeric', month: 'long', day: 'numeric' })]).join('   ·   ');
     doc.splitTextToSize(metaLine, W - 2 * M).forEach(function (line) { doc.text(line, M, y); y += 5; });
     y += 5;
 
@@ -287,7 +319,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(40, 52, 50);
-    doc.splitTextToSize('Want to walk through these numbers? Book a free consultation with Sudhir at k2financials.com or call 437-374-7679.', W - 2 * M).forEach(function (line) { ensure(5); doc.text(line, M, y); y += 5; });
+    doc.splitTextToSize('Want to walk through these numbers? Book a free consultation with Sudhir Suru at k2financials.com or call 437-374-7679.', W - 2 * M).forEach(function (line) { ensure(5); doc.text(line, M, y); y += 5; });
 
     var pages = doc.getNumberOfPages();
     for (var p = 1; p <= pages; p++) {
@@ -296,8 +328,9 @@
       doc.setFontSize(7);
       doc.setTextColor(muted[0], muted[1], muted[2]);
       var disclaimer = 'For illustration only. Estimates are not tax, legal or financial advice.' + (data.year ? ' Tax year ' + data.year + (data.year > 2026 ? ' uses projected rates.' : data.year < 2026 ? '; some provincial figures are estimated.' : '.') : '');
-      doc.text(doc.splitTextToSize(disclaimer, W - 2 * M - 30), M, H - 12);
-      doc.text('Page ' + p + ' of ' + pages, W - M, H - 12, { align: 'right' });
+      doc.text(doc.splitTextToSize(disclaimer, W - 2 * M - 40), M, H - 12);
+      doc.text('Sudhir Suru · K2 Financials', W - M, H - 12, { align: 'right' });
+      doc.text('Page ' + p + ' of ' + pages, W - M, H - 8.5, { align: 'right' });
     }
     return doc.output('datauristring');
   }
@@ -351,7 +384,9 @@
     if (province) meta.push(province);
     if (yearValue) meta.push('Tax year ' + yearValue);
 
-    return loadJsPdf().then(function (jsPDF) {
+    return Promise.all([loadJsPdf(), loadLogo()]).then(function (loaded) {
+      var jsPDF = loaded[0];
+      var logo = loaded[1];
       if (cfg.nativePdf) {
         var planText = captureCopyText(cfg.copy);
         return captureNativePdf(cfg.nativePdf, jsPDF).then(function (pdf) {
@@ -396,7 +431,7 @@
           var summary = rows.map(function (r) { return r[0] + ': ' + r[1]; }).join('\n');
           return chartImage(cfg.chart).then(function (chart) {
             var pdf = buildPdf(jsPDF, {
-              title: cfg.title, fullName: state.fullName, meta: meta, year: null, rows: rows,
+              title: cfg.title, fullName: state.fullName, meta: meta, year: null, rows: rows, logo: logo,
               chart: chart, chartTitle: 'Growth over time', table: schedule, tableTitle: 'Year-by-year schedule',
             });
             return { pdf: pdf, summary: summary, province: '', year: null };
@@ -406,7 +441,7 @@
       var text = captureCopyText(cfg.copy);
       return chartImage(cfg.chart).then(function (chart) {
         var pdf = buildPdf(jsPDF, {
-          title: cfg.title, fullName: state.fullName, meta: meta, year: yearValue, rows: summaryRows(text),
+          title: cfg.title, fullName: state.fullName, meta: meta, year: yearValue, rows: summaryRows(text), logo: logo,
           chart: chart, chartTitle: TOOL === 't4-vs-t5' ? 'Tax & net cash by salary / dividend mix' : 'Impact of RRSP & FHSA contributions',
         });
         return { pdf: pdf, summary: text, province: province, year: yearValue };
