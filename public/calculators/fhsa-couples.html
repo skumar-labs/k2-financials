@@ -2498,6 +2498,20 @@
      * watermark), full optimization results, partner split, waterfall & footer.
      * ==========================================================================
      */
+    // Real K2 Financials logo, preloaded so the PDF can use it synchronously.
+    const K2_LOGO_IMG = new Image();
+    K2_LOGO_IMG.src = '/calculators/k2-logo-pdf.png';
+    const k2LogoReady = () => K2_LOGO_IMG.complete && K2_LOGO_IMG.naturalWidth > 0;
+
+    function realK2LogoDataUrl() {
+      if (!k2LogoReady()) return null;
+      const canvas = document.createElement('canvas');
+      canvas.width = K2_LOGO_IMG.naturalWidth;
+      canvas.height = K2_LOGO_IMG.naturalHeight;
+      canvas.getContext('2d').drawImage(K2_LOGO_IMG, 0, 0);
+      return canvas.toDataURL('image/png');
+    }
+
     function createK2LogoDataUrl(isWatermark = false) {
       const canvas = document.createElement('canvas');
       canvas.width = 760;
@@ -2505,6 +2519,12 @@
       const ctx = canvas.getContext('2d');
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (k2LogoReady()) {
+        if (isWatermark) ctx.globalAlpha = 0.075;
+        ctx.drawImage(K2_LOGO_IMG, 150, 0, 460, 460);
+        return canvas.toDataURL('image/png');
+      }
 
       if (isWatermark) {
         // Subtle 7.5% opacity for clean background readability
@@ -2663,7 +2683,8 @@
       const margin = 40;
       const contentW = pageW - margin * 2;
 
-      const headerLogoUrl = createK2LogoDataUrl(false);
+      const realLogoUrl = realK2LogoDataUrl();
+      const headerLogoUrl = realLogoUrl ? null : createK2LogoDataUrl(false);
       const watermarkLogoUrl = createK2LogoDataUrl(true);
 
       const provObj = PROVINCES[state.province];
@@ -2704,8 +2725,23 @@
         doc.setFillColor(16, 185, 129);
         doc.rect(pageW * 0.65, 0, pageW * 0.35, 6, 'F');
 
-        // K2 Financials Logo (Left)
-        doc.addImage(headerLogoUrl, 'PNG', margin, 16, 118, 71, undefined, 'FAST');
+        // K2 Financials logo + Sudhir Suru (left)
+        if (realLogoUrl) {
+          doc.addImage(realLogoUrl, 'PNG', margin, 20, 58, 58, 'k2logo', 'FAST');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(15);
+          doc.setTextColor(4, 57, 66);
+          doc.text('K2 Financials', margin + 66, 40);
+          doc.setFontSize(9.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text('Sudhir Suru, Financial Advisor', margin + 66, 55);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(71, 85, 105);
+          doc.text('k2financials.com  •  437-374-7679', margin + 66, 68);
+        } else {
+          doc.addImage(headerLogoUrl, 'PNG', margin, 16, 118, 71, undefined, 'FAST');
+        }
 
         // Report Title & Metadata (Right)
         doc.setFont('helvetica', 'bold');
