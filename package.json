@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "test:security": "docker compose -f supabase/tests/contact-security/docker-compose.yml --profile test run --rm tests && docker compose -f supabase/tests/contact-security/docker-compose.yml --profile test down -v"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",
