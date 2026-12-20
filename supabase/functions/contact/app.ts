@@ -3,13 +3,17 @@
 // module in ../_shared/contact-security (Turnstile, rate limits, duplicates, validation).
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import {
+  clientIp,
   type ContactTemplates,
   createBrevoMailer,
   createContactSecurityConfig,
   createSupabaseStore,
   handleContactPreflight,
   handleContactRequest,
+  hashIp,
+  parseRateLimits,
   type PostgrestLike,
+  type RateLimit,
 } from '../_shared/contact-security/mod.ts';
 
 const corsHeaders = {
@@ -38,7 +42,7 @@ function clientOrigin(request: Request): string | null {
   return allowed.includes(origin) ? origin : null;
 }
 
-function corsResponse(request: Request, body: unknown, status = 200): Response {
+function corsResponse(request: Request, body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   const origin = clientOrigin(request);
   return new Response(JSON.stringify(body), {
     status,
@@ -46,6 +50,7 @@ function corsResponse(request: Request, body: unknown, status = 200): Response {
       ...corsHeaders,
       ...(origin ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : {}),
       'Content-Type': 'application/json',
+      ...extraHeaders,
     },
   });
 }
@@ -58,17 +63,6 @@ function extractEmail(raw: string): string | null {
   return match ? match[0] : null;
 }
 
-
-async function hashIp(ip: string, salt: string): Promise<string> {
-  const data = new TextEncoder().encode(`${salt}:${ip}`);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function requestIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for') ?? '';
-  return forwarded.split(',')[0].trim() || 'unknown';
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -167,6 +161,7 @@ async function handleRsvp(
   supabase: SupabaseClient,
   body: Record<string, unknown>,
   ipHash: string,
+  checkLimit: LimitCheck,
 ): Promise<Response> {
   const eventId = typeof body.eventId === 'string' ? body.eventId : '';
   const name = typeof body.name === 'string' ? body.name.trim().slice(0, 120) : '';
@@ -238,6 +233,9 @@ async function handleRsvp(
   if (existing) {
     return corsResponse(request, { ok: true, message: "You're already registered" });
   }
+
+  const limited = await checkLimit();
+  if (limited) return limited;
 
   const { error: insertError } = await supabase.from('event_registrations').insert({
     event_id: eventRow.id,
@@ -375,6 +373,7 @@ async function handleReport(
   body: Record<string, unknown>,
   ipHash: string,
   sourcePage: string,
+  checkLimit: LimitCheck,
 ): Promise<Response> {
   const tool = typeof body.tool === 'string' ? body.tool : '';
   const toolName = REPORT_TOOLS[tool];
@@ -398,6 +397,9 @@ async function handleReport(
   if (pdfBytes > REPORT_MAX_PDF_BYTES) return corsResponse(request, { ok: false, error: 'The report is too large to email.' }, 413);
   // Must actually be a PDF ("%PDF-" = JVBERi0 in base64).
   if (!pdfBase64.startsWith('JVBERi0')) return corsResponse(request, { ok: false, error: 'The report could not be created. Please try again.' }, 400);
+
+  const limited = await checkLimit();
+  if (limited) return limited;
 
   const { data: lead, error: insertError } = await supabase
     .from('report_leads')
@@ -494,7 +496,9 @@ async function sendBrevoEmail(
   payload: Record<string, unknown>,
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    // BREVO_API_URL is only set in local tests; production uses Brevo's public API.
+    const baseUrl = (Deno.env.get('BREVO_API_URL') || 'https://api.brevo.com').replace(/\/$/, '');
+    const response = await fetch(`${baseUrl}/v3/smtp/email`, {
       method: 'POST',
       headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),
@@ -507,6 +511,62 @@ async function sendBrevoEmail(
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'Brevo request failed' };
   }
+}
+
+// --- Rate limits for the newsletter, event RSVP and calculator report forms ----------
+// Persistent and atomic (contact_rate_check in Postgres), per trusted client IP, counted
+// only for requests that passed validation, so a typo never uses up a visitor's allowance.
+// Fails closed: if the check itself fails, the request is refused.
+
+type LimitedForm = 'newsletter' | 'rsvp' | 'report';
+type LimitCheck = () => Promise<Response | null>;
+
+const FORM_RATE_LIMIT_ENV: Record<LimitedForm, string> = {
+  newsletter: 'NEWSLETTER_RATE_LIMITS',
+  rsvp: 'RSVP_RATE_LIMITS',
+  report: 'REPORT_RATE_LIMITS',
+};
+// Default: 2 per connection per 24 hours, written as max/seconds pairs like CONTACT_RATE_LIMITS.
+const DEFAULT_FORM_RATE_LIMITS: RateLimit[] = [{ max: 2, windowSeconds: 24 * 60 * 60 }];
+
+export function formRateLimits(form: LimitedForm): RateLimit[] {
+  return parseRateLimits(Deno.env.get(FORM_RATE_LIMIT_ENV[form])) ?? DEFAULT_FORM_RATE_LIMITS;
+}
+
+function waitText(seconds: number): string {
+  if (seconds < 90) return 'a minute';
+  const minutes = Math.ceil(seconds / 60);
+  if (minutes < 90) return `about ${minutes} minutes`;
+  return `about ${Math.ceil(minutes / 60)} hours`;
+}
+
+export function rateLimitedMessage(seconds: number): string {
+  return `You've reached the limit for this form. Please try again in ${waitText(seconds)}, or call 437-374-7679.`;
+}
+
+function formLimiter(request: Request, supabase: SupabaseClient, form: LimitedForm, ipHash: string): LimitCheck {
+  return async () => {
+    const { data, error } = await supabase.rpc('contact_rate_check', {
+      p_bucket: `${form}:accepted`,
+      p_key_hash: ipHash,
+      p_limits: formRateLimits(form).map((limit) => ({ max: limit.max, window_seconds: limit.windowSeconds })),
+      p_record: true,
+    });
+    const row = (Array.isArray(data) ? data[0] : data) as { allowed?: boolean; retry_after_seconds?: number } | null;
+    if (error || !row) {
+      console.error(`${form} rate limit check failed`, error?.code ?? 'no_row');
+      return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 503);
+    }
+    if (row.allowed === true) return null;
+    const seconds = Math.max(1, Math.ceil(Number(row.retry_after_seconds) || 1));
+    console.warn(JSON.stringify({ scope: 'form-rate-limit', form, retry_after: seconds }));
+    return corsResponse(
+      request,
+      { ok: false, code: 'rate_limited', error: rateLimitedMessage(seconds), retryAfterSeconds: seconds },
+      429,
+      { 'Retry-After': String(seconds), 'Access-Control-Expose-Headers': 'Retry-After', 'Cache-Control': 'no-store' },
+    );
+  };
 }
 
 // --- Contact form: K2-specific settings for the reusable security module -------------
@@ -677,30 +737,25 @@ export async function handleRequest(request: Request): Promise<Response> {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
   );
 
-  // Rate limit: max 5 submissions per hashed IP per rolling 10 minutes.
-  const ipHash = await hashIp(requestIp(request), Deno.env.get('IP_SALT') ?? '');
-  const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-  const table =
-    type === 'rsvp' ? 'event_registrations' : type === 'report' ? 'report_leads' : 'newsletter_subscribers';
-  const { count, error: countError } = await supabase
-    .from(table)
-    .select('id', { count: 'exact', head: true })
-    .eq('ip_hash', ipHash)
-    .gte('created_at', tenMinutesAgo);
-  if (countError) {
-    console.error('rate limit lookup failed', countError);
-  } else if ((count ?? 0) >= 5) {
-    return corsResponse(request, { ok: false, error: 'Too many requests. Please try again later.' }, 429);
+  // Client IP from the same trusted headers as the contact form (never X-Forwarded-For),
+  // salted and hashed. Without the salt the limits cannot work, so refuse (fail closed).
+  const securityConfig = contactSecurityConfig();
+  if (!securityConfig.ipSalt) {
+    console.error('IP_SALT is not configured');
+    return corsResponse(request, { ok: false, error: 'Something went wrong. Please try again later.' }, 503);
   }
+  const { ip } = clientIp(request, securityConfig.trustedIpHeaders);
+  const ipHash = await hashIp(ip, securityConfig.ipSalt);
+  const checkLimit = formLimiter(request, supabase, type, ipHash);
 
   const sourcePage = typeof body.sourcePage === 'string' ? body.sourcePage.trim().slice(0, 200) : '';
 
   if (type === 'rsvp') {
-    return handleRsvp(request, supabase, body, ipHash);
+    return handleRsvp(request, supabase, body, ipHash, checkLimit);
   }
 
   if (type === 'report') {
-    return handleReport(request, supabase, body, ipHash, sourcePage);
+    return handleReport(request, supabase, body, ipHash, sourcePage, checkLimit);
   }
 
   // newsletter
@@ -708,6 +763,9 @@ export async function handleRequest(request: Request): Promise<Response> {
   if (!EMAIL_RE.test(email)) {
     return corsResponse(request, { ok: false, error: 'Please enter a valid email address.' }, 400);
   }
+
+  const limited = await checkLimit();
+  if (limited) return limited;
 
   const subscribed = await subscribeNewsletter(supabase, email, sourcePage, ipHash);
   if (!subscribed.ok) {

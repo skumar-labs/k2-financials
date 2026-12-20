@@ -139,13 +139,10 @@ The existing `CHECK (char_length(message) <= 5000)` is left alone so old rows st
 ## 5. Remaining risks and follow-ups
 
 1. **Verify the client-IP header after deploying (important).** The module trusts `cf-connecting-ip`/`x-real-ip`. If Supabase does not pass either to the function, every visitor lands in one shared "unknown" bucket, and the site-wide limit becomes 3 enquiries per 10 minutes. After deploying, check `metadata->>'ip_source'` on an `accepted` event (see the setup guide). If it reads `none`, set `TRUSTED_IP_HEADERS` to the header Supabase actually sets.
-2. **The newsletter, event RSVP and calculator-report endpoints still use the legacy checks:**
-   - a rate limit that fails open
-   - the client IP taken from `X-Forwarded-For`
-   - the `*.bolt.run` origin allowance
-   - no Turnstile
-
-   The report endpoint emails a PDF to any address it's given. These were outside this task. Moving them onto the module is the recommended next step.
+2. **The newsletter, event RSVP and calculator-report endpoints have rate limits but no Turnstile.** Since the follow-up change, each allows 2 accepted requests per connection per 24 hours (`NEWSLETTER_RATE_LIMITS`, `RSVP_RATE_LIMITS`, `REPORT_RATE_LIMITS`). The limit is atomic in Postgres, keyed by the same trusted, salted IP hash as the contact form, counts only requests that passed validation, and fails closed. Still missing on these three:
+   - Turnstile
+   - strict origin checking (the `*.bolt.run` allowance remains)
+   - a per-recipient cap: the report endpoint emails a PDF to any address typed, so one connection can still reach 2 strangers a day
 3. **Turnstile reduces automated abuse but doesn't remove it.** Paid CAPTCHA farms and real humans can still submit; the per-IP and per-email limits cap that damage.
 4. **Shared IPs** (offices, campuses, mobile carrier NAT) share a bucket. 3 per 10 minutes and 10 per day is generous for a small advisory firm, and it's configurable.
 5. **The visitor auto-reply still goes to whatever address is typed.** It's now bounded by Turnstile plus the limits. Set `CONTACT_SEND_AUTOREPLY=false` if it's ever abused.

@@ -10,7 +10,7 @@
 
 | Check | Command | Result |
 |---|---|---|
-| Automated security tests | `npm run test:security` | **54 passed, 0 failed**: 53 test cases plus a teardown step, run from a fresh database |
+| Automated security tests | `npm run test:security` | **63 passed, 0 failed**: 61 test cases plus 2 teardown steps, run from a fresh database |
 | Type check | `npm run typecheck` | Passed, 0 errors |
 | Lint | `npm run lint` | Passed, 0 problems |
 | Production build | `npm run build` | Passed. The existing warning that the JS bundle is over 500 kB is unrelated. |
@@ -89,6 +89,23 @@ The stack was Vite (`--mode e2e`), the local gateway, the real `contact` functio
 | Mobile | Same content after clearing the local token table | Success panel: "We already have your message. Sudhir will be in touch shortly." **No** second email was sent (0 captured). |
 | Mobile | New enquiry once the per-IP bucket was full | Alert: "You've sent a few messages in a short time. Please try again in about 10 minutes, or call 437-374-7679…". Every typed value was kept and the button re-enabled. |
 | Both | Console | No JavaScript errors. The only failed requests were the deliberate 403/409/429 responses, plus 404s for `events`/`posts`, which don't exist in the minimal test database. |
+
+## Other forms: rate limits (follow-up change)
+
+**File:** `supabase/tests/contact-security/form-rate-limits.test.ts`, 8 tests plus teardown. These run the real `contact` function against the real events, report-leads and newsletter migrations. The test database adds minimal stand-ins for Supabase's `auth` and `storage` schemas so those migrations load.
+
+| Test | Result |
+|---|---|
+| Newsletter: 2 sign-ups per connection per 24h; the 3rd gets 429 with `Retry-After` (~24h) and is not stored; another connection is unaffected | ok |
+| Event RSVP: the 3rd registration gets 429, nothing stored, no email; "already registered" still answered | ok |
+| Calculator report: the 3rd report gets 429, nothing stored, no PDF emailed | ok |
+| Invalid requests (bad email, non-PDF) don't use up the allowance | ok |
+| Each form has its own allowance | ok |
+| `X-Forwarded-For` can't be used to get a fresh allowance | ok |
+| Limits are configurable per form (`NEWSLETTER_RATE_LIMITS=1/600` → 429 after 1, "about 10 minutes") | ok |
+| Fails closed: missing `IP_SALT` or an unreachable database → 503, nothing stored | ok |
+
+**Browser check:** on the local stack, the third newsletter sign-up showed "You've reached the limit for this form. Please try again in about 24 hours, or call 437-374-7679." as an alert, and the typed email was kept. The RSVP and report forms display the same server message; their wording was checked by the automated tests, not in the browser.
 
 ## Not covered, and why
 
