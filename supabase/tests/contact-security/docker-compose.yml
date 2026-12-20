@@ -18,7 +18,14 @@ services:
       POSTGRES_PASSWORD: postgres
     volumes:
       - ./db-init/00_supabase_roles.sql:/docker-entrypoint-initdb.d/00_supabase_roles.sql:ro
+      - ./db-init/05_supabase_auth_storage_stubs.sql:/docker-entrypoint-initdb.d/05_supabase_auth_storage_stubs.sql:ro
       - ../../migrations/20261206181626_20261206_create_contact_and_newsletter_submissions.sql.sql:/docker-entrypoint-initdb.d/10_contact_tables.sql:ro
+      - ../../migrations/20261207044152_create_events_and_registrations.sql:/docker-entrypoint-initdb.d/11a_events.sql:ro
+      - ../../migrations/20261207044218_add_ip_hash_to_event_registrations.sql:/docker-entrypoint-initdb.d/11b_events_ip_hash.sql:ro
+      - ../../migrations/20261207060000_add_event_spots_taken_function.sql:/docker-entrypoint-initdb.d/11c_event_spots_taken.sql:ro
+      - ../../migrations/20261208210000_create_report_leads.sql:/docker-entrypoint-initdb.d/11d_report_leads.sql:ro
+      - ../../migrations/20261209034000_add_full_name_to_report_leads.sql:/docker-entrypoint-initdb.d/11e_report_leads_full_name.sql:ro
+      - ./db-init/12_seed_event.sql:/docker-entrypoint-initdb.d/12_seed_event.sql:ro
       - ./db-init/15_seed_existing_enquiry.sql:/docker-entrypoint-initdb.d/15_seed_existing_enquiry.sql:ro
       - ../../migrations/20261218120000_contact_form_security.sql:/docker-entrypoint-initdb.d/20_contact_form_security.sql:ro
     healthcheck:

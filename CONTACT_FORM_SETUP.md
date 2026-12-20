@@ -41,6 +41,9 @@ The widget already exists. Its site key, `0x4AAAAAAG2VwPwKIwbY9RtI`, is committe
 | `TURNSTILE_EXPECTED_ACTION` | no | `contact` | Set in `app.ts`; must match the widget's `action` |
 | `CONTACT_RATE_LIMITS` | no | `3/600,10/86400` | Accepted submissions per IP, written as `max/seconds` pairs |
 | `CONTACT_ATTEMPT_LIMITS` | no | `10/600,30/86400` | All requests per IP, including failed ones |
+| `NEWSLETTER_RATE_LIMITS` | no | `2/86400` | Newsletter sign-ups per connection (only valid requests count) |
+| `RSVP_RATE_LIMITS` | no | `2/86400` | Event registrations per connection; "already registered" replies don't count |
+| `REPORT_RATE_LIMITS` | no | `2/86400` | Calculator reports emailed per connection |
 | `CONTACT_DEDUPE_WINDOW_SECONDS` | no | `1800` | Duplicate window |
 | `CONTACT_MESSAGE_MAX_LENGTH` | no | `2000` | |
 | `CONTACT_MAX_PAYLOAD_BYTES` | no | `16384` | |
@@ -123,7 +126,7 @@ Also confirm the Turnstile dashboard shows the solves.
 You need Docker Desktop. Nothing touches production and no real email is sent.
 
 ```bash
-npm run test:security          # 54 tests: handler + Postgres/PostgREST integration
+npm run test:security          # 63 tests: handler + Postgres/PostgREST integration + other forms' limits
 npm run typecheck && npm run lint && npm run build
 ```
 

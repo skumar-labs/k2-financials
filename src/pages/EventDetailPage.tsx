@@ -64,6 +64,7 @@ const FRIENDLY_ERRORS = [
   'Registration is not open for this event.',
   'Please enter a valid email address.',
   'Too many requests. Please try again later.',
+  "You've reached the limit for this form.",
 ];
 
 function RsvpForm({ event, onRegistered }: { event: K2Event; onRegistered: () => void }) {
