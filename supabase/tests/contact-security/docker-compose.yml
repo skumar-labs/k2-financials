@@ -1,0 +1,74 @@
+# Local, disposable test stack for the contact-form security work.
+# Nothing here talks to the production Supabase project or sends real email.
+#
+#   Automated tests:  docker compose -f supabase/tests/contact-security/docker-compose.yml run --rm tests
+#   Browser E2E:      docker compose -f supabase/tests/contact-security/docker-compose.yml up -d gateway
+#   Tear down:        docker compose -f supabase/tests/contact-security/docker-compose.yml down -v
+name: k2-contact-security-test
+
+x-deno-env: &deno-env
+  REST_URL: http://rest:3000
+  JWT_SECRET: local-test-jwt-secret-with-at-least-32-chars
+  DENO_DIR: /deno-dir
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./db-init/00_supabase_roles.sql:/docker-entrypoint-initdb.d/00_supabase_roles.sql:ro
+      - ../../migrations/20261206181626_20261206_create_contact_and_newsletter_submissions.sql.sql:/docker-entrypoint-initdb.d/10_contact_tables.sql:ro
+      - ./db-init/15_seed_existing_enquiry.sql:/docker-entrypoint-initdb.d/15_seed_existing_enquiry.sql:ro
+      - ../../migrations/20261218120000_contact_form_security.sql:/docker-entrypoint-initdb.d/20_contact_form_security.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rest:
+    image: postgrest/postgrest:v12.2.8
+    environment:
+      PGRST_DB_URI: postgres://authenticator:authpass@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: local-test-jwt-secret-with-at-least-32-chars
+      PGRST_DB_POOL: 20
+    depends_on:
+      db:
+        condition: service_healthy
+
+  tests:
+    image: denoland/deno:2.1.4
+    profiles: ["test"]
+    working_dir: /repo
+    environment:
+      <<: *deno-env
+    volumes:
+      - ../../..:/repo
+      - deno-cache:/deno-dir
+    depends_on:
+      - rest
+    command: ["deno", "test", "--no-lock", "--allow-net", "--allow-env", "--allow-read", "supabase/tests/contact-security/"]
+
+  gateway:
+    image: denoland/deno:2.1.4
+    profiles: ["e2e"]
+    working_dir: /repo
+    environment:
+      <<: *deno-env
+      GATEWAY_PORT: "54321"
+      # Cloudflare's documented always-pass test secret; pairs with site key 1x00000000000000000000AA.
+      TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+    volumes:
+      - ../../..:/repo
+      - deno-cache:/deno-dir
+    ports:
+      - "54321:54321"
+    depends_on:
+      - rest
+    command: ["deno", "run", "--no-lock", "--allow-net", "--allow-env", "--allow-read", "supabase/tests/contact-security/local-gateway.ts"]
+
+volumes:
+  deno-cache:

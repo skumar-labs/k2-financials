@@ -33,6 +33,8 @@ import {
 } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import { supabase } from '@/lib/supabase';
+import { CONTACT_HONEYPOT_FIELD, CONTACT_MESSAGE_MAX, contactFingerprint, newIdempotencyKey, sendContactForm } from '@/lib/contactForm';
+import { TurnstileWidget, type TurnstileHandle } from '@/pages/TurnstileWidget';
 import LatestInsightsSection from '@/pages/LatestInsightsSection';
 import NextEventSticky from '@/pages/NextEventSticky';
 import HeroVideo from '@/pages/HeroVideo';
@@ -125,6 +127,10 @@ function App() {
   const storyImageY = useTransform(storyProgress, [0, 1], [-90, 90]);
   const [contactStatus, setContactStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [contactError, setContactError] = useState('');
+  const [contactSuccessText, setContactSuccessText] = useState('Thank you! Sudhir will be in touch shortly.');
+  const turnstileRef = useRef<TurnstileHandle>(null);
+  const contactSubmittingRef = useRef(false);
+  const contactIdempotencyRef = useRef<{ key: string; fingerprint: string } | null>(null);
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
   const [activeServiceModal, setActiveServiceModal] = useState<number | null>(null);
   const [upcomingEvents, setUpcomingEvents] = useState<K2Event[]>([]);
@@ -198,48 +204,69 @@ function App() {
 
   const submitContact = async (event: FormEvent<HTMLFormElement>): Promise<void> => {
     event.preventDefault();
+    // Synchronous guard: state updates are async, so a fast double-click could slip past `disabled`.
+    if (contactSubmittingRef.current) return;
     const form = event.currentTarget;
     const data = new FormData(form);
     const name = String(data.get('name') ?? '').trim();
     const email = String(data.get('email') ?? '').trim();
+    const phone = String(data.get('phone') ?? '').trim();
+    const service = String(data.get('service') ?? '').trim();
     const message = String(data.get('message') ?? '').trim();
-    if (!name) {
-      setContactError('Please enter your name');
+    const fail = (text: string) => {
+      setContactError(text);
       setContactStatus('error');
-      return;
-    }
-    if (!EMAIL_PATTERN.test(email)) {
-      setContactError('Please enter a valid email');
-      setContactStatus('error');
-      return;
-    }
-    if (!message) {
-      setContactError('Please enter a message');
-      setContactStatus('error');
-      return;
-    }
+    };
+    if (!name) return fail('Please enter your name');
+    if (!EMAIL_PATTERN.test(email)) return fail('Please enter a valid email');
+    if (!message) return fail('Please enter a message');
+    if (message.length > CONTACT_MESSAGE_MAX) return fail(`Please keep your message under ${CONTACT_MESSAGE_MAX} characters`);
+
+    contactSubmittingRef.current = true;
+    setContactError('');
     setContactStatus('sending');
     try {
-      const { error } = await supabase.functions.invoke('contact', {
-        body: {
-          type: 'contact',
-          name,
-          email,
-          phone: String(data.get('phone') ?? '').trim(),
-          service: String(data.get('service') ?? '').trim(),
-          message,
-          company: String(data.get('company') ?? ''),
-          sourcePage: window.location.pathname,
-        },
+      const turnstileToken = await turnstileRef.current?.getToken();
+      if (!turnstileToken) {
+        turnstileRef.current?.reset();
+        fail('We couldn’t confirm you’re human. Please wait a moment and try again, or call 437-374-7679.');
+        return;
+      }
+      // Same content keeps the same key, so a retry after a lost response can't create a second enquiry.
+      const fingerprint = contactFingerprint({ name, email, phone, service, message });
+      if (contactIdempotencyRef.current?.fingerprint !== fingerprint) {
+        contactIdempotencyRef.current = { key: newIdempotencyKey(), fingerprint };
+      }
+      const result = await sendContactForm({
+        name,
+        email,
+        phone,
+        service,
+        message,
+        honeypot: String(data.get(CONTACT_HONEYPOT_FIELD) ?? ''),
+        sourcePage: window.location.pathname,
+        turnstileToken,
+        idempotencyKey: contactIdempotencyRef.current.key,
       });
-      if (error) throw error;
-      setContactError('');
-      setContactStatus('success');
-      form.reset();
+      // Turnstile tokens are single-use: always fetch a new one for the next attempt.
+      turnstileRef.current?.reset();
+      if (result.ok || result.kind === 'duplicate') {
+        setContactSuccessText(
+          result.ok && !result.duplicate ? 'Thank you! Sudhir will be in touch shortly.' : 'We already have your message. Sudhir will be in touch shortly.',
+        );
+        contactIdempotencyRef.current = null;
+        setContactStatus('success');
+        form.reset();
+        return;
+      }
+      // Keep everything the visitor typed; only show the message.
+      fail(result.message);
     } catch (cause) {
       console.error('contact form submission failed', cause);
-      setContactError('');
-      setContactStatus('error');
+      turnstileRef.current?.reset();
+      fail('Something went wrong. Please call 437-374-7679 or try again.');
+    } finally {
+      contactSubmittingRef.current = false;
     }
   };
 
@@ -430,7 +457,7 @@ function App() {
 
         <section className="section-padding bg-white"><div className="mx-auto max-w-[1100px] px-5 lg:px-10"><Reveal><div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end"><div><span className="section-eyebrow">Client stories</span><h2 className="section-title mt-5">A future built on trust</h2></div>{siteConfig.testimonials.length > 1 && <div className="flex gap-2"><button type="button" aria-label="Previous testimonial" onClick={() => setTestimonial((testimonial - 1 + siteConfig.testimonials.length) % siteConfig.testimonials.length)} className="flex h-10 w-10 items-center justify-center rounded-full border border-dark/20 transition-colors hover:bg-teal hover:text-white"><ArrowDownRight size={17} className="rotate-45" /></button><button type="button" aria-label="Next testimonial" onClick={() => setTestimonial((testimonial + 1) % siteConfig.testimonials.length)} className="flex h-10 w-10 items-center justify-center rounded-full bg-teal text-white transition-colors hover:bg-dark"><ArrowUpRight size={17} /></button></div>}</div></Reveal><div className="mt-12 overflow-hidden rounded-[24px] bg-teal p-8 text-white sm:p-12"><AnimatePresence mode="wait"><motion.div key={testimonial} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35 }}><Quote size={40} className="text-accent" /><p className="mt-8 max-w-[760px] font-display text-2xl font-bold leading-[1.2] tracking-[-0.04em] sm:text-4xl">{siteConfig.testimonials[testimonial].quote}</p><p className="mt-8 text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">{siteConfig.testimonials[testimonial].role}</p></motion.div></AnimatePresence>{siteConfig.testimonials.length > 1 && <div className="mt-10 flex gap-2">{siteConfig.testimonials.map((_, index) => <button type="button" key={index} aria-label={`Show testimonial ${index + 1}`} onClick={() => setTestimonial(index)} className={`h-1 rounded-full transition-all ${index === testimonial ? 'w-10 bg-accent' : 'w-5 bg-white/30'}`} />)}</div>}</div></div></section>
 
-        <section id="contact" className="relative overflow-hidden section-padding bg-dark pb-16 text-white sm:pb-20 lg:pb-24"><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${siteConfig.media.contactPhoto})` }} /><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(15,47,45,0.94)_0%,rgba(15,47,45,0.82)_42%,rgba(15,47,45,0.62)_100%)]" /><div className="relative z-10 mx-auto grid max-w-[1400px] gap-14 px-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24 lg:px-10"><Reveal><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur-md"><span className="text-accent">✦</span>Contact us today</span><h2 className="section-title mt-5 text-white">Have questions? Let’s find your next right move.</h2><p className="mt-6 max-w-[440px] text-[15px] leading-7 text-white/75">Tell us a little about what you’re working toward. Sudhir will get back to you personally.</p><div className="mt-10 rounded-[24px] border border-white/15 bg-dark/35 p-6 backdrop-blur-md"><p className="font-display text-lg font-bold text-white">Need help? Contact us today.</p><div className="my-5 h-px bg-white/15" /><div className="space-y-5"><a href={siteConfig.brand.phoneHref} className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Phone size={17} /></span><span><small className="text-white/60">Call us</small>{siteConfig.brand.phone}</span></a><a href={`mailto:${siteConfig.brand.emails[0]}`} className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Mail size={17} /></span><span><small className="text-white/60">Email us</small>{siteConfig.brand.emails[0]}</span></a><div className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Mountain size={17} /></span><span><small className="text-white/60">Based in</small>{siteConfig.brand.location}</span></div></div></div><div className="mt-8 aspect-[1.9] overflow-hidden rounded-2xl border border-white/20 bg-dark/40"><iframe title="Map showing the Greater Toronto Area in Ontario" src="https://www.google.com/maps?q=Greater+Toronto+Area,+ON&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full w-full border-0 opacity-80" /></div></Reveal><Reveal delay={0.1}><div className="rounded-[24px] bg-white p-6 shadow-[0_20px_70px_rgba(15,47,45,0.08)] sm:p-9">{contactStatus !== 'success' && <form onSubmit={submitContact} className="grid gap-5 sm:grid-cols-2"><label className="field"><span>Name</span><input required name="name" maxLength={120} autoComplete="name" placeholder="Your full name" /></label>{contactStatus === 'error' && <div className="sm:col-span-2 rounded-xl bg-[#fce8e6] px-4 py-3 text-sm font-semibold text-[#9d342c]">{contactError || 'Something went wrong. Please call 437-374-7679 or try again.'}</div>}<input type="text" name="company" value="" onChange={() => {}} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', overflow: 'hidden' }} /><label className="field"><span>Email</span><input required type="email" name="email" placeholder="you@example.com" /></label><label className="field"><span>Phone</span><input name="phone" placeholder="Your phone number" /></label><label className="field"><span>Service</span><select name="service" defaultValue=""><option value="" disabled>Select a service</option>{siteConfig.services.map((service) => <option key={service.title}>{service.title}</option>)}</select></label><label className="field sm:col-span-2"><span>Message</span><textarea required name="message" maxLength={5000} rows={5} placeholder="How can we help?"></textarea></label><div className="sm:col-span-2"><button type="submit" disabled={contactStatus === 'sending'} className="group inline-flex items-center gap-3 rounded-full bg-teal px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-white transition-all duration-300 hover:-translate-y-1 hover:bg-dark disabled:cursor-wait disabled:opacity-60">{contactStatus === 'sending' ? 'Sending…' : 'Send your message'} <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-dark transition-transform duration-300 group-hover:rotate-[-45deg]"><ArrowUpRight size={16} /></span></button><p className="mt-3 text-[11px] leading-5 text-muted">By submitting, you agree to our <a href="/privacy" className="font-semibold text-teal underline underline-offset-2 hover:text-dark">Privacy Policy</a>.</p></div></form>}{contactStatus === 'success' && <div className="rounded-xl bg-light-teal px-4 py-3 text-sm font-semibold text-teal">Thank you! Sudhir will be in touch shortly. <button type="button" onClick={() => setContactStatus('idle')} className="ml-1 font-bold underline underline-offset-2 hover:text-dark">Send another message</button></div>}</div></Reveal></div></section>
+        <section id="contact" className="relative overflow-hidden section-padding bg-dark pb-16 text-white sm:pb-20 lg:pb-24"><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${siteConfig.media.contactPhoto})` }} /><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(15,47,45,0.94)_0%,rgba(15,47,45,0.82)_42%,rgba(15,47,45,0.62)_100%)]" /><div className="relative z-10 mx-auto grid max-w-[1400px] gap-14 px-5 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24 lg:px-10"><Reveal><span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-white backdrop-blur-md"><span className="text-accent">✦</span>Contact us today</span><h2 className="section-title mt-5 text-white">Have questions? Let’s find your next right move.</h2><p className="mt-6 max-w-[440px] text-[15px] leading-7 text-white/75">Tell us a little about what you’re working toward. Sudhir will get back to you personally.</p><div className="mt-10 rounded-[24px] border border-white/15 bg-dark/35 p-6 backdrop-blur-md"><p className="font-display text-lg font-bold text-white">Need help? Contact us today.</p><div className="my-5 h-px bg-white/15" /><div className="space-y-5"><a href={siteConfig.brand.phoneHref} className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Phone size={17} /></span><span><small className="text-white/60">Call us</small>{siteConfig.brand.phone}</span></a><a href={`mailto:${siteConfig.brand.emails[0]}`} className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Mail size={17} /></span><span><small className="text-white/60">Email us</small>{siteConfig.brand.emails[0]}</span></a><div className="contact-detail text-white"><span className="contact-icon bg-accent text-dark"><Mountain size={17} /></span><span><small className="text-white/60">Based in</small>{siteConfig.brand.location}</span></div></div></div><div className="mt-8 aspect-[1.9] overflow-hidden rounded-2xl border border-white/20 bg-dark/40"><iframe title="Map showing the Greater Toronto Area in Ontario" src="https://www.google.com/maps?q=Greater+Toronto+Area,+ON&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full w-full border-0 opacity-80" /></div></Reveal><Reveal delay={0.1}><div className="rounded-[24px] bg-white p-6 shadow-[0_20px_70px_rgba(15,47,45,0.08)] sm:p-9">{contactStatus !== 'success' && <form onSubmit={submitContact} aria-busy={contactStatus === 'sending'} className="relative grid gap-5 sm:grid-cols-2"><label className="field"><span>Name</span><input required name="name" maxLength={120} autoComplete="name" placeholder="Your full name" /></label>{contactStatus === 'error' && <div role="alert" className="sm:col-span-2 rounded-xl bg-[#fce8e6] px-4 py-3 text-sm font-semibold text-[#9d342c]">{contactError || 'Something went wrong. Please call 437-374-7679 or try again.'}</div>}<div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden"><label>Leave this field empty<input type="text" name={CONTACT_HONEYPOT_FIELD} defaultValue="" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" data-form-type="other" /></label></div><label className="field"><span>Email</span><input required type="email" name="email" maxLength={254} autoComplete="email" placeholder="you@example.com" /></label><label className="field"><span>Phone</span><input type="tel" name="phone" maxLength={25} autoComplete="tel" inputMode="tel" placeholder="Your phone number" /></label><label className="field"><span>Service</span><select name="service" defaultValue=""><option value="" disabled>Select a service</option>{siteConfig.services.map((service) => <option key={service.title}>{service.title}</option>)}</select></label><label className="field sm:col-span-2"><span>Message</span><textarea required name="message" maxLength={CONTACT_MESSAGE_MAX} rows={5} placeholder="How can we help?"></textarea></label><TurnstileWidget ref={turnstileRef} action="contact" /><div className="sm:col-span-2"><button type="submit" disabled={contactStatus === 'sending'} className="group inline-flex items-center gap-3 rounded-full bg-teal px-5 py-3 text-[11px] font-extrabold uppercase tracking-[0.13em] text-white transition-all duration-300 hover:-translate-y-1 hover:bg-dark disabled:cursor-wait disabled:opacity-60">{contactStatus === 'sending' ? 'Sending…' : 'Send your message'} <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-dark transition-transform duration-300 group-hover:rotate-[-45deg]">{contactStatus === 'sending' ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <ArrowUpRight size={16} />}</span></button><span className="sr-only" aria-live="polite">{contactStatus === 'sending' ? 'Sending your message' : ''}</span><p className="mt-3 text-[11px] leading-5 text-muted">By submitting, you agree to our <a href="/privacy" className="font-semibold text-teal underline underline-offset-2 hover:text-dark">Privacy Policy</a>.</p></div></form>}{contactStatus === 'success' && <div role="status" className="rounded-xl bg-light-teal px-4 py-3 text-sm font-semibold text-teal">{contactSuccessText} <button type="button" onClick={() => setContactStatus('idle')} className="ml-1 font-bold underline underline-offset-2 hover:text-dark">Send another message</button></div>}</div></Reveal></div></section>
       </main>
 
       <LatestInsightsSection />
